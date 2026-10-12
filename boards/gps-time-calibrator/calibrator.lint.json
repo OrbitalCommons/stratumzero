@@ -4,39 +4,17 @@
   "config": {},
   "exceptions": [
     {
-      "key": "1bc889714cc2638901659671833c0453ae4829c7255a7018ff98a3edf2d3c059",
-      "rule": "trace.width_transition",
-      "subjects": [
-        "1651b8b1-6905-4049-ab44-68d2e22feeaf",
-        "d400c06b-319d-4a4e-9f2a-4d667abf7542"
-      ],
-      "evidence": "c63372135a28f18c6dd88c205f72c899e2bfa59ef4812580216d65de733541ad",
-      "action": "ignore",
-      "reason": "0.15 mm escape from J1, the 0.4 mm-pitch module connector (0.2 mm-wide pads); widens to 0.20 mm once clear of the pin field",
-      "reviewer": "claude (bp-test session 07b716c1)",
-      "reviewed_at": 1791835792,
-      "severity": "info",
-      "message": "Trace width changes at a joint; confirm neck/clearance intent",
-      "at": {
-        "x": 152.9,
-        "y": 24.6
-      },
-      "nets": [
-        "ESP_GPIO4"
-      ]
-    },
-    {
-      "key": "4d23a8130de45fc8c5089c79be9ae789ec7c60a2020dea2a211b1104a1fd6447",
+      "key": "06ea2cb3a45836c792e0c6fd26d459bce9dc2ead6fed97ff49256b4a669761c6",
       "rule": "trace.width_transition",
       "subjects": [
         "3c10c30c-6c0f-4ec7-8368-cc87ff798497",
         "acefc80c-c2ca-41cc-9339-0c4eb4e2ad9c"
       ],
-      "evidence": "b841af867bf4c7476cbc752096c70b9d8b425e6095caa90d73441f1173eaa823",
+      "evidence": "3f84cbae56ea255a13f89c6a9fd95d51e219b577f9c0285f56e6d381f4a1a994",
       "action": "ignore",
       "reason": "0.15 mm escape from J2 pin 25, the 0.4 mm-pitch module connector (0.2 mm-wide pads); widens to 0.20 mm once clear of the pin field",
       "reviewer": "claude (bp-test session 07b716c1)",
-      "reviewed_at": 1791835806,
+      "reviewed_at": 1791836119,
       "severity": "info",
       "message": "Trace width changes at a joint; confirm neck/clearance intent",
       "at": {
@@ -48,61 +26,17 @@
       ]
     },
     {
-      "key": "5618bc841f5d2ad364b3771daa6c3abff96678dcd643c5ba2516dea06b0b06b8",
-      "rule": "trace.width_transition",
-      "subjects": [
-        "2f42104c-d302-48ca-9fa5-d53a2d7a9dce",
-        "594c85d8-2516-43dd-90ab-cd69b995af55"
-      ],
-      "evidence": "bf8606e39f85ac58560d6c4729e014912e570d01d9465381900610110b23c2c2",
-      "action": "ignore",
-      "reason": "0.18 mm stubs into J1 VBUS pins (0.23 mm-wide pads at 0.4 mm pitch) join the 0.50 mm VBUS bus",
-      "reviewer": "claude (bp-test session 07b716c1)",
-      "reviewed_at": 1791835820,
-      "severity": "info",
-      "message": "Trace width changes at a joint; confirm neck/clearance intent",
-      "at": {
-        "x": 157.6,
-        "y": 21.7
-      },
-      "nets": [
-        "USB_VBUS"
-      ]
-    },
-    {
-      "key": "6947f4d8b88c14747234a524ec792c064ef2a7105a5481af2f0d689c409c9f45",
-      "rule": "trace.width_transition",
-      "subjects": [
-        "04022d85-b4b9-45f4-88e1-e1cbd3eab603",
-        "296621bf-1b95-4b02-9978-3b6bb67ccab5"
-      ],
-      "evidence": "5793db5fc9bcafd6a13c4055a48ef0fd12568d69ecdd16e6ffb1e18142025c9a",
-      "action": "ignore",
-      "reason": "0.30 mm approach into J3 VBUS pin A9/B4 (0.6 mm pad) between the CC/SBU pins; 0.50 mm VBUS once clear of the receptacle",
-      "reviewer": "claude (bp-test session 07b716c1)",
-      "reviewed_at": 1791835834,
-      "severity": "info",
-      "message": "Trace width changes at a joint; confirm neck/clearance intent",
-      "at": {
-        "x": 191.75,
-        "y": 27.0
-      },
-      "nets": [
-        "USB_VBUS"
-      ]
-    },
-    {
-      "key": "a1746cefa08535e2e54f79ea63cfc45a7f98ecf6eed07e573f4730caa87b03fc",
+      "key": "25f672e8e2ea9e9303e642c82f63d4133967af6d0bf132a1ff61e1f6b99d1570",
       "rule": "trace.width_transition",
       "subjects": [
         "1467663d-bc00-4e27-afa3-5039f65c4719",
         "babe0bb8-9635-4aa4-bc61-b4a21afed779"
       ],
-      "evidence": "e4ba36840ad14bd32eeb8297030a23b346aa7efcb6bc20d04e93a214fb7ec11f",
+      "evidence": "0bd3a30378de918114148c5becc688d95a73db0a28a1cb896e525c3ac946bb84",
       "action": "ignore",
       "reason": "0.25 mm neck between U14 DFN-8 pins 3/4 (0.25 mm-wide pads at 0.5 mm pitch); 0.50 mm VBUS outside the package",
       "reviewer": "claude (bp-test session 07b716c1)",
-      "reviewed_at": 1791835848,
+      "reviewed_at": 1791836133,
       "severity": "info",
       "message": "Trace width changes at a joint; confirm neck/clearance intent",
       "at": {
@@ -114,61 +48,17 @@
       ]
     },
     {
-      "key": "a3c2cd7fb278e3f68f53dc66aac75a83eccf4c4228788befe662250466022529",
-      "rule": "trace.width_transition",
-      "subjects": [
-        "089e65c0-1c25-474f-a8d8-5e91f0fbaaa3",
-        "ab94d51e-aa7f-4087-9659-e9334786f575"
-      ],
-      "evidence": "74ef2f3f233969b613d92b45ff238c9e2449ccbaa9636f073de94c4e57317e54",
-      "action": "ignore",
-      "reason": "0.15 mm through J1's fan-out, where it runs beside ESP_GPIO5 at 0.4 mm pitch (0.2 mm here breaks the 0.127 mm clearance); 0.20 mm from (148, 24.5) onward to match the rest of the GPS-side bus",
-      "reviewer": "claude (bp-test session 07b716c1)",
-      "reviewed_at": 1791835862,
-      "severity": "info",
-      "message": "Trace width changes at a joint; confirm neck/clearance intent",
-      "at": {
-        "x": 148.0,
-        "y": 24.5
-      },
-      "nets": [
-        "ESP_GPIO6"
-      ]
-    },
-    {
-      "key": "d857818fdc78868c901538bb060ac4b1aeda984616edb64cd40c2057d0bc52aa",
-      "rule": "trace.width_transition",
-      "subjects": [
-        "9cdcbb97-d2b6-4d21-9a03-7d558d5b162d",
-        "d351bbc6-a134-4462-b21c-432b43c20c98"
-      ],
-      "evidence": "791981241be4b93cff38de827036a083ad7558513aee2885648dac2a97ec4441",
-      "action": "ignore",
-      "reason": "0.15 mm escape from J1, the 0.4 mm-pitch module connector (0.2 mm-wide pads); widens to 0.20 mm once clear of the pin field",
-      "reviewer": "claude (bp-test session 07b716c1)",
-      "reviewed_at": 1791835876,
-      "severity": "info",
-      "message": "Trace width changes at a joint; confirm neck/clearance intent",
-      "at": {
-        "x": 154.5,
-        "y": 20.9
-      },
-      "nets": [
-        "ESP_GPIO0_BOOT"
-      ]
-    },
-    {
-      "key": "f985499d22b968e725e39e3b892bf4dadb0c0c14389d1c859142917e14071c9d",
+      "key": "434dfbfab17feeae992ad0d5e9528618b91c76eee1acfac6a6e90da879b42f56",
       "rule": "trace.width_transition",
       "subjects": [
         "34197b4b-a14c-411f-888f-491d77980cb0",
         "c8d12606-e8f4-4fde-be61-40c87703fce7"
       ],
-      "evidence": "a37d49d7b3ff4c424914025fa95767a2644096162cd0ea88a59fe8f32b6cf449",
+      "evidence": "17375d82458632a9b6bef0c17ede65c8a8f5007896b9e4ab4825633e27b742bd",
       "action": "ignore",
       "reason": "0.15 mm escape from J2, the 0.4 mm-pitch module connector (0.2 mm-wide pads); widens to 0.20 mm once clear of the pin field",
       "reviewer": "claude (bp-test session 07b716c1)",
-      "reviewed_at": 1791835890,
+      "reviewed_at": 1791836147,
       "severity": "info",
       "message": "Trace width changes at a joint; confirm neck/clearance intent",
       "at": {
@@ -180,17 +70,127 @@
       ]
     },
     {
-      "key": "ff80725dff928742ea9d8bfd36120d576ae5c997aa6863f8c59d1c262801ce56",
+      "key": "48b0497dd944375377fd1687266e5f333ab0df90b7376751ddbb6bd35c436a0c",
+      "rule": "trace.width_transition",
+      "subjects": [
+        "2f42104c-d302-48ca-9fa5-d53a2d7a9dce",
+        "594c85d8-2516-43dd-90ab-cd69b995af55"
+      ],
+      "evidence": "6871cf8f364d5d71ec7efab3f781a24add0a4e8725ce66a645668c11c46bb04b",
+      "action": "ignore",
+      "reason": "0.18 mm stubs into J1 VBUS pins (0.23 mm-wide pads at 0.4 mm pitch) join the 0.50 mm VBUS bus",
+      "reviewer": "claude (bp-test session 07b716c1)",
+      "reviewed_at": 1791836161,
+      "severity": "info",
+      "message": "Trace width changes at a joint; confirm neck/clearance intent",
+      "at": {
+        "x": 157.6,
+        "y": 21.7
+      },
+      "nets": [
+        "USB_VBUS"
+      ]
+    },
+    {
+      "key": "4aee76ebd903acbf8f9b66f1675326d2dce620bf8a00506a4bf5dfba9e755069",
+      "rule": "trace.width_transition",
+      "subjects": [
+        "04022d85-b4b9-45f4-88e1-e1cbd3eab603",
+        "296621bf-1b95-4b02-9978-3b6bb67ccab5"
+      ],
+      "evidence": "ce6b5cb9e0f046e8270ea036f0911f18c597526c87c5370a5db807cb42279f4a",
+      "action": "ignore",
+      "reason": "0.30 mm approach into J3 VBUS pin A9/B4 (0.6 mm pad) between the CC/SBU pins; 0.50 mm VBUS once clear of the receptacle",
+      "reviewer": "claude (bp-test session 07b716c1)",
+      "reviewed_at": 1791836175,
+      "severity": "info",
+      "message": "Trace width changes at a joint; confirm neck/clearance intent",
+      "at": {
+        "x": 191.75,
+        "y": 27.0
+      },
+      "nets": [
+        "USB_VBUS"
+      ]
+    },
+    {
+      "key": "7d1750667421ad44f3dc295f9fdec2b51d97e5ea542f9ec82172744ebcbb52e6",
+      "rule": "trace.width_transition",
+      "subjects": [
+        "1651b8b1-6905-4049-ab44-68d2e22feeaf",
+        "d400c06b-319d-4a4e-9f2a-4d667abf7542"
+      ],
+      "evidence": "e1b230cbb7e90b2780417a1c891155dd224eb5412cb447b5d121322bd8cc9ea3",
+      "action": "ignore",
+      "reason": "0.15 mm escape from J1, the 0.4 mm-pitch module connector (0.2 mm-wide pads); widens to 0.20 mm once clear of the pin field",
+      "reviewer": "claude (bp-test session 07b716c1)",
+      "reviewed_at": 1791836189,
+      "severity": "info",
+      "message": "Trace width changes at a joint; confirm neck/clearance intent",
+      "at": {
+        "x": 152.9,
+        "y": 24.6
+      },
+      "nets": [
+        "ESP_GPIO4"
+      ]
+    },
+    {
+      "key": "9cee6dcab5b2ce6361543b73f315dbb68ae410f88b747b1f890237a9cb77e557",
+      "rule": "trace.width_transition",
+      "subjects": [
+        "089e65c0-1c25-474f-a8d8-5e91f0fbaaa3",
+        "ab94d51e-aa7f-4087-9659-e9334786f575"
+      ],
+      "evidence": "a82d2d0857d7606b400eafa9e4cceab41a539fd298f980388832f618e59d11f8",
+      "action": "ignore",
+      "reason": "0.15 mm through J1's fan-out, where it runs beside ESP_GPIO5 at 0.4 mm pitch (0.2 mm here breaks the 0.127 mm clearance); 0.20 mm from (148, 24.5) onward to match the rest of the GPS-side bus",
+      "reviewer": "claude (bp-test session 07b716c1)",
+      "reviewed_at": 1791836203,
+      "severity": "info",
+      "message": "Trace width changes at a joint; confirm neck/clearance intent",
+      "at": {
+        "x": 148.0,
+        "y": 24.5
+      },
+      "nets": [
+        "ESP_GPIO6"
+      ]
+    },
+    {
+      "key": "e149378f277e3cd1e9db223675aa5aee2441b39a992bef24bec09d2263fbbea5",
+      "rule": "trace.width_transition",
+      "subjects": [
+        "9cdcbb97-d2b6-4d21-9a03-7d558d5b162d",
+        "d351bbc6-a134-4462-b21c-432b43c20c98"
+      ],
+      "evidence": "43220cbb0e8893286b968c2aa8a6873a287062b4d58da0aca2f2f5953ccaafc8",
+      "action": "ignore",
+      "reason": "0.15 mm escape from J1, the 0.4 mm-pitch module connector (0.2 mm-wide pads); widens to 0.20 mm once clear of the pin field",
+      "reviewer": "claude (bp-test session 07b716c1)",
+      "reviewed_at": 1791836217,
+      "severity": "info",
+      "message": "Trace width changes at a joint; confirm neck/clearance intent",
+      "at": {
+        "x": 154.5,
+        "y": 20.9
+      },
+      "nets": [
+        "ESP_GPIO0_BOOT"
+      ]
+    },
+    {
+      "key": "f882cf7cf3a616abdcdf7aa9b5f6ca56115e928354c9654e01cb3ed07da6c54b",
       "rule": "trace.width_transition",
       "subjects": [
         "90d7c79d-0034-47cb-a7e4-25f5e22ddeb1",
         "d991a75d-e324-42c9-b3e7-7e296c9b19fc"
       ],
-      "evidence": "26049b0e81f5d45c45a26132463ded63603446967cc90ef1127de7fd5c1a994a",
+      "evidence": "bf114022979a0772faaaf944b712b1920ecb44ca681592aaf4aa17c255654566",
       "action": "ignore",
       "reason": "0.15 mm escape from J1, the 0.4 mm-pitch module connector (0.2 mm-wide pads); widens to 0.20 mm once clear of the pin field",
       "reviewer": "claude (bp-test session 07b716c1)",
-      "reviewed_at": 1791835904,
+      "reviewed_at": 1791836231,
       "severity": "info",
       "message": "Trace width changes at a joint; confirm neck/clearance intent",
       "at": {
