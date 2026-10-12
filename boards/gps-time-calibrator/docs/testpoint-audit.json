@@ -1,5 +1,5 @@
 {
-  "pcb_sha256": "813460c9d486823137bfee99359afc304769930f95d7b038688c8f4a133477ce",
+  "pcb_sha256": "08d3b6f13e00f736e9396e6aaf3fc166bd818bcaa188bcf3c2893c2301ce7538",
   "count": 24,
   "findings": [],
   "probe_points": [
@@ -30,11 +30,11 @@
       "label": "3V3_LOGIC",
       "net": "+3V3_LOGIC",
       "position_mm": [
-        172.0,
-        12.5
+        178.0,
+        15.5
       ],
       "diameter_mm": 1.0,
-      "nearest_body_mm": 6.504
+      "nearest_body_mm": 1.529
     },
     {
       "ref": "TP5",
@@ -75,21 +75,21 @@
       "net": "ESP_GPIO5",
       "position_mm": [
         164.7,
-        61.9
+        64.5
       ],
       "diameter_mm": 1.0,
-      "nearest_body_mm": 0.479
+      "nearest_body_mm": 0.499
     },
     {
       "ref": "TP9",
       "label": "GPS_EN",
       "net": "ESP_GPIO6",
       "position_mm": [
-        166.2458,
-        77.6333
+        169.5,
+        77.5
       ],
       "diameter_mm": 1.0,
-      "nearest_body_mm": 3.696
+      "nearest_body_mm": 1.571
     },
     {
       "ref": "TP10",
@@ -118,66 +118,66 @@
       "label": "I_MON",
       "net": "ESP_GPIO3",
       "position_mm": [
-        181.5,
-        39.2
+        173.45,
+        30.6125
       ],
       "diameter_mm": 1.0,
-      "nearest_body_mm": 0.387
+      "nearest_body_mm": 0.349
     },
     {
       "ref": "TP13",
       "label": "PPS_SRC",
       "net": "GPS_PPS",
       "position_mm": [
-        166.2,
-        97.2
+        195.5,
+        78.5
       ],
       "diameter_mm": 1.0,
-      "nearest_body_mm": 4.844
+      "nearest_body_mm": 0.942
     },
     {
       "ref": "TP14",
       "label": "PPS_FPGA",
       "net": "FPGA_IOT_46B_G0",
       "position_mm": [
-        167.1714,
-        83.9214
+        169.5,
+        85.5
       ],
       "diameter_mm": 1.0,
-      "nearest_body_mm": 4.836
+      "nearest_body_mm": 1.299
     },
     {
       "ref": "TP15",
       "label": "PPS_ESP",
       "net": "ESP_GPIO38",
       "position_mm": [
-        164.5,
-        80.1
+        169.5,
+        83.5
       ],
       "diameter_mm": 1.0,
-      "nearest_body_mm": 3.144
+      "nearest_body_mm": 1.299
     },
     {
       "ref": "TP16",
       "label": "CLK_FPGA",
       "net": "FPGA_IOB_3B_G6",
       "position_mm": [
-        161.1714,
-        58.0589
+        163.0,
+        56.587
       ],
       "diameter_mm": 1.0,
-      "nearest_body_mm": 0.37
+      "nearest_body_mm": 0.529
     },
     {
       "ref": "TP18",
       "label": "TRIG_2V5",
       "net": "TRIGGER_VREF",
       "position_mm": [
-        185.0,
-        58.0
+        188.5,
+        56.0
       ],
       "diameter_mm": 1.0,
-      "nearest_body_mm": 3.929
+      "nearest_body_mm": 0.499
     },
     {
       "ref": "TP19",
@@ -206,44 +206,44 @@
       "label": "OUT_FPGA",
       "net": "FPGA_IOT_51A",
       "position_mm": [
-        182.6125,
-        71.35
+        185.0,
+        72.0
       ],
       "diameter_mm": 1.0,
-      "nearest_body_mm": 0.829
+      "nearest_body_mm": 1.035
     },
     {
       "ref": "TP24",
       "label": "OUT_DRV",
       "net": "TRIGGER_DRV",
       "position_mm": [
-        188.5875,
-        72.5
+        191.0,
+        73.0
       ],
       "diameter_mm": 1.0,
-      "nearest_body_mm": 1.229
+      "nearest_body_mm": 1.529
     },
     {
       "ref": "TP25",
       "label": "GPS_TX",
       "net": "ESP_GPIO44_RXD",
       "position_mm": [
-        171.5,
-        66.45
+        169.5,
+        79.5
       ],
       "diameter_mm": 1.0,
-      "nearest_body_mm": 5.989
+      "nearest_body_mm": 1.299
     },
     {
       "ref": "TP26",
       "label": "GPS_RX",
       "net": "ESP_GPIO43_TXD",
       "position_mm": [
-        166.55,
-        35.5
+        169.5,
+        81.5
       ],
       "diameter_mm": 1.0,
-      "nearest_body_mm": 1.054
+      "nearest_body_mm": 1.571
     },
     {
       "ref": "TP27",
