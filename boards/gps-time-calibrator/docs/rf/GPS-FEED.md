@@ -16,8 +16,10 @@ published mask parameters).
 pour (rule in `calibrator.kicad_dru`; refilled pour measured 0.205 mm from the
 trace edge). Six 0.5/0.25 mm GND vias at y = 88.95 and 91.05 (1.05 mm from the
 centreline), x = 189.75, 193.0 and 194.6 mm, tie the coplanar grounds to B.Cu;
-L1 and the bias network occupy x 190.3-192.7. B.Cu under the feed is solid GND
-pour only.
+L1 and the bias network occupy x 190.3-192.7. L1 (27 nH bias choke) sits with
+its 1.02 mm RF pad centred on the feed (y 89.49-90.51 vs trace 89.55-90.45), so
+it overhangs the line by only ~0.06 mm per side instead of a 0.55 mm one-sided
+bulge into the gap. B.Cu under the feed is solid GND pour only.
 
 Model: JLCPCB **CoatedCoplanarWaveguideWithLowerGnd1B**, geometry only (no board
 upload). The same session reproduced the four-layer case below (50.50 ohm).
