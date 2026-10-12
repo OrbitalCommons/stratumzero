@@ -88279,7 +88279,7 @@
 	)
 	(segment
 		(start 199.2 79.2125)
-		(end 199.2 78.7)
+		(end 199.2 78)
 		(width 0.2)
 		(layer "F.Cu")
 		(net "GND")
@@ -88388,14 +88388,6 @@
 		(layer "F.Cu")
 		(net "GND")
 		(uuid "89231009-220f-449b-9ad4-6771ae2c439e")
-	)
-	(segment
-		(start 199.2 78.7)
-		(end 198.5 78)
-		(width 0.2)
-		(layer "F.Cu")
-		(net "GND")
-		(uuid "8a86e405-5338-41b9-818c-cc95c42b960b")
 	)
 	(segment
 		(start 100.5 87.05)
@@ -89454,7 +89446,7 @@
 		(uuid "7c931261-8224-44f9-8265-74cda0899df4")
 	)
 	(via
-		(at 198.5 78)
+		(at 199.2 78)
 		(size 0.5)
 		(drill 0.25)
 		(layers "F.Cu" "B.Cu")
