@@ -34,7 +34,7 @@ Y1 is separately procured and excluded from the JLCPCB placement/BOM pair. Its l
 
 ## Stackup and release checks
 
-Nominal 1.6 mm, four-layer JLC04161H-7628 construction is intended for the SMA slots. Outer copper 0.035 mm; outer dielectric 0.21040 mm; inner copper 0.0152 mm; core dielectric 1.065 mm. Source: https://jlcpcb.com/impedance . The nominal RF feed remains 0.26 mm wide with a 0.15 mm coplanar-ground clearance target. The manufacturer coated-coplanar calculation gives 50.50 ohm nominal; see `docs/rf/GPS-FEED.md`. Confirm the finished stackup, launch and bias tee at fabrication/bring-up. USB data is routed as a nearby pair for the module's full-speed interface.
+Nominal 1.6 mm, **two-layer** FR4 (JLCPCB standard build, 1 oz copper) is intended, keeping the 1.57 mm SMA slot fit and JLCPCB Economic PCBA eligibility. Assumed for the RF calculation: ~1.53 mm FR4 between F.Cu and B.Cu, Er 4.5. JLCPCB does not offer controlled impedance on two-layer boards, so the feed is a nominal design value only. The GPS feed is a 0.90 mm grounded coplanar line with 0.20 mm gaps to the F.Cu ground pour, GND via fence on both sides, and solid B.Cu ground beneath; the manufacturer coated-coplanar calculator gives 49.9 ohm nominal (see `docs/rf/GPS-FEED.md`). **Conversion status:** the PCB file still carries the former four-layer stackup with In1 GND and In2 VIN_5V planes; VIN_5V distribution still depends on In2 (151 connections) and must move to F.Cu/B.Cu before the file's layer count is reduced. Confirm the finished stackup, launch and bias tee at fabrication/bring-up. USB data is routed as a nearby pair for the module's full-speed interface.
 
 The intended optical word is in 1/65536-second units (15.258789 µs per LSB). Sub-LSB calibration uses rolling-shutter transitions; the hardware alone does not establish absolute microsecond accuracy. Existing firmware is incomplete. `docs/display-map.json` and `docs/circuit.json` define the current mapping and circuit.
 
@@ -101,9 +101,9 @@ vertical center spacing to the nearest connector. Actual foot/washer/cable
 clearance depends on the hardware selected. GPS circuitry moved upward together
 with its jack, preserving the straight 9.21 mm antenna feed.
 
-The GPS feed targets 50 ohm on nominal **1.6 mm JLC04161H-7628**:
-0.26 mm width, 0.15 mm coplanar gap, 0.2104 mm to In1 GND. See
-[the recorded impedance calculations](docs/rf/GPS-FEED.md).
+The GPS feed targets 50 ohm on nominal **1.6 mm two-layer FR4**:
+0.90 mm width, 0.20 mm coplanar gap, GND via fence, B.Cu ground about 1.53 mm
+below. See [the recorded impedance calculations](docs/rf/GPS-FEED.md).
 
 ### Display mounting hardware
 

@@ -1,0 +1,1633 @@
+[
+ {
+  "case": "4L reference",
+  "H": 0.2104,
+  "Er": 4.4,
+  "W": 0.26,
+  "gap": 0.15,
+  "Z": 50.5021679357,
+  "request": {
+   "accessId": "0a5c454bbecf454d92a3d7628faeb097",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "paramMd5": "f7b2245cbc43e34eb4b25dfd7e7f743c",
+   "impedance_calc_arg": {
+    "dCalculateMode": 3,
+    "H1": 8.283464566929135,
+    "Er1": 4.4,
+    "W1": 10.236220472440946,
+    "W2": 9.736220472440946,
+    "G1": 40,
+    "D1": 5.905511811023622,
+    "T1": 1.377952755905512,
+    "C1": 1.2,
+    "C2": 0.6,
+    "CEr": 3.8,
+    "isLinkComputingMode": false,
+    "W2LinkW1Incr": 0.5,
+    "ZoTol": 0.5
+   },
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  },
+  "response": {
+   "accessId": "0a5c454bbecf454d92a3d7628faeb097",
+   "impedance_calc_error_msg": "",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "impedance_calc_result": {
+    "dCer": 117.060151086,
+    "dDelay": 5911.79140871,
+    "dErEff": 3.14108530913,
+    "dImpedance": 50.5021679357,
+    "dInductance": 298.558282524,
+    "dResultValid": 1
+   },
+   "impedance_calc_status": 0,
+   "impedance_calc_time": 47,
+   "paramMd5": "74ea59d80ca9a2ebcfa117d9231aa734",
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  }
+ },
+ {
+  "case": "2L nominal",
+  "H": 1.53,
+  "Er": 4.5,
+  "W": 0.26,
+  "gap": 0.15,
+  "Z": 62.8064691952,
+  "ErEff": 2.93146390554,
+  "request": {
+   "accessId": "b39763c25eaa45e1ae1295be6fea3529",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "paramMd5": "5dde7bc2641328d65d3adc362222679f",
+   "impedance_calc_arg": {
+    "dCalculateMode": 3,
+    "H1": 60.23622047244095,
+    "Er1": 4.5,
+    "W1": 10.236220472440946,
+    "W2": 9.736220472440946,
+    "G1": 40,
+    "D1": 5.905511811023622,
+    "T1": 1.377952755905512,
+    "C1": 1.2,
+    "C2": 0.6,
+    "CEr": 3.8,
+    "isLinkComputingMode": false,
+    "W2LinkW1Incr": 0.5,
+    "ZoTol": 0.5
+   },
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  },
+  "response": {
+   "accessId": "b39763c25eaa45e1ae1295be6fea3529",
+   "impedance_calc_error_msg": "",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "impedance_calc_result": {
+    "dCer": 90.9320815096,
+    "dDelay": 5711.12297619,
+    "dErEff": 2.93146390554,
+    "dImpedance": 62.8064691952,
+    "dInductance": 358.695469274,
+    "dResultValid": 1
+   },
+   "impedance_calc_status": 0,
+   "impedance_calc_time": 63,
+   "paramMd5": "017040bc4e731970f6674df14d14612d",
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  }
+ },
+ {
+  "case": "2L nominal",
+  "H": 1.53,
+  "Er": 4.5,
+  "W": 0.4,
+  "gap": 0.15,
+  "Z": 56.4260369454,
+  "ErEff": 2.91810672951,
+  "request": {
+   "accessId": "bda54d1f02014534a836d8a3e507dd92",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "paramMd5": "9086ab445c969a316661ce8ffb9780cd",
+   "impedance_calc_arg": {
+    "dCalculateMode": 3,
+    "H1": 60.23622047244095,
+    "Er1": 4.5,
+    "W1": 15.748031496062994,
+    "W2": 15.248031496062994,
+    "G1": 40,
+    "D1": 5.905511811023622,
+    "T1": 1.377952755905512,
+    "C1": 1.2,
+    "C2": 0.6,
+    "CEr": 3.8,
+    "isLinkComputingMode": false,
+    "W2LinkW1Incr": 0.5,
+    "ZoTol": 0.5
+   },
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  },
+  "response": {
+   "accessId": "bda54d1f02014534a836d8a3e507dd92",
+   "impedance_calc_error_msg": "",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "impedance_calc_result": {
+    "dCer": 100.983466173,
+    "dDelay": 5698.09679316,
+    "dErEff": 2.91810672951,
+    "dImpedance": 56.4260369454,
+    "dInductance": 321.521020169,
+    "dResultValid": 1
+   },
+   "impedance_calc_status": 0,
+   "impedance_calc_time": 47,
+   "paramMd5": "5f92ab69b9be4e2431dabdff0ef222d2",
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  }
+ },
+ {
+  "case": "2L nominal",
+  "H": 1.53,
+  "Er": 4.5,
+  "W": 0.5,
+  "gap": 0.15,
+  "Z": 53.3010727809,
+  "ErEff": 2.91408351777,
+  "request": {
+   "accessId": "2012d46a47f543e295a8cac325ceaffe",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "paramMd5": "cde422bb5d96cae0dde646d759e56846",
+   "impedance_calc_arg": {
+    "dCalculateMode": 3,
+    "H1": 60.23622047244095,
+    "Er1": 4.5,
+    "W1": 19.68503937007874,
+    "W2": 19.18503937007874,
+    "G1": 40,
+    "D1": 5.905511811023622,
+    "T1": 1.377952755905512,
+    "C1": 1.2,
+    "C2": 0.6,
+    "CEr": 3.8,
+    "isLinkComputingMode": false,
+    "W2LinkW1Incr": 0.5,
+    "ZoTol": 0.5
+   },
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  },
+  "response": {
+   "accessId": "2012d46a47f543e295a8cac325ceaffe",
+   "impedance_calc_error_msg": "",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "impedance_calc_result": {
+    "dCer": 106.830259518,
+    "dDelay": 5694.16743775,
+    "dErEff": 2.91408351777,
+    "dImpedance": 53.3010727809,
+    "dInductance": 303.505233026,
+    "dResultValid": 1
+   },
+   "impedance_calc_status": 0,
+   "impedance_calc_time": 47,
+   "paramMd5": "635bbb70229e6c81cbc0c9e7559a115b",
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  }
+ },
+ {
+  "case": "2L nominal",
+  "H": 1.53,
+  "Er": 4.5,
+  "W": 0.6,
+  "gap": 0.15,
+  "Z": 50.8441817321,
+  "ErEff": 2.91228789088,
+  "request": {
+   "accessId": "04309daaac4140a58505908339477239",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "paramMd5": "4ec7b582ff8eddbbca277fe63199486c",
+   "impedance_calc_arg": {
+    "dCalculateMode": 3,
+    "H1": 60.23622047244095,
+    "Er1": 4.5,
+    "W1": 23.62204724409449,
+    "W2": 23.12204724409449,
+    "G1": 40,
+    "D1": 5.905511811023622,
+    "T1": 1.377952755905512,
+    "C1": 1.2,
+    "C2": 0.6,
+    "CEr": 3.8,
+    "isLinkComputingMode": false,
+    "W2LinkW1Incr": 0.5,
+    "ZoTol": 0.5
+   },
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  },
+  "response": {
+   "accessId": "04309daaac4140a58505908339477239",
+   "impedance_calc_error_msg": "",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "impedance_calc_result": {
+    "dCer": 111.957998559,
+    "dDelay": 5692.41282507,
+    "dErEff": 2.91228789088,
+    "dImpedance": 50.8441817321,
+    "dInductance": 289.426072172,
+    "dResultValid": 1
+   },
+   "impedance_calc_status": 0,
+   "impedance_calc_time": 47,
+   "paramMd5": "ae044a82b01d6a8dbe1848cefa4dd8bc",
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  }
+ },
+ {
+  "case": "2L nominal",
+  "H": 1.53,
+  "Er": 4.5,
+  "W": 0.7,
+  "gap": 0.15,
+  "Z": 48.8418014978,
+  "ErEff": 2.91200026325,
+  "request": {
+   "accessId": "11aa9bf9ddf944d2b2f4ca8e769315a6",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "paramMd5": "65baba8eb1182f3eb493e66809c18c46",
+   "impedance_calc_arg": {
+    "dCalculateMode": 3,
+    "H1": 60.23622047244095,
+    "Er1": 4.5,
+    "W1": 27.559055118110237,
+    "W2": 27.059055118110237,
+    "G1": 40,
+    "D1": 5.905511811023622,
+    "T1": 1.377952755905512,
+    "C1": 1.2,
+    "C2": 0.6,
+    "CEr": 3.8,
+    "isLinkComputingMode": false,
+    "W2LinkW1Incr": 0.5,
+    "ZoTol": 0.5
+   },
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  },
+  "response": {
+   "accessId": "11aa9bf9ddf944d2b2f4ca8e769315a6",
+   "impedance_calc_error_msg": "",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "impedance_calc_result": {
+    "dCer": 116.542214709,
+    "dDelay": 5692.13171694,
+    "dErEff": 2.91200026325,
+    "dImpedance": 48.8418014978,
+    "dInductance": 278.013967418,
+    "dResultValid": 1
+   },
+   "impedance_calc_status": 0,
+   "impedance_calc_time": 47,
+   "paramMd5": "a97eb48548ea13ccf6d0024641dd9fe2",
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  }
+ },
+ {
+  "case": "2L nominal",
+  "H": 1.53,
+  "Er": 4.5,
+  "W": 0.8,
+  "gap": 0.15,
+  "Z": 47.1294992923,
+  "ErEff": 2.91407591342,
+  "request": {
+   "accessId": "d650ff5928f74dfda9eb059850a5321e",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "paramMd5": "07c5b332e7b856881e5056418b99ea92",
+   "impedance_calc_arg": {
+    "dCalculateMode": 3,
+    "H1": 60.23622047244095,
+    "Er1": 4.5,
+    "W1": 31.49606299212599,
+    "W2": 30.99606299212599,
+    "G1": 40,
+    "D1": 5.905511811023622,
+    "T1": 1.377952755905512,
+    "C1": 1.2,
+    "C2": 0.6,
+    "CEr": 3.8,
+    "isLinkComputingMode": false,
+    "W2LinkW1Incr": 0.5,
+    "ZoTol": 0.5
+   },
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  },
+  "response": {
+   "accessId": "d650ff5928f74dfda9eb059850a5321e",
+   "impedance_calc_error_msg": "",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "impedance_calc_result": {
+    "dCer": 120.819446286,
+    "dDelay": 5694.16000822,
+    "dErEff": 2.91407591342,
+    "dImpedance": 47.1294992923,
+    "dInductance": 268.362910078,
+    "dResultValid": 1
+   },
+   "impedance_calc_status": 0,
+   "impedance_calc_time": 47,
+   "paramMd5": "37102d731acbc312069fd3850a0cb204",
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  }
+ },
+ {
+  "case": "2L nominal",
+  "H": 1.53,
+  "Er": 4.5,
+  "W": 0.9,
+  "gap": 0.15,
+  "Z": 45.6534504646,
+  "ErEff": 2.91664199663,
+  "request": {
+   "accessId": "62c271f560744406a74a10a825148c03",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "paramMd5": "070722bc4546b90a17f65eca812a9e7b",
+   "impedance_calc_arg": {
+    "dCalculateMode": 3,
+    "H1": 60.23622047244095,
+    "Er1": 4.5,
+    "W1": 35.43307086614173,
+    "W2": 34.93307086614173,
+    "G1": 40,
+    "D1": 5.905511811023622,
+    "T1": 1.377952755905512,
+    "C1": 1.2,
+    "C2": 0.6,
+    "CEr": 3.8,
+    "isLinkComputingMode": false,
+    "W2LinkW1Incr": 0.5,
+    "ZoTol": 0.5
+   },
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  },
+  "response": {
+   "accessId": "62c271f560744406a74a10a825148c03",
+   "impedance_calc_error_msg": "",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "impedance_calc_result": {
+    "dCer": 124.780635119,
+    "dDelay": 5696.66654435,
+    "dErEff": 2.91664199663,
+    "dImpedance": 45.6534504646,
+    "dInductance": 260.072483896,
+    "dResultValid": 1
+   },
+   "impedance_calc_status": 0,
+   "impedance_calc_time": 47,
+   "paramMd5": "ac4a8219cda2d1445c1ca0a64d945404",
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  }
+ },
+ {
+  "case": "2L nominal",
+  "H": 1.53,
+  "Er": 4.5,
+  "W": 1.0,
+  "gap": 0.15,
+  "Z": 44.3464894466,
+  "ErEff": 2.91934963027,
+  "request": {
+   "accessId": "99e78b321f9245e58a5cc6e0295885b1",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "paramMd5": "3ff7764326fd926134423704359a91a5",
+   "impedance_calc_arg": {
+    "dCalculateMode": 3,
+    "H1": 60.23622047244095,
+    "Er1": 4.5,
+    "W1": 39.37007874015748,
+    "W2": 38.87007874015748,
+    "G1": 40,
+    "D1": 5.905511811023622,
+    "T1": 1.377952755905512,
+    "C1": 1.2,
+    "C2": 0.6,
+    "CEr": 3.8,
+    "isLinkComputingMode": false,
+    "W2LinkW1Incr": 0.5,
+    "ZoTol": 0.5
+   },
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  },
+  "response": {
+   "accessId": "99e78b321f9245e58a5cc6e0295885b1",
+   "impedance_calc_error_msg": "",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "impedance_calc_result": {
+    "dCer": 128.51772986,
+    "dDelay": 5699.31015091,
+    "dErEff": 2.91934963027,
+    "dImpedance": 44.3464894466,
+    "dInductance": 252.74439746,
+    "dResultValid": 1
+   },
+   "impedance_calc_status": 0,
+   "impedance_calc_time": 47,
+   "paramMd5": "7cb78caa9d59adf5b15d03c58f22baa5",
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  }
+ },
+ {
+  "case": "2L nominal",
+  "H": 1.53,
+  "Er": 4.5,
+  "W": 1.1,
+  "gap": 0.15,
+  "Z": 43.1719737884,
+  "ErEff": 2.92308063219,
+  "request": {
+   "accessId": "628c7c2330884bc1bb308c914dc848d4",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "paramMd5": "2fa958093486f9644ff5f25c5da77ee7",
+   "impedance_calc_arg": {
+    "dCalculateMode": 3,
+    "H1": 60.23622047244095,
+    "Er1": 4.5,
+    "W1": 43.30708661417324,
+    "W2": 42.80708661417324,
+    "G1": 40,
+    "D1": 5.905511811023622,
+    "T1": 1.377952755905512,
+    "C1": 1.2,
+    "C2": 0.6,
+    "CEr": 3.8,
+    "isLinkComputingMode": false,
+    "W2LinkW1Incr": 0.5,
+    "ZoTol": 0.5
+   },
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  },
+  "response": {
+   "accessId": "628c7c2330884bc1bb308c914dc848d4",
+   "impedance_calc_error_msg": "",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "impedance_calc_result": {
+    "dCer": 132.098452263,
+    "dDelay": 5702.95091857,
+    "dErEff": 2.92308063219,
+    "dImpedance": 43.1719737884,
+    "dInductance": 246.207647573,
+    "dResultValid": 1
+   },
+   "impedance_calc_status": 0,
+   "impedance_calc_time": 47,
+   "paramMd5": "a9e1ef29d23d8bab89797c72bd33cb5e",
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  }
+ },
+ {
+  "case": "2L nominal",
+  "H": 1.53,
+  "Er": 4.5,
+  "W": 1.2,
+  "gap": 0.15,
+  "Z": 42.1070637045,
+  "ErEff": 2.92756198873,
+  "request": {
+   "accessId": "95aaea99ebc24e048ac5a5d8af2582b4",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "paramMd5": "5cb6f40594f5a79768be7fb9df8402aa",
+   "impedance_calc_arg": {
+    "dCalculateMode": 3,
+    "H1": 60.23622047244095,
+    "Er1": 4.5,
+    "W1": 47.24409448818898,
+    "W2": 46.74409448818898,
+    "G1": 40,
+    "D1": 5.905511811023622,
+    "T1": 1.377952755905512,
+    "C1": 1.2,
+    "C2": 0.6,
+    "CEr": 3.8,
+    "isLinkComputingMode": false,
+    "W2LinkW1Incr": 0.5,
+    "ZoTol": 0.5
+   },
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  },
+  "response": {
+   "accessId": "95aaea99ebc24e048ac5a5d8af2582b4",
+   "impedance_calc_error_msg": "",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "impedance_calc_result": {
+    "dCer": 135.543073331,
+    "dDelay": 5707.32082344,
+    "dErEff": 2.92756198873,
+    "dImpedance": 42.1070637045,
+    "dInductance": 240.318521495,
+    "dResultValid": 1
+   },
+   "impedance_calc_status": 0,
+   "impedance_calc_time": 47,
+   "paramMd5": "369ba0ba2a40b3b964912a50dbfcc156",
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  }
+ },
+ {
+  "case": "2L nominal",
+  "H": 1.53,
+  "Er": 4.5,
+  "W": 1.4,
+  "gap": 0.15,
+  "Z": 40.2319091009,
+  "ErEff": 2.93954468153,
+  "request": {
+   "accessId": "49210901e604426da681d76ef9456b01",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "paramMd5": "49577d28204c9453312db6f507783c96",
+   "impedance_calc_arg": {
+    "dCalculateMode": 3,
+    "H1": 60.23622047244095,
+    "Er1": 4.5,
+    "W1": 55.118110236220474,
+    "W2": 54.618110236220474,
+    "G1": 40,
+    "D1": 5.905511811023622,
+    "T1": 1.377952755905512,
+    "C1": 1.2,
+    "C2": 0.6,
+    "CEr": 3.8,
+    "isLinkComputingMode": false,
+    "W2LinkW1Incr": 0.5,
+    "ZoTol": 0.5
+   },
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  },
+  "response": {
+   "accessId": "49210901e604426da681d76ef9456b01",
+   "impedance_calc_error_msg": "",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "impedance_calc_result": {
+    "dCer": 142.150577309,
+    "dDelay": 5718.98910495,
+    "dErEff": 2.93954468153,
+    "dImpedance": 40.2319091009,
+    "dInductance": 230.085849819,
+    "dResultValid": 1
+   },
+   "impedance_calc_status": 0,
+   "impedance_calc_time": 63,
+   "paramMd5": "6083bd7365f042a92ce9b9ee09c17aec",
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  }
+ },
+ {
+  "case": "2L nominal",
+  "H": 1.53,
+  "Er": 4.5,
+  "W": 0.26,
+  "gap": 0.2,
+  "Z": 69.7744626299,
+  "ErEff": 2.90753658113,
+  "request": {
+   "accessId": "aac39d93759742f6952155ff37d4a41e",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "paramMd5": "9c2d5be398c352e5aa18b6c750065613",
+   "impedance_calc_arg": {
+    "dCalculateMode": 3,
+    "H1": 60.23622047244095,
+    "Er1": 4.5,
+    "W1": 10.236220472440946,
+    "W2": 9.736220472440946,
+    "G1": 40,
+    "D1": 7.874015748031497,
+    "T1": 1.377952755905512,
+    "C1": 1.2,
+    "C2": 0.6,
+    "CEr": 3.8,
+    "isLinkComputingMode": false,
+    "W2LinkW1Incr": 0.5,
+    "ZoTol": 0.5
+   },
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  },
+  "response": {
+   "accessId": "aac39d93759742f6952155ff37d4a41e",
+   "impedance_calc_error_msg": "",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "impedance_calc_result": {
+    "dCer": 81.516463408,
+    "dDelay": 5687.76742978,
+    "dErEff": 2.90753658113,
+    "dImpedance": 69.7744626299,
+    "dInductance": 396.860915977,
+    "dResultValid": 1
+   },
+   "impedance_calc_status": 0,
+   "impedance_calc_time": 47,
+   "paramMd5": "d44a6ad7ea924d2fd870016321f00933",
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  }
+ },
+ {
+  "case": "2L nominal",
+  "H": 1.53,
+  "Er": 4.5,
+  "W": 0.4,
+  "gap": 0.2,
+  "Z": 62.4629901855,
+  "ErEff": 2.89710220541,
+  "request": {
+   "accessId": "9d11fa5e9c2945758b6a8c0f509f9866",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "paramMd5": "bbde2eb828c0b95726bc1189e8f2d46d",
+   "impedance_calc_arg": {
+    "dCalculateMode": 3,
+    "H1": 60.23622047244095,
+    "Er1": 4.5,
+    "W1": 15.748031496062994,
+    "W2": 15.248031496062994,
+    "G1": 40,
+    "D1": 7.874015748031497,
+    "T1": 1.377952755905512,
+    "C1": 1.2,
+    "C2": 0.6,
+    "CEr": 3.8,
+    "isLinkComputingMode": false,
+    "W2LinkW1Incr": 0.5,
+    "ZoTol": 0.5
+   },
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  },
+  "response": {
+   "accessId": "9d11fa5e9c2945758b6a8c0f509f9866",
+   "impedance_calc_error_msg": "",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "impedance_calc_result": {
+    "dCer": 90.8946609399,
+    "dDelay": 5677.55231421,
+    "dErEff": 2.89710220541,
+    "dImpedance": 62.4629901855,
+    "dInductance": 354.63689448,
+    "dResultValid": 1
+   },
+   "impedance_calc_status": 0,
+   "impedance_calc_time": 47,
+   "paramMd5": "1f6556262ecec5a3c063e8c25b0c7ed3",
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  }
+ },
+ {
+  "case": "2L nominal",
+  "H": 1.53,
+  "Er": 4.5,
+  "W": 0.5,
+  "gap": 0.2,
+  "Z": 58.8489142253,
+  "ErEff": 2.89479101334,
+  "request": {
+   "accessId": "9e775c074ee44a999d1300ec3fdf137d",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "paramMd5": "7f2e49ded0b39e74bd2b1ec7fbeaa6b0",
+   "impedance_calc_arg": {
+    "dCalculateMode": 3,
+    "H1": 60.23622047244095,
+    "Er1": 4.5,
+    "W1": 19.68503937007874,
+    "W2": 19.18503937007874,
+    "G1": 40,
+    "D1": 7.874015748031497,
+    "T1": 1.377952755905512,
+    "C1": 1.2,
+    "C2": 0.6,
+    "CEr": 3.8,
+    "isLinkComputingMode": false,
+    "W2LinkW1Incr": 0.5,
+    "ZoTol": 0.5
+   },
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  },
+  "response": {
+   "accessId": "9e775c074ee44a999d1300ec3fdf137d",
+   "impedance_calc_error_msg": "",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "impedance_calc_result": {
+    "dCer": 96.4382652625,
+    "dDelay": 5675.28720048,
+    "dErEff": 2.89479101334,
+    "dImpedance": 58.8489142253,
+    "dInductance": 333.984489665,
+    "dResultValid": 1
+   },
+   "impedance_calc_status": 0,
+   "impedance_calc_time": 94,
+   "paramMd5": "7459fefd8fb1565533edbec6107cc3db",
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  }
+ },
+ {
+  "case": "2L nominal",
+  "H": 1.53,
+  "Er": 4.5,
+  "W": 0.6,
+  "gap": 0.2,
+  "Z": 55.9946577972,
+  "ErEff": 2.89458161784,
+  "request": {
+   "accessId": "8204582c88ae43979a0e9cbb86b45be8",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "paramMd5": "ae20e5356fbd2b20b1437e51b2bbe5ff",
+   "impedance_calc_arg": {
+    "dCalculateMode": 3,
+    "H1": 60.23622047244095,
+    "Er1": 4.5,
+    "W1": 23.62204724409449,
+    "W2": 23.12204724409449,
+    "G1": 40,
+    "D1": 7.874015748031497,
+    "T1": 1.377952755905512,
+    "C1": 1.2,
+    "C2": 0.6,
+    "CEr": 3.8,
+    "isLinkComputingMode": false,
+    "W2LinkW1Incr": 0.5,
+    "ZoTol": 0.5
+   },
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  },
+  "response": {
+   "accessId": "8204582c88ae43979a0e9cbb86b45be8",
+   "impedance_calc_error_msg": "",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "impedance_calc_result": {
+    "dCer": 101.350417313,
+    "dDelay": 5675.08193503,
+    "dErEff": 2.89458161784,
+    "dImpedance": 55.9946577972,
+    "dInductance": 317.774270923,
+    "dResultValid": 1
+   },
+   "impedance_calc_status": 0,
+   "impedance_calc_time": 31,
+   "paramMd5": "21795712d79941d6cb2de491b417967f",
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  }
+ },
+ {
+  "case": "2L nominal",
+  "H": 1.53,
+  "Er": 4.5,
+  "W": 0.7,
+  "gap": 0.2,
+  "Z": 53.6535418556,
+  "ErEff": 2.89584520953,
+  "request": {
+   "accessId": "76e5295fc16245b9aea42d92d6428bc5",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "paramMd5": "d0bc7e35a82ffa461208f3f019f60d58",
+   "impedance_calc_arg": {
+    "dCalculateMode": 3,
+    "H1": 60.23622047244095,
+    "Er1": 4.5,
+    "W1": 27.559055118110237,
+    "W2": 27.059055118110237,
+    "G1": 40,
+    "D1": 7.874015748031497,
+    "T1": 1.377952755905512,
+    "C1": 1.2,
+    "C2": 0.6,
+    "CEr": 3.8,
+    "isLinkComputingMode": false,
+    "W2LinkW1Incr": 0.5,
+    "ZoTol": 0.5
+   },
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  },
+  "response": {
+   "accessId": "76e5295fc16245b9aea42d92d6428bc5",
+   "impedance_calc_error_msg": "",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "impedance_calc_result": {
+    "dCer": 105.795820647,
+    "dDelay": 5676.32049122,
+    "dErEff": 2.89584520953,
+    "dImpedance": 53.6535418556,
+    "dInductance": 304.554699061,
+    "dResultValid": 1
+   },
+   "impedance_calc_status": 0,
+   "impedance_calc_time": 47,
+   "paramMd5": "9aa5e9182050c0b21eec602cf362a139",
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  }
+ },
+ {
+  "case": "2L nominal",
+  "H": 1.53,
+  "Er": 4.5,
+  "W": 0.8,
+  "gap": 0.2,
+  "Z": 51.6587839871,
+  "ErEff": 2.89923053706,
+  "request": {
+   "accessId": "2c8aa8b913e84df78c188f42c0ff92cf",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "paramMd5": "12871b7d8c460569dedc30ba509345ad",
+   "impedance_calc_arg": {
+    "dCalculateMode": 3,
+    "H1": 60.23622047244095,
+    "Er1": 4.5,
+    "W1": 31.49606299212599,
+    "W2": 30.99606299212599,
+    "G1": 40,
+    "D1": 7.874015748031497,
+    "T1": 1.377952755905512,
+    "C1": 1.2,
+    "C2": 0.6,
+    "CEr": 3.8,
+    "isLinkComputingMode": false,
+    "W2LinkW1Incr": 0.5,
+    "ZoTol": 0.5
+   },
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  },
+  "response": {
+   "accessId": "2c8aa8b913e84df78c188f42c0ff92cf",
+   "impedance_calc_error_msg": "",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "impedance_calc_result": {
+    "dCer": 109.945240206,
+    "dDelay": 5679.63741423,
+    "dErEff": 2.89923053706,
+    "dImpedance": 51.6587839871,
+    "dInductance": 293.403162307,
+    "dResultValid": 1
+   },
+   "impedance_calc_status": 0,
+   "impedance_calc_time": 47,
+   "paramMd5": "cbdc25b7f2ce0b25f55fcbf456449dfa",
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  }
+ },
+ {
+  "case": "2L nominal",
+  "H": 1.53,
+  "Er": 4.5,
+  "W": 0.9,
+  "gap": 0.2,
+  "Z": 49.9375014661,
+  "ErEff": 2.9029618809,
+  "request": {
+   "accessId": "03c1c548a8504b04aca3e5cb1a5845fc",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "paramMd5": "3b40dc084065164007b891ba3534b4e3",
+   "impedance_calc_arg": {
+    "dCalculateMode": 3,
+    "H1": 60.23622047244095,
+    "Er1": 4.5,
+    "W1": 35.43307086614173,
+    "W2": 34.93307086614173,
+    "G1": 40,
+    "D1": 7.874015748031497,
+    "T1": 1.377952755905512,
+    "C1": 1.2,
+    "C2": 0.6,
+    "CEr": 3.8,
+    "isLinkComputingMode": false,
+    "W2LinkW1Incr": 0.5,
+    "ZoTol": 0.5
+   },
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  },
+  "response": {
+   "accessId": "03c1c548a8504b04aca3e5cb1a5845fc",
+   "impedance_calc_error_msg": "",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "impedance_calc_result": {
+    "dCer": 113.808079144,
+    "dDelay": 5683.29111913,
+    "dErEff": 2.9029618809,
+    "dImpedance": 49.9375014661,
+    "dInductance": 283.809358594,
+    "dResultValid": 1
+   },
+   "impedance_calc_status": 0,
+   "impedance_calc_time": 46,
+   "paramMd5": "4f672da5d128acf8981c1411ae78cfbc",
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  }
+ },
+ {
+  "case": "2L nominal",
+  "H": 1.53,
+  "Er": 4.5,
+  "W": 1.0,
+  "gap": 0.2,
+  "Z": 48.4127524585,
+  "ErEff": 2.9068010914,
+  "request": {
+   "accessId": "8d392d05b5644ea588d872912407433b",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "paramMd5": "a1d9c8ad2f7e849d5bb91d11ccfbe3e0",
+   "impedance_calc_arg": {
+    "dCalculateMode": 3,
+    "H1": 60.23622047244095,
+    "Er1": 4.5,
+    "W1": 39.37007874015748,
+    "W2": 38.87007874015748,
+    "G1": 40,
+    "D1": 7.874015748031497,
+    "T1": 1.377952755905512,
+    "C1": 1.2,
+    "C2": 0.6,
+    "CEr": 3.8,
+    "isLinkComputingMode": false,
+    "W2LinkW1Incr": 0.5,
+    "ZoTol": 0.5
+   },
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  },
+  "response": {
+   "accessId": "8d392d05b5644ea588d872912407433b",
+   "impedance_calc_error_msg": "",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "impedance_calc_result": {
+    "dCer": 117.470040585,
+    "dDelay": 5687.04799616,
+    "dErEff": 2.9068010914,
+    "dImpedance": 48.4127524585,
+    "dInductance": 275.325646858,
+    "dResultValid": 1
+   },
+   "impedance_calc_status": 0,
+   "impedance_calc_time": 47,
+   "paramMd5": "3517c613aa1cd8e9983071eacd80316c",
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  }
+ },
+ {
+  "case": "2L nominal",
+  "H": 1.53,
+  "Er": 4.5,
+  "W": 1.1,
+  "gap": 0.2,
+  "Z": 47.0462999867,
+  "ErEff": 2.91187594854,
+  "request": {
+   "accessId": "3e10023ead544841b0bad2c3399dbbd7",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "paramMd5": "28c4de0f87b2c07bb0a92a485038dc95",
+   "impedance_calc_arg": {
+    "dCalculateMode": 3,
+    "H1": 60.23622047244095,
+    "Er1": 4.5,
+    "W1": 43.30708661417324,
+    "W2": 42.80708661417324,
+    "G1": 40,
+    "D1": 7.874015748031497,
+    "T1": 1.377952755905512,
+    "C1": 1.2,
+    "C2": 0.6,
+    "CEr": 3.8,
+    "isLinkComputingMode": false,
+    "W2LinkW1Incr": 0.5,
+    "ZoTol": 0.5
+   },
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  },
+  "response": {
+   "accessId": "3e10023ead544841b0bad2c3399dbbd7",
+   "impedance_calc_error_msg": "",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "impedance_calc_result": {
+    "dCer": 120.987414894,
+    "dDelay": 5692.01021571,
+    "dErEff": 2.91187594854,
+    "dImpedance": 47.0462999867,
+    "dInductance": 267.788020136,
+    "dResultValid": 1
+   },
+   "impedance_calc_status": 0,
+   "impedance_calc_time": 47,
+   "paramMd5": "cef25409c0f1f33e3ccf42abbf36cc97",
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  }
+ },
+ {
+  "case": "2L nominal",
+  "H": 1.53,
+  "Er": 4.5,
+  "W": 1.2,
+  "gap": 0.2,
+  "Z": 45.8063912253,
+  "ErEff": 2.9174072284,
+  "request": {
+   "accessId": "5e9989f1c836406e9d8731bbee3ad1c8",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "paramMd5": "c574b0b98b55bfa25fd11554c3fe69c4",
+   "impedance_calc_arg": {
+    "dCalculateMode": 3,
+    "H1": 60.23622047244095,
+    "Er1": 4.5,
+    "W1": 47.24409448818898,
+    "W2": 46.74409448818898,
+    "G1": 40,
+    "D1": 7.874015748031497,
+    "T1": 1.377952755905512,
+    "C1": 1.2,
+    "C2": 0.6,
+    "CEr": 3.8,
+    "isLinkComputingMode": false,
+    "W2LinkW1Incr": 0.5,
+    "ZoTol": 0.5
+   },
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  },
+  "response": {
+   "accessId": "5e9989f1c836406e9d8731bbee3ad1c8",
+   "impedance_calc_error_msg": "",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "impedance_calc_result": {
+    "dCer": 124.380324508,
+    "dDelay": 5697.41380513,
+    "dErEff": 2.9174072284,
+    "dImpedance": 45.8063912253,
+    "dInductance": 260.97796573,
+    "dResultValid": 1
+   },
+   "impedance_calc_status": 0,
+   "impedance_calc_time": 47,
+   "paramMd5": "61ff083684af4028014f8103ef61958c",
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  }
+ },
+ {
+  "case": "2L nominal",
+  "H": 1.53,
+  "Er": 4.5,
+  "W": 1.4,
+  "gap": 0.2,
+  "Z": 43.6335459402,
+  "ErEff": 2.93120441872,
+  "request": {
+   "accessId": "9e59ed6dbd4a4afa9c62c471845ed2e9",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "paramMd5": "4f7b70c7c1f3c117f847595262d14bb9",
+   "impedance_calc_arg": {
+    "dCalculateMode": 3,
+    "H1": 60.23622047244095,
+    "Er1": 4.5,
+    "W1": 55.118110236220474,
+    "W2": 54.618110236220474,
+    "G1": 40,
+    "D1": 7.874015748031497,
+    "T1": 1.377952755905512,
+    "C1": 1.2,
+    "C2": 0.6,
+    "CEr": 3.8,
+    "isLinkComputingMode": false,
+    "W2LinkW1Incr": 0.5,
+    "ZoTol": 0.5
+   },
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  },
+  "response": {
+   "accessId": "9e59ed6dbd4a4afa9c62c471845ed2e9",
+   "impedance_calc_error_msg": "",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "impedance_calc_result": {
+    "dCer": 130.882560183,
+    "dDelay": 5710.87020249,
+    "dErEff": 2.93120441872,
+    "dImpedance": 43.6335459402,
+    "dInductance": 249.185517339,
+    "dResultValid": 1
+   },
+   "impedance_calc_status": 0,
+   "impedance_calc_time": 46,
+   "paramMd5": "fa9f94f42d1b000c18338882292d8c31",
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  }
+ },
+ {
+  "case": "2L nominal",
+  "H": 1.53,
+  "Er": 4.5,
+  "W": 0.26,
+  "gap": 0.25,
+  "Z": 75.4423862387,
+  "ErEff": 2.89387871437,
+  "request": {
+   "accessId": "5b13003e77344122823fc2fcc7230174",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "paramMd5": "964ba6205ccd3cb38b0c5554e52cf059",
+   "impedance_calc_arg": {
+    "dCalculateMode": 3,
+    "H1": 60.23622047244095,
+    "Er1": 4.5,
+    "W1": 10.236220472440946,
+    "W2": 9.736220472440946,
+    "G1": 40,
+    "D1": 9.84251968503937,
+    "T1": 1.377952755905512,
+    "C1": 1.2,
+    "C2": 0.6,
+    "CEr": 3.8,
+    "isLinkComputingMode": false,
+    "W2LinkW1Incr": 0.5,
+    "ZoTol": 0.5
+   },
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  },
+  "response": {
+   "accessId": "5b13003e77344122823fc2fcc7230174",
+   "impedance_calc_error_msg": "",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "impedance_calc_result": {
+    "dCer": 75.2149172905,
+    "dDelay": 5674.39284115,
+    "dErEff": 2.89387871437,
+    "dImpedance": 75.4423862387,
+    "dInductance": 428.089736392,
+    "dResultValid": 1
+   },
+   "impedance_calc_status": 0,
+   "impedance_calc_time": 47,
+   "paramMd5": "c98b3ed1f8e8d5c2b8e3b5d5ceaee728",
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  }
+ },
+ {
+  "case": "2L nominal",
+  "H": 1.53,
+  "Er": 4.5,
+  "W": 0.4,
+  "gap": 0.25,
+  "Z": 67.3894680084,
+  "ErEff": 2.88583395497,
+  "request": {
+   "accessId": "e2f9d5905e57418b89057ddddbb4130a",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "paramMd5": "5f10454d08d4b3b64d6692e506b9aa29",
+   "impedance_calc_arg": {
+    "dCalculateMode": 3,
+    "H1": 60.23622047244095,
+    "Er1": 4.5,
+    "W1": 15.748031496062994,
+    "W2": 15.248031496062994,
+    "G1": 40,
+    "D1": 9.84251968503937,
+    "T1": 1.377952755905512,
+    "C1": 1.2,
+    "C2": 0.6,
+    "CEr": 3.8,
+    "isLinkComputingMode": false,
+    "W2LinkW1Incr": 0.5,
+    "ZoTol": 0.5
+   },
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  },
+  "response": {
+   "accessId": "e2f9d5905e57418b89057ddddbb4130a",
+   "impedance_calc_error_msg": "",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "impedance_calc_result": {
+    "dCer": 84.0858420838,
+    "dDelay": 5666.50016507,
+    "dErEff": 2.88583395497,
+    "dImpedance": 67.3894680084,
+    "dInductance": 381.862431594,
+    "dResultValid": 1
+   },
+   "impedance_calc_status": 0,
+   "impedance_calc_time": 47,
+   "paramMd5": "d77300734117a57668178fe037d8bb1d",
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  }
+ },
+ {
+  "case": "2L nominal",
+  "H": 1.53,
+  "Er": 4.5,
+  "W": 0.5,
+  "gap": 0.25,
+  "Z": 63.3852703899,
+  "ErEff": 2.88482091574,
+  "request": {
+   "accessId": "7fbac0b5719848b89aa739863546092b",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "paramMd5": "a5494ddeff29b72c89d2a63aed247965",
+   "impedance_calc_arg": {
+    "dCalculateMode": 3,
+    "H1": 60.23622047244095,
+    "Er1": 4.5,
+    "W1": 19.68503937007874,
+    "W2": 19.18503937007874,
+    "G1": 40,
+    "D1": 9.84251968503937,
+    "T1": 1.377952755905512,
+    "C1": 1.2,
+    "C2": 0.6,
+    "CEr": 3.8,
+    "isLinkComputingMode": false,
+    "W2LinkW1Incr": 0.5,
+    "ZoTol": 0.5
+   },
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  },
+  "response": {
+   "accessId": "7fbac0b5719848b89aa739863546092b",
+   "impedance_calc_error_msg": "",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "impedance_calc_result": {
+    "dCer": 89.382051424,
+    "dDelay": 5665.50549751,
+    "dErEff": 2.88482091574,
+    "dImpedance": 63.3852703899,
+    "dInductance": 359.109597856,
+    "dResultValid": 1
+   },
+   "impedance_calc_status": 0,
+   "impedance_calc_time": 47,
+   "paramMd5": "7d2656cd2443c68a4611b572eb12e551",
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  }
+ },
+ {
+  "case": "2L nominal",
+  "H": 1.53,
+  "Er": 4.5,
+  "W": 0.6,
+  "gap": 0.25,
+  "Z": 60.2161798775,
+  "ErEff": 2.88559492582,
+  "request": {
+   "accessId": "3820156494b24ea9b69c8668b0a8d45a",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "paramMd5": "84125d6306731fddbcc44e47cb6a7dd2",
+   "impedance_calc_arg": {
+    "dCalculateMode": 3,
+    "H1": 60.23622047244095,
+    "Er1": 4.5,
+    "W1": 23.62204724409449,
+    "W2": 23.12204724409449,
+    "G1": 40,
+    "D1": 9.84251968503937,
+    "T1": 1.377952755905512,
+    "C1": 1.2,
+    "C2": 0.6,
+    "CEr": 3.8,
+    "isLinkComputingMode": false,
+    "W2LinkW1Incr": 0.5,
+    "ZoTol": 0.5
+   },
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  },
+  "response": {
+   "accessId": "3820156494b24ea9b69c8668b0a8d45a",
+   "impedance_calc_error_msg": "",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "impedance_calc_result": {
+    "dCer": 94.0987206101,
+    "dDelay": 5666.2654865,
+    "dErEff": 2.88559492582,
+    "dImpedance": 60.2161798775,
+    "dInductance": 341.200861769,
+    "dResultValid": 1
+   },
+   "impedance_calc_status": 0,
+   "impedance_calc_time": 46,
+   "paramMd5": "45e4646665474051902581c88cd2535a",
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  }
+ },
+ {
+  "case": "2L nominal",
+  "H": 1.53,
+  "Er": 4.5,
+  "W": 0.7,
+  "gap": 0.25,
+  "Z": 57.6017062606,
+  "ErEff": 2.88799455895,
+  "request": {
+   "accessId": "21651546741b46c69b739a296edb9784",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "paramMd5": "a6a5b2ce6f3a1076c4582539770a956d",
+   "impedance_calc_arg": {
+    "dCalculateMode": 3,
+    "H1": 60.23622047244095,
+    "Er1": 4.5,
+    "W1": 27.559055118110237,
+    "W2": 27.059055118110237,
+    "G1": 40,
+    "D1": 9.84251968503937,
+    "T1": 1.377952755905512,
+    "C1": 1.2,
+    "C2": 0.6,
+    "CEr": 3.8,
+    "isLinkComputingMode": false,
+    "W2LinkW1Incr": 0.5,
+    "ZoTol": 0.5
+   },
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  },
+  "response": {
+   "accessId": "21651546741b46c69b739a296edb9784",
+   "impedance_calc_error_msg": "",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "impedance_calc_result": {
+    "dCer": 98.4106439024,
+    "dDelay": 5668.62100298,
+    "dErEff": 2.88799455895,
+    "dImpedance": 57.6017062606,
+    "dInductance": 326.522241916,
+    "dResultValid": 1
+   },
+   "impedance_calc_status": 0,
+   "impedance_calc_time": 47,
+   "paramMd5": "67d5c8462a631fdba0669e7523a437c7",
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  }
+ },
+ {
+  "case": "2L nominal",
+  "H": 1.53,
+  "Er": 4.5,
+  "W": 0.8,
+  "gap": 0.25,
+  "Z": 55.3725386496,
+  "ErEff": 2.89238984186,
+  "request": {
+   "accessId": "ef161c9c6d2c4b83b2a8f63046a7b06e",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "paramMd5": "a4ac8072f0368cbcc4d3ee6a2ba34e28",
+   "impedance_calc_arg": {
+    "dCalculateMode": 3,
+    "H1": 60.23622047244095,
+    "Er1": 4.5,
+    "W1": 31.49606299212599,
+    "W2": 30.99606299212599,
+    "G1": 40,
+    "D1": 9.84251968503937,
+    "T1": 1.377952755905512,
+    "C1": 1.2,
+    "C2": 0.6,
+    "CEr": 3.8,
+    "isLinkComputingMode": false,
+    "W2LinkW1Incr": 0.5,
+    "ZoTol": 0.5
+   },
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  },
+  "response": {
+   "accessId": "ef161c9c6d2c4b83b2a8f63046a7b06e",
+   "impedance_calc_error_msg": "",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "impedance_calc_result": {
+    "dCer": 102.450295429,
+    "dDelay": 5672.93294333,
+    "dErEff": 2.89238984186,
+    "dImpedance": 55.3725386496,
+    "dInductance": 314.124698661,
+    "dResultValid": 1
+   },
+   "impedance_calc_status": 0,
+   "impedance_calc_time": 47,
+   "paramMd5": "e230cf40976e3e76ddb32f3079ad35fe",
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  }
+ },
+ {
+  "case": "2L nominal",
+  "H": 1.53,
+  "Er": 4.5,
+  "W": 0.9,
+  "gap": 0.25,
+  "Z": 53.4452087601,
+  "ErEff": 2.89709502401,
+  "request": {
+   "accessId": "f32c4e8e1ea2496691d9bf913f81c673",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "paramMd5": "ca4069f4ffe0f81fce6ce856debcd117",
+   "impedance_calc_arg": {
+    "dCalculateMode": 3,
+    "H1": 60.23622047244095,
+    "Er1": 4.5,
+    "W1": 35.43307086614173,
+    "W2": 34.93307086614173,
+    "G1": 40,
+    "D1": 9.84251968503937,
+    "T1": 1.377952755905512,
+    "C1": 1.2,
+    "C2": 0.6,
+    "CEr": 3.8,
+    "isLinkComputingMode": false,
+    "W2LinkW1Incr": 0.5,
+    "ZoTol": 0.5
+   },
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  },
+  "response": {
+   "accessId": "f32c4e8e1ea2496691d9bf913f81c673",
+   "impedance_calc_error_msg": "",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "impedance_calc_result": {
+    "dCer": 106.231136693,
+    "dDelay": 5677.54527737,
+    "dErEff": 2.89709502401,
+    "dImpedance": 53.4452087601,
+    "dInductance": 303.437592594,
+    "dResultValid": 1
+   },
+   "impedance_calc_status": 0,
+   "impedance_calc_time": 47,
+   "paramMd5": "f0743f757d56061c070785b524dd848a",
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  }
+ },
+ {
+  "case": "2L nominal",
+  "H": 1.53,
+  "Er": 4.5,
+  "W": 1.0,
+  "gap": 0.25,
+  "Z": 51.7378015396,
+  "ErEff": 2.901947261,
+  "request": {
+   "accessId": "73baa082255b432bb8c263a3b7b2a05f",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "paramMd5": "c8aab417256f3c3a74c50106a1b48243",
+   "impedance_calc_arg": {
+    "dCalculateMode": 3,
+    "H1": 60.23622047244095,
+    "Er1": 4.5,
+    "W1": 39.37007874015748,
+    "W2": 38.87007874015748,
+    "G1": 40,
+    "D1": 9.84251968503937,
+    "T1": 1.377952755905512,
+    "C1": 1.2,
+    "C2": 0.6,
+    "CEr": 3.8,
+    "isLinkComputingMode": false,
+    "W2LinkW1Incr": 0.5,
+    "ZoTol": 0.5
+   },
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  },
+  "response": {
+   "accessId": "73baa082255b432bb8c263a3b7b2a05f",
+   "impedance_calc_error_msg": "",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "impedance_calc_result": {
+    "dCer": 109.8287456,
+    "dDelay": 5682.29784322,
+    "dErEff": 2.901947261,
+    "dImpedance": 51.7378015396,
+    "dInductance": 293.989598101,
+    "dResultValid": 1
+   },
+   "impedance_calc_status": 0,
+   "impedance_calc_time": 47,
+   "paramMd5": "24562dac167cbfcea12cefbfc87f1d16",
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  }
+ },
+ {
+  "case": "2L nominal",
+  "H": 1.53,
+  "Er": 4.5,
+  "W": 1.1,
+  "gap": 0.25,
+  "Z": 50.2070464268,
+  "ErEff": 2.90780425347,
+  "request": {
+   "accessId": "d0c4a8785b7c4cc2ba2aedf76fe13685",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "paramMd5": "ea811b31a935218b2b73052f122333a7",
+   "impedance_calc_arg": {
+    "dCalculateMode": 3,
+    "H1": 60.23622047244095,
+    "Er1": 4.5,
+    "W1": 43.30708661417324,
+    "W2": 42.80708661417324,
+    "G1": 40,
+    "D1": 9.84251968503937,
+    "T1": 1.377952755905512,
+    "C1": 1.2,
+    "C2": 0.6,
+    "CEr": 3.8,
+    "isLinkComputingMode": false,
+    "W2LinkW1Incr": 0.5,
+    "ZoTol": 0.5
+   },
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  },
+  "response": {
+   "accessId": "d0c4a8785b7c4cc2ba2aedf76fe13685",
+   "impedance_calc_error_msg": "",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "impedance_calc_result": {
+    "dCer": 113.291452912,
+    "dDelay": 5688.02923612,
+    "dErEff": 2.90780425347,
+    "dImpedance": 50.2070464268,
+    "dInductance": 285.579147934,
+    "dResultValid": 1
+   },
+   "impedance_calc_status": 0,
+   "impedance_calc_time": 46,
+   "paramMd5": "99457d989d927bdfeba0cbb5f2d5e753",
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  }
+ },
+ {
+  "case": "2L nominal",
+  "H": 1.53,
+  "Er": 4.5,
+  "W": 1.2,
+  "gap": 0.25,
+  "Z": 48.8189926325,
+  "ErEff": 2.9141756673,
+  "request": {
+   "accessId": "9fef1113af8b4154b2f2eef92c2f1663",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "paramMd5": "727e43030768634d5b06ff979181eeff",
+   "impedance_calc_arg": {
+    "dCalculateMode": 3,
+    "H1": 60.23622047244095,
+    "Er1": 4.5,
+    "W1": 47.24409448818898,
+    "W2": 46.74409448818898,
+    "G1": 40,
+    "D1": 9.84251968503937,
+    "T1": 1.377952755905512,
+    "C1": 1.2,
+    "C2": 0.6,
+    "CEr": 3.8,
+    "isLinkComputingMode": false,
+    "W2LinkW1Incr": 0.5,
+    "ZoTol": 0.5
+   },
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  },
+  "response": {
+   "accessId": "9fef1113af8b4154b2f2eef92c2f1663",
+   "impedance_calc_error_msg": "",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "impedance_calc_result": {
+    "dCer": 116.640208264,
+    "dDelay": 5694.25746789,
+    "dErEff": 2.9141756673,
+    "dImpedance": 48.8189926325,
+    "dInductance": 277.987913372,
+    "dResultValid": 1
+   },
+   "impedance_calc_status": 0,
+   "impedance_calc_time": 47,
+   "paramMd5": "9b488e290286446e365ec63dd84e323c",
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  }
+ },
+ {
+  "case": "2L nominal",
+  "H": 1.53,
+  "Er": 4.5,
+  "W": 1.4,
+  "gap": 0.25,
+  "Z": 46.3772109951,
+  "ErEff": 2.92933230148,
+  "request": {
+   "accessId": "4d0583f2b1ec4cddbef5f58b6630382b",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "paramMd5": "61304cab841a27d7f9fcbfc2360dd96f",
+   "impedance_calc_arg": {
+    "dCalculateMode": 3,
+    "H1": 60.23622047244095,
+    "Er1": 4.5,
+    "W1": 55.118110236220474,
+    "W2": 54.618110236220474,
+    "G1": 40,
+    "D1": 9.84251968503937,
+    "T1": 1.377952755905512,
+    "C1": 1.2,
+    "C2": 0.6,
+    "CEr": 3.8,
+    "isLinkComputingMode": false,
+    "W2LinkW1Incr": 0.5,
+    "ZoTol": 0.5
+   },
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  },
+  "response": {
+   "accessId": "4d0583f2b1ec4cddbef5f58b6630382b",
+   "impedance_calc_error_msg": "",
+   "impedance_calc_mark": "CoatedCoplanarWaveguideWithLowerGnd1B",
+   "impedance_calc_result": {
+    "dCer": 123.100248251,
+    "dDelay": 5709.04618671,
+    "dErEff": 2.92933230148,
+    "dImpedance": 46.3772109951,
+    "dInductance": 264.769639582,
+    "dResultValid": 1
+   },
+   "impedance_calc_status": 0,
+   "impedance_calc_time": 47,
+   "paramMd5": "d98b13a3b6c1d26d1a0c6089612e921e",
+   "uuid": "7c4b21bfd81a4627850bc2c5d7b47745"
+  }
+ }
+]

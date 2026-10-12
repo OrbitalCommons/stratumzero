@@ -24,7 +24,7 @@ Every purchased line in the grouped BOM includes its exact MPN, LCSC identifier 
 - Trigger comparator: https://www.ti.com/lit/ds/symlink/tlv3501.pdf .
 - 5 V trigger output: https://www.ti.com/lit/ds/symlink/sn74ahct1g125.pdf .
 - SMA: https://www.lcsc.com/product-detail/C3172723.html — Amphenol 132289; standard KiCad edge-launch footprint, 1.6 mm PCB.
-- Intended stackup: https://jlcpcb.com/impedance — JLC04161H-7628, nominal 1.6 mm.
+- Intended stackup: nominal 1.6 mm two-layer FR4, JLCPCB standard build (no impedance control on two-layer). Former four-layer target: https://jlcpcb.com/impedance — JLC04161H-7628.
 
 The full replacement R/C/L mapping is recorded in `passive-parts-0805.json`; the circuit contract and current BOM contain the selected MPNs. Old 0402/0603 parts and the external terminal are superseded. Inventory must be rechecked at ordering.
 

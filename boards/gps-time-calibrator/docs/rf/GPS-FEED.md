@@ -1,8 +1,64 @@
 # GPS antenna feed / stackup calculation
 
+## Current design: two-layer 1.6 mm (2026-10-12)
+
+The carrier moves to a nominal **1.6 mm two-layer FR4** build (JLCPCB standard
+construction, 1 oz copper) for JLCPCB Economic PCBA eligibility. JLCPCB does not
+offer controlled impedance on two-layer boards, so this is a nominal design
+value, not a fabricator-controlled impedance.
+
+Assumed cross-section: ~1.53 mm FR4 between F.Cu and B.Cu, Er 4.5, 35 um copper,
+soldermask 1.2 mil over substrate / 0.6 mil over trace, mask Er 3.8 (JLCPCB's
+published mask parameters).
+
+**Feed geometry:** GNSS_RF on F.Cu from U6.11 (188.25, 90.00) to J5.1
+(197.46, 90.00), 9.21 mm, **0.90 mm wide**, **0.20 mm** clearance to the F.Cu GND
+pour (rule in `calibrator.kicad_dru`; refilled pour measured 0.205 mm from the
+trace edge). Six 0.5/0.25 mm GND vias at y = 88.95 and 91.05 (1.05 mm from the
+centreline), x = 189.75, 193.0 and 194.6 mm, tie the coplanar grounds to B.Cu;
+L1 and the bias network occupy x 190.3-192.7. B.Cu under the feed is solid GND
+pour only.
+
+Model: JLCPCB **CoatedCoplanarWaveguideWithLowerGnd1B**, geometry only (no board
+upload). The same session reproduced the four-layer case below (50.50 ohm).
+
+| Width | 0.15 mm gap | 0.20 mm gap | 0.25 mm gap |
+|---|---:|---:|---:|
+| 0.26 mm (old) | 62.8 | 69.8 | 75.4 |
+| 0.60 mm | 50.8 | 56.0 | 60.2 |
+| 0.90 mm | 45.7 | **49.9** | 53.4 |
+| 1.10 mm | 43.2 | 47.0 | 50.2 |
+
+0.90 mm / 0.20 mm was chosen: it is close to U6's 0.8 mm RF pad and L1's ~1.0 mm
+pad, a smaller step to J5's 1.5 mm land, and less etch-sensitive than a 0.15 mm
+gap. Sensitivity (closed-form metal-backed CPW, offset-corrected to the JLCPCB
+results; the closed form reads 3-6 ohm low in absolute terms):
+
+| Variation | Z (ohm) |
+|---|---:|
+| nominal | ~50 |
+| dielectric 1.45 / 1.60 mm | 50.1 / 50.4 |
+| Er 4.2 / 4.8 | 51.6 / 49.1 |
+| gap -0.03 / +0.03 mm | 46.9 / 53.0 |
+| width -0.05 mm | 51.1 |
+
+Ground spacing to B.Cu barely matters; etched gap width dominates. The line is
+under 0.1 wavelength at 1575 MHz, so a few ohms of error has limited effect on
+the antenna match. `gps-feed-jlc-2layer.json` holds the submitted inputs and
+returned results; reproduce with
+`tools/hardware/calibrator_gps_impedance_2layer.py`.
+
+**Conversion status:** the PCB file still carries the former four-layer stackup
+with In1 GND and In2 VIN_5V planes. GND is fully carried by the F.Cu/B.Cu pours,
+but VIN_5V still depends on In2 (a trial removal leaves 151 unconnected VIN_5V
+items). The KiCad stackup and layer count change once VIN_5V is routed on the
+outer layers.
+
+## Superseded: four-layer JLC04161H-7628 design (2026-09-26)
+
 Calculated 2026-09-26 for the GPS calibrator carrier, not the 1.0 mm daughterboard.
 
-## Fabrication stackup
+### Fabrication stackup
 
 Order **nominal 1.6 mm, four-layer JLC04161H-7628**, 1 oz outer / 0.5 oz inner
 copper. The selected stackup is recorded in `.kicad-pcb.json` and the PCB file.
@@ -23,7 +79,7 @@ mask thickness is not the reference-plane spacing. Do not substitute an arbitrar
 four-layer stackup with a different outer prepreg.
 Source: [JLCPCB stackups and material parameters](https://jlcpcb.com/impedance).
 
-## Geometry and calculated result
+### Geometry and calculated result
 
 The straight GNSS_RF feed is on F.Cu from U6.11 (188.25,90.00) to J5.1
 (197.46,90.00), length **9.21 mm**, width **0.26 mm**. The bias branch joins at
@@ -55,7 +111,7 @@ websocket-client and network access). The 35 um design case gives effective
 permittivity 3.1411 and approximately 5.912 ps/mm propagation delay, or 54.45 ps
 for the 9.21 mm uniform line approximation.
 
-## Physical scope and limits
+### Physical scope and limits
 
 The custom rule sets GNSS_RF-to-GND-zone clearance to 0.15 mm. Filled copper
 sampling at x190,191,193,194 mm finds ground about 0.155 mm from the trace edge
@@ -70,7 +126,7 @@ and have the fabricator confirm finished copper/mask/etch geometry before releas
 These are nominal cross-section calculations, not VNA measurements or an RF
 sign-off. Carrier routing is complete; native electrical checks are clean. Hardware RF validation remains outstanding.
 
-## Independent-tool discrepancy
+### Independent-tool discrepancy
 
 The managed kct CPWG calculation returned 77.77 ohm for nominal width/gap.
 It is preserved in `gps-feed-kct.json` for reproducibility but **not used as the

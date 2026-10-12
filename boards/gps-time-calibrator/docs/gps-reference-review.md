@@ -44,8 +44,9 @@ and [integration manual](../../../libraries/datasheets/MAX-M10S-integration.pdf)
 - Keep both PPS consumers and UART. I2C/Qwiic headers and backup coin cell
   are not added; backup power still follows the receiver supply.
 - Keep the existing 0805 27nH bias choke and 10nF RF bypass rather than copying
-  an unspecified-value/reference ferrite footprint. RF impedance uses this
-  carrier's 1.6mm four-layer stackup, not SparkFun's two-layer 1mm-wide feed.
+  an unspecified-value/reference ferrite footprint. RF impedance originally used
+  this carrier's 1.6mm four-layer stackup. Since the move to two layers the feed
+  is 0.90 mm wide with 0.20 mm gaps, close to SparkFun's two-layer 1mm-wide feed.
 - SparkFun has a PESD0402-140 RF ESD suppressor. It is not fitted in this
   revision pending the user's requested package-size preference; it is an
   outstanding protection difference, not functionality supplied by the module.
