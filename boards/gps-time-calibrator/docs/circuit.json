@@ -800,25 +800,6 @@
       90.0
     ]
   },
-  "C40": {
-    "value": "10uF",
-    "mpn": "CL21A106KAYNNNE",
-    "lcsc": "C15850",
-    "footprint": "Calibrator:C_0805_2012Metric",
-    "pins": {
-      "1": "LED_VDD",
-      "2": "GND"
-    },
-    "kind": "c",
-    "types": {},
-    "names": {},
-    "bom": true,
-    "position": [
-      32.0,
-      94.0,
-      0.0
-    ]
-  },
   "Q2": {
     "value": "AO3400A",
     "mpn": "AO3400A",
@@ -1058,25 +1039,6 @@
       40.5,
       52.0,
       90.0
-    ]
-  },
-  "C41": {
-    "value": "10uF",
-    "mpn": "CL21A106KAYNNNE",
-    "lcsc": "C15850",
-    "footprint": "Calibrator:C_0805_2012Metric",
-    "pins": {
-      "1": "LED_VDD",
-      "2": "GND"
-    },
-    "kind": "c",
-    "types": {},
-    "names": {},
-    "bom": true,
-    "position": [
-      38.0,
-      94.0,
-      0.0
     ]
   },
   "Q3": {
@@ -1320,25 +1282,6 @@
       90.0
     ]
   },
-  "C42": {
-    "value": "10uF",
-    "mpn": "CL21A106KAYNNNE",
-    "lcsc": "C15850",
-    "footprint": "Calibrator:C_0805_2012Metric",
-    "pins": {
-      "1": "LED_VDD",
-      "2": "GND"
-    },
-    "kind": "c",
-    "types": {},
-    "names": {},
-    "bom": true,
-    "position": [
-      44.0,
-      94.0,
-      0.0
-    ]
-  },
   "Q4": {
     "value": "AO3400A",
     "mpn": "AO3400A",
@@ -1578,25 +1521,6 @@
       52.5,
       52.0,
       90.0
-    ]
-  },
-  "C43": {
-    "value": "10uF",
-    "mpn": "CL21A106KAYNNNE",
-    "lcsc": "C15850",
-    "footprint": "Calibrator:C_0805_2012Metric",
-    "pins": {
-      "1": "LED_VDD",
-      "2": "GND"
-    },
-    "kind": "c",
-    "types": {},
-    "names": {},
-    "bom": true,
-    "position": [
-      50.0,
-      94.0,
-      0.0
     ]
   },
   "Q5": {
@@ -1840,25 +1764,6 @@
       90.0
     ]
   },
-  "C44": {
-    "value": "10uF",
-    "mpn": "CL21A106KAYNNNE",
-    "lcsc": "C15850",
-    "footprint": "Calibrator:C_0805_2012Metric",
-    "pins": {
-      "1": "LED_VDD",
-      "2": "GND"
-    },
-    "kind": "c",
-    "types": {},
-    "names": {},
-    "bom": true,
-    "position": [
-      56.0,
-      94.0,
-      0.0
-    ]
-  },
   "Q6": {
     "value": "AO3400A",
     "mpn": "AO3400A",
@@ -2098,25 +2003,6 @@
       64.5,
       52.0,
       90.0
-    ]
-  },
-  "C45": {
-    "value": "10uF",
-    "mpn": "CL21A106KAYNNNE",
-    "lcsc": "C15850",
-    "footprint": "Calibrator:C_0805_2012Metric",
-    "pins": {
-      "1": "LED_VDD",
-      "2": "GND"
-    },
-    "kind": "c",
-    "types": {},
-    "names": {},
-    "bom": true,
-    "position": [
-      62.0,
-      94.0,
-      0.0
     ]
   },
   "Q7": {
@@ -2360,25 +2246,6 @@
       90.0
     ]
   },
-  "C46": {
-    "value": "10uF",
-    "mpn": "CL21A106KAYNNNE",
-    "lcsc": "C15850",
-    "footprint": "Calibrator:C_0805_2012Metric",
-    "pins": {
-      "1": "LED_VDD",
-      "2": "GND"
-    },
-    "kind": "c",
-    "types": {},
-    "names": {},
-    "bom": true,
-    "position": [
-      68.0,
-      94.0,
-      0.0
-    ]
-  },
   "Q8": {
     "value": "AO3400A",
     "mpn": "AO3400A",
@@ -2618,25 +2485,6 @@
       76.5,
       52.0,
       90.0
-    ]
-  },
-  "C47": {
-    "value": "10uF",
-    "mpn": "CL21A106KAYNNNE",
-    "lcsc": "C15850",
-    "footprint": "Calibrator:C_0805_2012Metric",
-    "pins": {
-      "1": "LED_VDD",
-      "2": "GND"
-    },
-    "kind": "c",
-    "types": {},
-    "names": {},
-    "bom": true,
-    "position": [
-      74.0,
-      94.0,
-      0.0
     ]
   },
   "Q9": {
@@ -2880,25 +2728,6 @@
       90.0
     ]
   },
-  "C48": {
-    "value": "10uF",
-    "mpn": "CL21A106KAYNNNE",
-    "lcsc": "C15850",
-    "footprint": "Calibrator:C_0805_2012Metric",
-    "pins": {
-      "1": "LED_VDD",
-      "2": "GND"
-    },
-    "kind": "c",
-    "types": {},
-    "names": {},
-    "bom": true,
-    "position": [
-      80.0,
-      94.0,
-      0.0
-    ]
-  },
   "Q10": {
     "value": "AO3400A",
     "mpn": "AO3400A",
@@ -3138,25 +2967,6 @@
       88.5,
       52.0,
       90.0
-    ]
-  },
-  "C49": {
-    "value": "10uF",
-    "mpn": "CL21A106KAYNNNE",
-    "lcsc": "C15850",
-    "footprint": "Calibrator:C_0805_2012Metric",
-    "pins": {
-      "1": "LED_VDD",
-      "2": "GND"
-    },
-    "kind": "c",
-    "types": {},
-    "names": {},
-    "bom": true,
-    "position": [
-      86.0,
-      94.0,
-      0.0
     ]
   },
   "Q11": {
@@ -3400,25 +3210,6 @@
       90.0
     ]
   },
-  "C50": {
-    "value": "10uF",
-    "mpn": "CL21A106KAYNNNE",
-    "lcsc": "C15850",
-    "footprint": "Calibrator:C_0805_2012Metric",
-    "pins": {
-      "1": "LED_VDD",
-      "2": "GND"
-    },
-    "kind": "c",
-    "types": {},
-    "names": {},
-    "bom": true,
-    "position": [
-      92.0,
-      94.0,
-      0.0
-    ]
-  },
   "Q12": {
     "value": "AO3400A",
     "mpn": "AO3400A",
@@ -3658,25 +3449,6 @@
       100.5,
       52.0,
       90.0
-    ]
-  },
-  "C51": {
-    "value": "10uF",
-    "mpn": "CL21A106KAYNNNE",
-    "lcsc": "C15850",
-    "footprint": "Calibrator:C_0805_2012Metric",
-    "pins": {
-      "1": "LED_VDD",
-      "2": "GND"
-    },
-    "kind": "c",
-    "types": {},
-    "names": {},
-    "bom": true,
-    "position": [
-      98.0,
-      94.0,
-      0.0
     ]
   },
   "Q13": {
@@ -3920,25 +3692,6 @@
       90.0
     ]
   },
-  "C52": {
-    "value": "10uF",
-    "mpn": "CL21A106KAYNNNE",
-    "lcsc": "C15850",
-    "footprint": "Calibrator:C_0805_2012Metric",
-    "pins": {
-      "1": "LED_VDD",
-      "2": "GND"
-    },
-    "kind": "c",
-    "types": {},
-    "names": {},
-    "bom": true,
-    "position": [
-      104.0,
-      94.0,
-      0.0
-    ]
-  },
   "Q14": {
     "value": "AO3400A",
     "mpn": "AO3400A",
@@ -4178,25 +3931,6 @@
       112.5,
       52.0,
       90.0
-    ]
-  },
-  "C53": {
-    "value": "10uF",
-    "mpn": "CL21A106KAYNNNE",
-    "lcsc": "C15850",
-    "footprint": "Calibrator:C_0805_2012Metric",
-    "pins": {
-      "1": "LED_VDD",
-      "2": "GND"
-    },
-    "kind": "c",
-    "types": {},
-    "names": {},
-    "bom": true,
-    "position": [
-      110.0,
-      94.0,
-      0.0
     ]
   },
   "Q15": {
@@ -4440,25 +4174,6 @@
       90.0
     ]
   },
-  "C54": {
-    "value": "10uF",
-    "mpn": "CL21A106KAYNNNE",
-    "lcsc": "C15850",
-    "footprint": "Calibrator:C_0805_2012Metric",
-    "pins": {
-      "1": "LED_VDD",
-      "2": "GND"
-    },
-    "kind": "c",
-    "types": {},
-    "names": {},
-    "bom": true,
-    "position": [
-      116.0,
-      94.0,
-      0.0
-    ]
-  },
   "Q16": {
     "value": "AO3400A",
     "mpn": "AO3400A",
@@ -4698,25 +4413,6 @@
       124.5,
       52.0,
       90.0
-    ]
-  },
-  "C55": {
-    "value": "10uF",
-    "mpn": "CL21A106KAYNNNE",
-    "lcsc": "C15850",
-    "footprint": "Calibrator:C_0805_2012Metric",
-    "pins": {
-      "1": "LED_VDD",
-      "2": "GND"
-    },
-    "kind": "c",
-    "types": {},
-    "names": {},
-    "bom": true,
-    "position": [
-      122.0,
-      94.0,
-      0.0
     ]
   },
   "R140": {
@@ -9237,6 +8933,166 @@
     "position": [
       124.5,
       83.8,
+      -90.0
+    ]
+  },
+  "C196": {
+    "value": "100uF",
+    "mpn": "GRM32ER61A107ME20L",
+    "lcsc": "C84455",
+    "manufacturer": "Murata",
+    "footprint": "Calibrator:C_1210_3225Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "GND"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      26.2,
+      56.475,
+      -90.0
+    ]
+  },
+  "C197": {
+    "value": "100uF",
+    "mpn": "GRM32ER61A107ME20L",
+    "lcsc": "C84455",
+    "manufacturer": "Murata",
+    "footprint": "Calibrator:C_1210_3225Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "GND"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      129.4,
+      56.475,
+      -90.0
+    ]
+  },
+  "C198": {
+    "value": "100uF",
+    "mpn": "GRM32ER61A107ME20L",
+    "lcsc": "C84455",
+    "manufacturer": "Murata",
+    "footprint": "Calibrator:C_1210_3225Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "GND"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      26.2,
+      68.475,
+      -90.0
+    ]
+  },
+  "C199": {
+    "value": "100uF",
+    "mpn": "GRM32ER61A107ME20L",
+    "lcsc": "C84455",
+    "manufacturer": "Murata",
+    "footprint": "Calibrator:C_1210_3225Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "GND"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      129.4,
+      68.475,
+      -90.0
+    ]
+  },
+  "C200": {
+    "value": "100uF",
+    "mpn": "GRM32ER61A107ME20L",
+    "lcsc": "C84455",
+    "manufacturer": "Murata",
+    "footprint": "Calibrator:C_1210_3225Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "GND"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      26.2,
+      80.475,
+      -90.0
+    ]
+  },
+  "C201": {
+    "value": "100uF",
+    "mpn": "GRM32ER61A107ME20L",
+    "lcsc": "C84455",
+    "manufacturer": "Murata",
+    "footprint": "Calibrator:C_1210_3225Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "GND"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      129.4,
+      80.475,
+      -90.0
+    ]
+  },
+  "C202": {
+    "value": "100uF",
+    "mpn": "GRM32ER61A107ME20L",
+    "lcsc": "C84455",
+    "manufacturer": "Murata",
+    "footprint": "Calibrator:C_1210_3225Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "GND"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      26.2,
+      92.475,
+      -90.0
+    ]
+  },
+  "C203": {
+    "value": "100uF",
+    "mpn": "GRM32ER61A107ME20L",
+    "lcsc": "C84455",
+    "manufacturer": "Murata",
+    "footprint": "Calibrator:C_1210_3225Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "GND"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      129.4,
+      92.475,
       -90.0
     ]
   }

@@ -425,13 +425,15 @@ for bank in range(4):
    cc='C'+str(20+col if row==0 else 80+(row-1)*16+col);place(cc,x+11.43,y+8.89);path((x+6.35,y),P(cc,1));junction((x+6.35,y));power('GND',*P(cc,2))
    # 47 pF C0G speed-up capacitor across the resistor: charges the LED's junction capacitance at turn-on.
    sc='C'+str(132+idx);place(sc,x+13.97,y+3.81);items[-1]=re.sub(r'(\(property "(?:Reference|Value)" "[^"]*" \(at [-0-9. ]+\) \(effects \(font \(size [0-9.]+ [0-9.]+\)\) \))\)',r'\1 (hide yes))',items[-1]);path(P(sc,1),(x+7.62,y+3.81),(x+7.62,y));path(P(sc,2),(x+19.05,y))
-  path((left,403.86),(left,505.46));power('LED_VDD',left,403.86)
+  ec=kk%2==0  # 100 uF rail-end reservoirs C196-C203: two drawn per bank
+  path((left,403.86),(left,505.46 if ec else 459.74));power('LED_VDD',left,403.86)
   path((right,406.4),(right,472.44));label('LED_K'+str(bit),right,464.82,right=True)
   qq='Q'+str(col+1);place(qq,x+40.64,477.52);path((right,472.44),P(qq,3));port(qq,2,2.54)
   rg='R'+str(100+col);place(rg,x+15.24,477.52);path(P(rg,2),P(qq,1));below('GATE'+str(bit),*P(rg,2));a=P(rg,1);path(a,(x+5.08,477.52),(x+5.08,482.60));label(parts[rg]['pins']['1'],x+5.08,482.60,stub=False)
   rd='R'+str(120+col);place(rd,x+26.67,492.76,270);path(P(rd,1),(x+26.67,477.52));junction((x+26.67,477.52));power('GND',*P(rd,2))
-  bypass('C'+str(40+col),x+34.29,515.62,'LED_VDD',upper=505.46)
-  path((left,505.46),(x+34.29,505.46))
+  if ec:
+   bypass('C'+str(196+bank*2+kk//2),x+34.29,515.62,'LED_VDD',upper=505.46)
+   path((left,505.46),(x+34.29,505.46))
   note('BIT '+str(bit),x+12.7,535.94,1.5)
   if kk==0:note(f'C{132+col}..: 47 pF C0G speed-up across each 470R (C132-C195, same row/col order as R10-R73)',x+3.81,539.75,1.0)
 # Dedicated compact probe index; same named nets as the functional blocks.

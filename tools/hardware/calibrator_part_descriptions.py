@@ -178,9 +178,10 @@ def display(ref):
         bit, row = 15 - n % 16, n // 16 + 1
         return (f"47 pF C0G speed-up capacitor across R{10 + n} for display LED D{10 + n} (row {row} bit {bit}): "
                 "charges the LED's junction capacitance at turn-on so the optical edge is fast and repeatable.")
-    if kind == "C" and 40 <= num <= 55:
-        bit = 55 - num
-        return f"10 uF reservoir on the LED_VDD supply for display column bit {bit}."
+    if kind == "C" and 196 <= num <= 203:
+        row, side = (num - 196) // 2 + 1, "left" if num % 2 == 0 else "right"
+        return (f"100 uF X5R reservoir at the {side} end of the row-{row} LED_VDD bus; "
+                "holds the rail up through column switching steps until U17 responds.")
     if kind == "C" and 60 <= num <= 63:
         return "10 uF bulk capacitor on the switched 5 V rail at the eFuse U14 output."
     return None
