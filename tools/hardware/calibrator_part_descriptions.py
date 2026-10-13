@@ -173,6 +173,11 @@ def display(ref):
         row, col = (0, num - 20) if num <= 35 else ((num - 80) // 16 + 1, (num - 80) % 16)
         return (f"100 nF local bypass at display LED D{10 + row * 16 + col} (row {row + 1} bit {15 - col}); "
                 "identical on every LED so all 64 turn on alike.")
+    if kind == "C" and 132 <= num <= 195:
+        n = num - 132
+        bit, row = 15 - n % 16, n // 16 + 1
+        return (f"47 pF C0G speed-up capacitor across R{10 + n} for display LED D{10 + n} (row {row} bit {bit}): "
+                "charges the LED's junction capacitance at turn-on so the optical edge is fast and repeatable.")
     if kind == "C" and 40 <= num <= 55:
         bit = 55 - num
         return f"10 uF reservoir on the LED_VDD supply for display column bit {bit}."

@@ -8023,5 +8023,1221 @@
       44,
       0
     ]
+  },
+  "C132": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A0"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      34.5,
+      47.8,
+      -90.0
+    ]
+  },
+  "C133": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A1"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      40.5,
+      47.8,
+      -90.0
+    ]
+  },
+  "C134": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A2"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      46.5,
+      47.8,
+      -90.0
+    ]
+  },
+  "C135": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A3"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      52.5,
+      47.8,
+      -90.0
+    ]
+  },
+  "C136": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A4"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      58.5,
+      47.8,
+      -90.0
+    ]
+  },
+  "C137": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A5"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      64.5,
+      47.8,
+      -90.0
+    ]
+  },
+  "C138": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A6"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      70.5,
+      47.8,
+      -90.0
+    ]
+  },
+  "C139": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A7"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      76.5,
+      47.8,
+      -90.0
+    ]
+  },
+  "C140": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A8"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      82.5,
+      47.8,
+      -90.0
+    ]
+  },
+  "C141": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A9"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      88.5,
+      47.8,
+      -90.0
+    ]
+  },
+  "C142": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A10"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      94.5,
+      47.8,
+      -90.0
+    ]
+  },
+  "C143": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A11"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      100.5,
+      47.8,
+      -90.0
+    ]
+  },
+  "C144": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A12"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      106.5,
+      47.8,
+      -90.0
+    ]
+  },
+  "C145": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A13"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      112.5,
+      47.8,
+      -90.0
+    ]
+  },
+  "C146": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A14"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      118.5,
+      47.8,
+      -90.0
+    ]
+  },
+  "C147": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A15"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      124.5,
+      47.8,
+      -90.0
+    ]
+  },
+  "C148": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A16"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      34.5,
+      59.8,
+      -90.0
+    ]
+  },
+  "C149": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A17"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      40.5,
+      59.8,
+      -90.0
+    ]
+  },
+  "C150": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A18"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      46.5,
+      59.8,
+      -90.0
+    ]
+  },
+  "C151": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A19"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      52.5,
+      59.8,
+      -90.0
+    ]
+  },
+  "C152": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A20"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      58.5,
+      59.8,
+      -90.0
+    ]
+  },
+  "C153": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A21"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      64.5,
+      59.8,
+      -90.0
+    ]
+  },
+  "C154": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A22"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      70.5,
+      59.8,
+      -90.0
+    ]
+  },
+  "C155": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A23"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      76.5,
+      59.8,
+      -90.0
+    ]
+  },
+  "C156": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A24"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      82.5,
+      59.8,
+      -90.0
+    ]
+  },
+  "C157": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A25"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      88.5,
+      59.8,
+      -90.0
+    ]
+  },
+  "C158": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A26"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      94.5,
+      59.8,
+      -90.0
+    ]
+  },
+  "C159": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A27"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      100.5,
+      59.8,
+      -90.0
+    ]
+  },
+  "C160": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A28"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      106.5,
+      59.8,
+      -90.0
+    ]
+  },
+  "C161": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A29"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      112.5,
+      59.8,
+      -90.0
+    ]
+  },
+  "C162": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A30"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      118.5,
+      59.8,
+      -90.0
+    ]
+  },
+  "C163": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A31"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      124.5,
+      59.8,
+      -90.0
+    ]
+  },
+  "C164": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A32"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      34.5,
+      71.8,
+      -90.0
+    ]
+  },
+  "C165": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A33"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      40.5,
+      71.8,
+      -90.0
+    ]
+  },
+  "C166": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A34"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      46.5,
+      71.8,
+      -90.0
+    ]
+  },
+  "C167": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A35"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      52.5,
+      71.8,
+      -90.0
+    ]
+  },
+  "C168": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A36"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      58.5,
+      71.8,
+      -90.0
+    ]
+  },
+  "C169": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A37"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      64.5,
+      71.8,
+      -90.0
+    ]
+  },
+  "C170": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A38"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      70.5,
+      71.8,
+      -90.0
+    ]
+  },
+  "C171": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A39"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      76.5,
+      71.8,
+      -90.0
+    ]
+  },
+  "C172": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A40"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      82.5,
+      71.8,
+      -90.0
+    ]
+  },
+  "C173": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A41"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      88.5,
+      71.8,
+      -90.0
+    ]
+  },
+  "C174": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A42"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      94.5,
+      71.8,
+      -90.0
+    ]
+  },
+  "C175": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A43"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      100.5,
+      71.8,
+      -90.0
+    ]
+  },
+  "C176": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A44"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      106.5,
+      71.8,
+      -90.0
+    ]
+  },
+  "C177": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A45"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      112.5,
+      71.8,
+      -90.0
+    ]
+  },
+  "C178": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A46"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      118.5,
+      71.8,
+      -90.0
+    ]
+  },
+  "C179": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A47"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      124.5,
+      71.8,
+      -90.0
+    ]
+  },
+  "C180": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A48"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      34.5,
+      83.8,
+      -90.0
+    ]
+  },
+  "C181": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A49"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      40.5,
+      83.8,
+      -90.0
+    ]
+  },
+  "C182": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A50"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      46.5,
+      83.8,
+      -90.0
+    ]
+  },
+  "C183": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A51"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      52.5,
+      83.8,
+      -90.0
+    ]
+  },
+  "C184": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A52"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      58.5,
+      83.8,
+      -90.0
+    ]
+  },
+  "C185": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A53"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      64.5,
+      83.8,
+      -90.0
+    ]
+  },
+  "C186": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A54"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      70.5,
+      83.8,
+      -90.0
+    ]
+  },
+  "C187": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A55"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      76.5,
+      83.8,
+      -90.0
+    ]
+  },
+  "C188": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A56"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      82.5,
+      83.8,
+      -90.0
+    ]
+  },
+  "C189": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A57"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      88.5,
+      83.8,
+      -90.0
+    ]
+  },
+  "C190": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A58"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      94.5,
+      83.8,
+      -90.0
+    ]
+  },
+  "C191": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A59"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      100.5,
+      83.8,
+      -90.0
+    ]
+  },
+  "C192": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A60"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      106.5,
+      83.8,
+      -90.0
+    ]
+  },
+  "C193": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A61"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      112.5,
+      83.8,
+      -90.0
+    ]
+  },
+  "C194": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A62"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      118.5,
+      83.8,
+      -90.0
+    ]
+  },
+  "C195": {
+    "value": "47pF",
+    "mpn": "CL21C470JBANNNC",
+    "lcsc": "C14857",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_A63"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      124.5,
+      83.8,
+      -90.0
+    ]
   }
 }
