@@ -116,7 +116,8 @@ flowchart TD
     USB --> LOGIC["U2: 3V3_LOGIC → OLED + LED buffers"]
     USB --> CC["U11 PD controller (pull-ups on 3V3_LOGIC)"]
     USB --> EF["U14 eFuse · GPIO4"]
-    EF --> LOAD["VIN_5V → LED anodes + trigger circuits"]
+    EF --> LOAD["VIN_5V → trigger circuits"]
+    LOAD --> LEDR["U17 LDO → LED_VDD 2.89–4.67 V<br/>set by U18 DAC @0x60 (OLED I²C)"]
     LOAD --> GPSL["U5 · GPIO6 → 3V3_GPS<br/>GNSS + input translator + antenna bias"]
     LOAD --> OL["U15 · GPIO5 → 3V3_OCXO"]
     EF --> ADC["ILM → 100k / 100nF → GPIO3"]
@@ -185,8 +186,9 @@ Expected incremental loads, not calibrated acceptance limits:
 - OCXO cold warmup: up to 2.1W / 3.3V ≈ **0.636A**; the linear regulator draws
   approximately this current from 5V and dissipates ~1.08W at nominal input.
 - OCXO steady state: up to 0.8W / 3.3V ≈ **0.242A**, under datasheet conditions.
-- All 64 LEDs: approximately **0.26–0.35A** using 470Ω and stated green Vf range;
-  add buffer/MOSFET and supply losses.
+- All 64 LEDs: approximately **0.21–0.31A** at full brightness (LED_VDD 4.67 V)
+  using 470Ω and the stated green Vf range; far less when dimmed. U17 drops
+  VIN_5V to LED_VDD linearly (≤ ~0.25 W). Add buffer/MOSFET and supply losses.
 - GPS + active antenna: measure; antenna must be ≤50mA and tolerate feed drop.
 - OLED: reserve 50mA on the **always-on** rail. Add measured module/radio budget.
 

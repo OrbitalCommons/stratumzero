@@ -218,6 +218,12 @@ help current uniformity; LED binning, optical efficiency and camera response sti
 need measurement. Avoid asynchronous brightness PWM during calibration unless
 its exact effect is included in the optical protocol.
 
+Brightness is analog: write the U18 MCP4725 (0x60, OLED I²C on GPIO1/2) to set
+LED_VDD = 4.67 V − 0.540 × V_DAC (code 0 brightest, 4095 dimmest, ≈2.89 V).
+Use a fast-mode write (`0x0X XX`, no EEPROM) for changes; write EEPROM only to
+change the power-up level (factory mid-scale ≈ 3.8 V). Change brightness with
+/OE high or between calibration runs, and record the setting with the data.
+
 Input RC+divider ideal latencies are approximately0.696µs rising /0.676µs falling
 for low-impedance0–5V input, before comparator/translator/FPGA delay. Actual source
 impedance, amplitude and slew change them. GPS tags the **conditioned** edge,

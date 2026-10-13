@@ -82,6 +82,8 @@ def custom_map(ref):
   m['1']=(-12.7,-5.08,0) if ref in ['U7','U16'] else (-5.08,-15.24,90) if ref=='U10' else (-12.7,5.08,0)
   return m,7.62,10.16
  if ref=='U1':return {'1':(-12.7,2.54,0),'3':(-12.7,-2.54,0),'6':(12.7,2.54,180),'4':(12.7,-2.54,180),'5':(0,15.24,270),'2':(0,-15.24,90)},7.62,10.16
+ if ref=='U17':return {'2':(-12.7,5.08,0),'1':(-12.7,0,0),'4':(12.7,5.08,180),'5':(12.7,-5.08,180),'3':(-2.54,-15.24,90),'6':(2.54,-15.24,90)},7.62,10.16
+ if ref=='U18':return {'4':(-12.7,2.54,0),'5':(-12.7,-2.54,0),'1':(12.7,0,180),'3':(0,15.24,270),'2':(-2.54,-15.24,90),'6':(2.54,-15.24,90)},7.62,10.16
  if ref=='U8':return {'1':(-12.7,5.08,0),'3':(-12.7,0,0),'5':(-12.7,-5.08,0),'6':(12.7,5.08,180),'4':(12.7,-5.08,180),'2':(0,-15.24,90)},7.62,10.16
  if ref=='U9':return {'3':(-12.7,5.08,0),'1':(-12.7,-5.08,0),'5':(12.7,5.08,180),'4':(0,15.24,270),'2':(0,-15.24,90),'6':(5.08,-15.24,90)},7.62,10.16
  if ref=='U11':return {'4':(-20.32,7.62,0),'5':(-20.32,2.54,0),'2':(-20.32,-7.62,0),'3':(-20.32,-12.7,0),'6':(20.32,7.62,180),'7':(20.32,2.54,180),'9':(20.32,-7.62,180),'10':(20.32,-12.7,180),'8':(-7.62,-22.86,90),'11':(0,-22.86,90),'1':(0,22.86,270)},15.24,17.78
@@ -358,14 +360,35 @@ for bank,bx in [(0,12.7),(1,213.36)]:
  note('OE high: blank. Configure data before OE low.',bx+3.81,377.19,1.0)
  cc='C'+str(4+bank);bypass(cc,cx+34.29,298.45,'+3V3_LOGIC',upper=292.1)
  path(P(ref,20),(cx+34.29,292.1));power('+3V3_LOGIC',cx+34.29,292.1)
-box('Logic / GNSS rails and RUN default',414.02,281.94,190.5,97.79)
+box('Logic / GNSS / LED rails and RUN default',414.02,281.94,190.5,97.79)
 ldo('U2','C2','C3',457.2,308.61);ldo('U5','C6','C7',457.2,355.6)
 place('R177',441.96,369.57,270);path(P('R177',1),(441.96,355.6),P('U5',3));junction((441.96,355.6));power('GND',*P('R177',2))
-place('R4',558.8,319.405,90)
+place('R4',513.08,312.42,90)
 for n in ['1','2']:port('R4',n)
-note('No boot/reset switches.',525.78,345.44,1.2)
-note('Module retains EN pull-up.',525.78,353.06,1.2)
-note('Normal RUN when fitted.',525.78,360.68,1.2)
+note('No boot/reset switches.',500.38,345.44,1.2)
+note('Module retains EN pull-up.',500.38,353.06,1.2)
+note('Normal RUN when fitted.',500.38,360.68,1.2)
+# Programmable LED anode rail: adjustable LDO whose ADJ node is steered by an I2C DAC.
+# LED_VDD = 1.21 V x (1 + 23.2k/10k + 23.2k/43k) - V_DAC x 23.2k/43k = 4.67 V (DAC 0 V) .. 2.89 V (DAC 3.3 V).
+place('U17',558.8,304.8)
+xi=541.02;path(P('U17','2'),(xi,299.72),(xi,289.56));power('VIN_5V',xi,289.56)
+path(P('U17','1'),(xi,304.8));path((xi,299.72),(xi,304.8));junction((xi,299.72))
+bypass('C129',533.4,297.18,'VIN_5V',upper=289.56);path((533.4,289.56),(xi,289.56))
+bus('U17',['3','6'],325.12,'GND')
+xo=576.58;path(P('U17','4'),(xo,299.72),(xo,289.56));power('LED_VDD',xo,289.56)
+bypass('C130',599.44,297.18,'LED_VDD',upper=289.56);path((xo,289.56),(599.44,289.56))
+place('R182',591.82,299.72,270);path((591.82,289.56),P('R182',1));junction((591.82,289.56))
+path(P('U17','5'),(591.82,309.88));path(P('R182',2),(591.82,309.88));junction((591.82,309.88))
+place('R183',591.82,320.04,270);path((591.82,309.88),P('R183',1));power('GND',*P('R183',2))
+label('LED_ADJ',574.04,309.88)
+place('R184',584.2,322.58,270);path((584.2,309.88),P('R184',1));junction((584.2,309.88))
+place('U18',563.88,355.6)
+path(P('U18','3'),(563.88,332.74),(541.02,332.74));power('+3V3_LOGIC',541.02,332.74)
+bypass('C131',541.02,337.82,'+3V3_LOGIC',upper=332.74)
+bus('U18',['2','6'],373.38,'GND')
+port('U18','4',7.62);port('U18','5',7.62)
+path(P('U18','1'),(584.2,355.6),P('R184',2));label('LED_DIM',577.85,355.6)
+note('LED brightness: MCP4725 @0x60 on the OLED I2C bus',500.38,368.3,1.0)
 box('Main rail bulk / mounts',612.14,281.94,86.36,97.79)
 for i in range(4):
  x=622.3+i*20.32;bypass('C'+str(60+i),x,309.88,'VIN_5V',upper=299.72,lower=322.58)
@@ -400,12 +423,12 @@ for bank in range(4):
    path((left,y),P(rr,1));path(P(rr,2),P(dd,2));below(parts[rr]['pins']['2'],*P(rr,2));path(P(dd,1),(right,y));junction((left,y));junction((right,y))
    # Each LED branch has its own local 100 nF on its VIN tap so all 64 turn on alike.
    cc='C'+str(20+col if row==0 else 80+(row-1)*16+col);place(cc,x+11.43,y+8.89);path((x+6.35,y),P(cc,1));junction((x+6.35,y));power('GND',*P(cc,2))
-  path((left,403.86),(left,505.46));power('VIN_5V',left,403.86)
+  path((left,403.86),(left,505.46));power('LED_VDD',left,403.86)
   path((right,406.4),(right,472.44));label('LED_K'+str(bit),right,464.82,right=True)
   qq='Q'+str(col+1);place(qq,x+40.64,477.52);path((right,472.44),P(qq,3));port(qq,2,2.54)
   rg='R'+str(100+col);place(rg,x+15.24,477.52);path(P(rg,2),P(qq,1));below('GATE'+str(bit),*P(rg,2));a=P(rg,1);path(a,(x+5.08,477.52),(x+5.08,482.60));label(parts[rg]['pins']['1'],x+5.08,482.60,stub=False)
   rd='R'+str(120+col);place(rd,x+26.67,492.76,270);path(P(rd,1),(x+26.67,477.52));junction((x+26.67,477.52));power('GND',*P(rd,2))
-  bypass('C'+str(40+col),x+34.29,515.62,'VIN_5V',upper=505.46)
+  bypass('C'+str(40+col),x+34.29,515.62,'LED_VDD',upper=505.46)
   path((left,505.46),(x+34.29,505.46))
   note('BIT '+str(bit),x+12.7,535.94,1.5)
 # Dedicated compact probe index; same named nets as the functional blocks.

@@ -627,7 +627,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A0"
     },
     "kind": "r",
@@ -667,7 +667,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A16"
     },
     "kind": "r",
@@ -707,7 +707,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A32"
     },
     "kind": "r",
@@ -747,7 +747,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A48"
     },
     "kind": "r",
@@ -787,7 +787,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -806,7 +806,7 @@
     "lcsc": "C15850",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -887,7 +887,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A1"
     },
     "kind": "r",
@@ -927,7 +927,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A17"
     },
     "kind": "r",
@@ -967,7 +967,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A33"
     },
     "kind": "r",
@@ -1007,7 +1007,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A49"
     },
     "kind": "r",
@@ -1047,7 +1047,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -1066,7 +1066,7 @@
     "lcsc": "C15850",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -1147,7 +1147,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A2"
     },
     "kind": "r",
@@ -1187,7 +1187,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A18"
     },
     "kind": "r",
@@ -1227,7 +1227,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A34"
     },
     "kind": "r",
@@ -1267,7 +1267,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A50"
     },
     "kind": "r",
@@ -1307,7 +1307,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -1326,7 +1326,7 @@
     "lcsc": "C15850",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -1407,7 +1407,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A3"
     },
     "kind": "r",
@@ -1447,7 +1447,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A19"
     },
     "kind": "r",
@@ -1487,7 +1487,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A35"
     },
     "kind": "r",
@@ -1527,7 +1527,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A51"
     },
     "kind": "r",
@@ -1567,7 +1567,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -1586,7 +1586,7 @@
     "lcsc": "C15850",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -1667,7 +1667,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A4"
     },
     "kind": "r",
@@ -1707,7 +1707,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A20"
     },
     "kind": "r",
@@ -1747,7 +1747,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A36"
     },
     "kind": "r",
@@ -1787,7 +1787,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A52"
     },
     "kind": "r",
@@ -1827,7 +1827,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -1846,7 +1846,7 @@
     "lcsc": "C15850",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -1927,7 +1927,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A5"
     },
     "kind": "r",
@@ -1967,7 +1967,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A21"
     },
     "kind": "r",
@@ -2007,7 +2007,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A37"
     },
     "kind": "r",
@@ -2047,7 +2047,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A53"
     },
     "kind": "r",
@@ -2087,7 +2087,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -2106,7 +2106,7 @@
     "lcsc": "C15850",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -2187,7 +2187,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A6"
     },
     "kind": "r",
@@ -2227,7 +2227,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A22"
     },
     "kind": "r",
@@ -2267,7 +2267,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A38"
     },
     "kind": "r",
@@ -2307,7 +2307,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A54"
     },
     "kind": "r",
@@ -2347,7 +2347,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -2366,7 +2366,7 @@
     "lcsc": "C15850",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -2447,7 +2447,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A7"
     },
     "kind": "r",
@@ -2487,7 +2487,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A23"
     },
     "kind": "r",
@@ -2527,7 +2527,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A39"
     },
     "kind": "r",
@@ -2567,7 +2567,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A55"
     },
     "kind": "r",
@@ -2607,7 +2607,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -2626,7 +2626,7 @@
     "lcsc": "C15850",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -2707,7 +2707,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A8"
     },
     "kind": "r",
@@ -2747,7 +2747,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A24"
     },
     "kind": "r",
@@ -2787,7 +2787,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A40"
     },
     "kind": "r",
@@ -2827,7 +2827,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A56"
     },
     "kind": "r",
@@ -2867,7 +2867,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -2886,7 +2886,7 @@
     "lcsc": "C15850",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -2967,7 +2967,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A9"
     },
     "kind": "r",
@@ -3007,7 +3007,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A25"
     },
     "kind": "r",
@@ -3047,7 +3047,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A41"
     },
     "kind": "r",
@@ -3087,7 +3087,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A57"
     },
     "kind": "r",
@@ -3127,7 +3127,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -3146,7 +3146,7 @@
     "lcsc": "C15850",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -3227,7 +3227,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A10"
     },
     "kind": "r",
@@ -3267,7 +3267,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A26"
     },
     "kind": "r",
@@ -3307,7 +3307,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A42"
     },
     "kind": "r",
@@ -3347,7 +3347,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A58"
     },
     "kind": "r",
@@ -3387,7 +3387,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -3406,7 +3406,7 @@
     "lcsc": "C15850",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -3487,7 +3487,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A11"
     },
     "kind": "r",
@@ -3527,7 +3527,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A27"
     },
     "kind": "r",
@@ -3567,7 +3567,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A43"
     },
     "kind": "r",
@@ -3607,7 +3607,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A59"
     },
     "kind": "r",
@@ -3647,7 +3647,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -3666,7 +3666,7 @@
     "lcsc": "C15850",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -3747,7 +3747,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A12"
     },
     "kind": "r",
@@ -3787,7 +3787,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A28"
     },
     "kind": "r",
@@ -3827,7 +3827,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A44"
     },
     "kind": "r",
@@ -3867,7 +3867,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A60"
     },
     "kind": "r",
@@ -3907,7 +3907,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -3926,7 +3926,7 @@
     "lcsc": "C15850",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -4007,7 +4007,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A13"
     },
     "kind": "r",
@@ -4047,7 +4047,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A29"
     },
     "kind": "r",
@@ -4087,7 +4087,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A45"
     },
     "kind": "r",
@@ -4127,7 +4127,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A61"
     },
     "kind": "r",
@@ -4167,7 +4167,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -4186,7 +4186,7 @@
     "lcsc": "C15850",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -4267,7 +4267,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A14"
     },
     "kind": "r",
@@ -4307,7 +4307,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A30"
     },
     "kind": "r",
@@ -4347,7 +4347,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A46"
     },
     "kind": "r",
@@ -4387,7 +4387,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A62"
     },
     "kind": "r",
@@ -4427,7 +4427,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -4446,7 +4446,7 @@
     "lcsc": "C15850",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -4527,7 +4527,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A15"
     },
     "kind": "r",
@@ -4567,7 +4567,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A31"
     },
     "kind": "r",
@@ -4607,7 +4607,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A47"
     },
     "kind": "r",
@@ -4647,7 +4647,7 @@
     "lcsc": "C17710",
     "footprint": "Calibrator:R_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "LED_A63"
     },
     "kind": "r",
@@ -4687,7 +4687,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -4706,7 +4706,7 @@
     "lcsc": "C15850",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -6842,7 +6842,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -6861,7 +6861,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -6880,7 +6880,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -6899,7 +6899,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -6918,7 +6918,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -6937,7 +6937,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -6956,7 +6956,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -6975,7 +6975,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -6994,7 +6994,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7013,7 +7013,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7032,7 +7032,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7051,7 +7051,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7070,7 +7070,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7089,7 +7089,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7108,7 +7108,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7127,7 +7127,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7146,7 +7146,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7165,7 +7165,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7184,7 +7184,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7203,7 +7203,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7222,7 +7222,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7241,7 +7241,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7260,7 +7260,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7279,7 +7279,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7298,7 +7298,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7317,7 +7317,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7336,7 +7336,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7355,7 +7355,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7374,7 +7374,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7393,7 +7393,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7412,7 +7412,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7431,7 +7431,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7450,7 +7450,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7469,7 +7469,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7488,7 +7488,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7507,7 +7507,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7526,7 +7526,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7545,7 +7545,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7564,7 +7564,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7583,7 +7583,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7602,7 +7602,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7621,7 +7621,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7640,7 +7640,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7659,7 +7659,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7678,7 +7678,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7697,7 +7697,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7716,7 +7716,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7735,7 +7735,7 @@
     "lcsc": "C1711",
     "footprint": "Calibrator:C_0805_2012Metric",
     "pins": {
-      "1": "VIN_5V",
+      "1": "LED_VDD",
       "2": "GND"
     },
     "kind": "c",
@@ -7832,6 +7832,196 @@
       188.9,
       96.3,
       0.0
+    ]
+  },
+  "U17": {
+    "value": "TPS7A4501DCQR",
+    "mpn": "TPS7A4501DCQR",
+    "lcsc": "C840094",
+    "manufacturer": "Texas Instruments",
+    "footprint": "Calibrator:SOT-223-6",
+    "pins": {
+      "1": "VIN_5V",
+      "2": "VIN_5V",
+      "3": "GND",
+      "4": "LED_VDD",
+      "5": "LED_ADJ",
+      "6": "GND"
+    },
+    "kind": "ic",
+    "types": {
+      "1": "input",
+      "2": "power_in",
+      "3": "power_in",
+      "4": "power_out",
+      "5": "input",
+      "6": "power_in"
+    },
+    "names": {
+      "1": "EN",
+      "2": "IN",
+      "3": "GND",
+      "4": "OUT",
+      "5": "ADJ",
+      "6": "GND"
+    },
+    "bom": true,
+    "position": [
+      138.5,
+      50.5,
+      0.0
+    ]
+  },
+  "U18": {
+    "value": "MCP4725A0T-E/CH",
+    "mpn": "MCP4725A0T-E/CH",
+    "lcsc": "C144198",
+    "manufacturer": "Microchip",
+    "footprint": "Calibrator:SOT-23-6",
+    "pins": {
+      "1": "LED_DIM",
+      "2": "GND",
+      "3": "+3V3_LOGIC",
+      "4": "ESP_GPIO1",
+      "5": "ESP_GPIO2",
+      "6": "GND"
+    },
+    "kind": "ic",
+    "types": {
+      "1": "output",
+      "2": "power_in",
+      "3": "power_in",
+      "4": "bidirectional",
+      "5": "input",
+      "6": "input"
+    },
+    "names": {
+      "1": "VOUT",
+      "2": "VSS",
+      "3": "VDD",
+      "4": "SDA",
+      "5": "SCL",
+      "6": "A0"
+    },
+    "bom": true,
+    "position": [
+      143.0,
+      46.0,
+      0.0
+    ]
+  },
+  "R182": {
+    "value": "23.2k",
+    "mpn": "0805W8F2322T5E",
+    "lcsc": "C17562",
+    "footprint": "Calibrator:R_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "LED_ADJ"
+    },
+    "kind": "r",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      140,
+      55,
+      0
+    ]
+  },
+  "R183": {
+    "value": "10k",
+    "mpn": "0805W8F1002T5E",
+    "lcsc": "C17414",
+    "footprint": "Calibrator:R_0805_2012Metric",
+    "pins": {
+      "1": "LED_ADJ",
+      "2": "GND"
+    },
+    "kind": "r",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      140,
+      57,
+      0
+    ]
+  },
+  "R184": {
+    "value": "43k",
+    "mpn": "0805W8F4302T5E",
+    "lcsc": "C17695",
+    "footprint": "Calibrator:R_0805_2012Metric",
+    "pins": {
+      "1": "LED_ADJ",
+      "2": "LED_DIM"
+    },
+    "kind": "r",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      143,
+      53,
+      0
+    ]
+  },
+  "C129": {
+    "value": "10uF",
+    "mpn": "CL21A106KAYNNNE",
+    "lcsc": "C15850",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "VIN_5V",
+      "2": "GND"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      134,
+      46,
+      0
+    ]
+  },
+  "C130": {
+    "value": "10uF",
+    "mpn": "CL21A106KAYNNNE",
+    "lcsc": "C15850",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "LED_VDD",
+      "2": "GND"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      134,
+      55,
+      0
+    ]
+  },
+  "C131": {
+    "value": "100nF",
+    "mpn": "CL21B104KBCNNNC",
+    "lcsc": "C1711",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "+3V3_LOGIC",
+      "2": "GND"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      146,
+      44,
+      0
     ]
   }
 }

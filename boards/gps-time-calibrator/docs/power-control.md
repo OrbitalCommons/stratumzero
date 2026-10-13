@@ -6,7 +6,7 @@ Updated 2026-09-27. The ordered daughterboard v1 is unchanged.
 
 USB VBUS feeds the daughterboard's 5 V contacts, U2 (+3V3_LOGIC) and U11 directly. The controller, OLED, LED buffers and PD sink can therefore start while the high-current load domain is off. U13 NOR and C67 were removed.
 
-U14 TPS259531 enables the switched `VIN_5V` domain: LED anodes, 5 V trigger circuitry, U5 GPS LDO input, and U15 OCXO LDO input. U5 and U15 have independent active-high enables with 100k pulldowns. U7 trigger translation and its C11 bypass use +3V3_GPS so the translator cannot drive an unpowered GNSS EXTINT pin. This also means the translated input trigger is unavailable while GPS power is off.
+U14 TPS259531 enables the switched `VIN_5V` domain: the LED anode regulator U17 (programmable `LED_VDD`, 2.89–4.67 V, set by the U18 I²C DAC), 5 V trigger circuitry, U5 GPS LDO input, and U15 OCXO LDO input. U5 and U15 have independent active-high enables with 100k pulldowns. U7 trigger translation and its C11 bypass use +3V3_GPS so the translator cannot drive an unpowered GNSS EXTINT pin. This also means the translated input trigger is unavailable while GPS power is off.
 
 | Carrier J1 contact | Frozen module ESP32-S2 GPIO | Function |
 |---|---|---|

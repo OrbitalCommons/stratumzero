@@ -79,6 +79,14 @@ FIXED = {
     "R178": "100 kOhm pulldown keeping the OCXO LDO U15 off until ESP GPIO5 enables it.",
     "R179": "1 kOhm current limit for the PPS indicator LED D74.",
     "R180": "33 Ohm series resistor from ESP32 GPIO40 to the GPS receiver's RESET_N.",
+    "U17": "TPS7A4501 adjustable LDO making LED_VDD, the anode rail for all 64 display LEDs; its ADJ node is steered by the U18 DAC to set brightness.",
+    "U18": "MCP4725 12-bit I2C DAC (0x60, OLED bus on ESP GPIO1/2) that sets LED_VDD: 0 V gives 4.67 V (brightest), 3.3 V gives 2.89 V.",
+    "R182": "23.2 kOhm LED_VDD-to-ADJ feedback resistor for U17.",
+    "R183": "10 kOhm ADJ-to-ground feedback resistor for U17.",
+    "R184": "43 kOhm from the U18 DAC output into U17's ADJ node; sets how far the DAC can pull LED_VDD down (0.54 V per volt).",
+    "C129": "10 uF input bypass for the LED_VDD regulator U17.",
+    "C130": "10 uF output capacitor for the LED_VDD regulator U17 (the LDO needs at least 10 uF).",
+    "C131": "100 nF bypass on the brightness DAC U18.",
     "R181": "3 kOhm charge-current limit for the GPS backup cell BT1 (Seiko's specified protective resistance).",
     # Capacitors outside the display
     "C1": "100 nF bypass on USB VBUS at the ESD array U1.",
@@ -151,7 +159,7 @@ def display(ref):
     if kind == "R" and 10 <= num <= 73:
         n = num - 10
         bit, row = 15 - n % 16, n // 16 + 1
-        return f"470 Ohm current limit for display LED D{num} (row {row} bit {bit}) from the switched 5 V rail."
+        return f"470 Ohm current limit for display LED D{num} (row {row} bit {bit}) from the programmable LED_VDD rail."
     if kind == "Q" and 1 <= num <= 16:
         bit = 16 - num
         return f"Low-side switch for display column bit {bit}: sinks that column's four LED cathodes."
@@ -167,7 +175,7 @@ def display(ref):
                 "identical on every LED so all 64 turn on alike.")
     if kind == "C" and 40 <= num <= 55:
         bit = 55 - num
-        return f"10 uF reservoir on the 5 V LED supply for display column bit {bit}."
+        return f"10 uF reservoir on the LED_VDD supply for display column bit {bit}."
     if kind == "C" and 60 <= num <= 63:
         return "10 uF bulk capacitor on the switched 5 V rail at the eFuse U14 output."
     return None
