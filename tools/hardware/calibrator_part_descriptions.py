@@ -49,6 +49,8 @@ FIXED = {
     # Indicators
     "D1": "Power LED: lit while the switched 5 V rail is on.",
     "D74": "PPS indicator LED: blinks with the GPS timepulse.",
+    "D75": "BAS16 charge diode from +3V3_GPS to the backup cell; its ~0.3 V drop floats BT1 near 3.0 V and blocks back-feed when the rail is off.",
+    "BT1": "Seiko ML414H 3 V 1 mAh rechargeable cell on the GPS V_BCKP pin: keeps the receiver RTC and ephemeris through power-off (~1.5 days).",
     # Resistors outside the display
     "R3": "2.2 kOhm current limit for the 5 V power LED D1.",
     "R4": "100 kOhm pull-up holding ESP32 GPIO0 (boot strap) high for normal run.",
@@ -77,6 +79,7 @@ FIXED = {
     "R178": "100 kOhm pulldown keeping the OCXO LDO U15 off until ESP GPIO5 enables it.",
     "R179": "1 kOhm current limit for the PPS indicator LED D74.",
     "R180": "33 Ohm series resistor from ESP32 GPIO40 to the GPS receiver's RESET_N.",
+    "R181": "3 kOhm charge-current limit for the GPS backup cell BT1 (Seiko's specified protective resistance).",
     # Capacitors outside the display
     "C1": "100 nF bypass on USB VBUS at the ESD array U1.",
     "C2": "4.7 uF input capacitor for the always-on logic LDO U2.",
@@ -86,7 +89,8 @@ FIXED = {
     "C6": "4.7 uF input capacitor for the GPS LDO U5.",
     "C7": "4.7 uF output capacitor for the GPS LDO U5.",
     "C8": "100 nF bypass on the GPS receiver's VCC pin (U6 pin 8).",
-    "C9": "4.7 uF bulk bypass on the GPS receiver supply at V_BCKP/V_IO (U6 pins 6-7).",
+    "C9": "4.7 uF bulk bypass on the GPS receiver supply at V_IO/VCC (U6 pins 7-8).",
+    "C128": "1 uF on the GPS backup pin V_BCKP; covers the current step when U6 switches to its backup supply.",
     "C10": "10 nF RF bypass on the antenna bias node; keeps RF out of the DC feed.",
     "C11": "100 nF bypass for the trigger translator U7.",
     "C13": "100 nF filter on the 2.5 V trigger threshold.",

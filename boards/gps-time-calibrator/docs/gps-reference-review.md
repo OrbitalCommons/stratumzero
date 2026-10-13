@@ -41,8 +41,9 @@ and [integration manual](../../../libraries/datasheets/MAX-M10S-integration.pdf)
 - Keep the comparator and U7 for the external 5V trigger input. They provide
   the requested 2.5V threshold and 3.3V translation; MAX-M10S EXTINT does not
   accept an unconditioned 5V trigger.
-- Keep both PPS consumers and UART. I2C/Qwiic headers and backup coin cell
-  are not added; backup power still follows the receiver supply.
+- Keep both PPS consumers and UART. I2C/Qwiic headers are not added. V_BCKP
+  is backed by a Seiko ML414H rechargeable cell (BT1), charged from +3V3_GPS
+  through BAS16 + 3 kOhm, so RTC/ephemeris survive about 1.5 days off power.
 - Keep the existing 0805 27nH bias choke and 10nF RF bypass rather than copying
   an unspecified-value/reference ferrite footprint. RF impedance originally used
   this carrier's 1.6mm four-layer stackup. Since the move to two layers the feed

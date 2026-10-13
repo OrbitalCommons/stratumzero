@@ -4945,7 +4945,7 @@
       "3": "ESP_GPIO43_TXD",
       "4": "GPS_PPS",
       "5": "TRIGGER_3V3",
-      "6": "+3V3_GPS",
+      "6": "GPS_VBCKP",
       "7": "+3V3_GPS",
       "8": "+3V3_GPS",
       "9": "GPS_RESET_N",
@@ -7746,6 +7746,92 @@
       124.5,
       88.0,
       90.0
+    ]
+  },
+  "BT1": {
+    "value": "ML414H",
+    "mpn": "ML414H-IV01E",
+    "lcsc": "C9900184062",
+    "manufacturer": "Seiko Instruments",
+    "footprint": "Calibrator:BAT_Seiko_ML414H-IV01E",
+    "pins": {
+      "1": "GPS_VBCKP",
+      "2": "GND"
+    },
+    "kind": "bat",
+    "types": {},
+    "names": {
+      "1": "+",
+      "2": "-"
+    },
+    "bom": true,
+    "position": [
+      184.0,
+      98.5,
+      0.0
+    ]
+  },
+  "D75": {
+    "value": "BAS16",
+    "mpn": "BAS16-7-F",
+    "lcsc": "C69162",
+    "manufacturer": "Diodes Incorporated",
+    "footprint": "Calibrator:SOT-23",
+    "pins": {
+      "1": "+3V3_GPS",
+      "2": null,
+      "3": "GPS_BCKP_CHG"
+    },
+    "kind": "d",
+    "types": {},
+    "names": {
+      "1": "A",
+      "2": "NC",
+      "3": "K"
+    },
+    "bom": true,
+    "position": [
+      173.5,
+      100.6,
+      0.0
+    ]
+  },
+  "R181": {
+    "value": "3k",
+    "mpn": "0805W8F3001T5E",
+    "lcsc": "C17661",
+    "footprint": "Calibrator:R_0805_2012Metric",
+    "pins": {
+      "1": "GPS_VBCKP",
+      "2": "GPS_BCKP_CHG"
+    },
+    "kind": "r",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      173.5,
+      97.0,
+      90.0
+    ]
+  },
+  "C128": {
+    "value": "1uF",
+    "mpn": "CL21B105KBFNNNE",
+    "lcsc": "C28323",
+    "footprint": "Calibrator:C_0805_2012Metric",
+    "pins": {
+      "1": "GPS_VBCKP",
+      "2": "GND"
+    },
+    "kind": "c",
+    "types": {},
+    "names": {},
+    "bom": true,
+    "position": [
+      188.9,
+      96.3,
+      0.0
     ]
   }
 }

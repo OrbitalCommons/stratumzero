@@ -37,6 +37,18 @@ def symdef(ref):
   length=2.54 if kind in ['r','l'] else 4.445 if kind=='c' else 3.81
   for num,(x,y,a) in pinmap.items():s.append(f'(pin passive line (at {x} {y} {a}) (length {length}) (name "~" {E()}) (number "{num}" {E()}))')
   h=0;w=0
+ elif kind=='d':
+  # SOT-23 small-signal diode: anode (1) left, cathode (3) right, pin 2 unconnected below.
+  pinmap={'1':(-5.08,0,0),'3':(5.08,0,180),'2':(0,-5.08,90)}
+  shapes=['(polyline (pts (xy -1.27 1.27) (xy -1.27 -1.27) (xy 1.27 0) (xy -1.27 1.27)) (stroke (width 0.254) (type default)) (fill (type none)))','(polyline (pts (xy 1.27 1.27) (xy 1.27 -1.27)) (stroke (width 0.254) (type default)) (fill (type none)))']
+  for num,(x,y,a) in pinmap.items():s.append(f'(pin passive line (at {x} {y} {a}) (length {3.81 if num!="2" else 3.81}) (name "~" {E()}) (number "{num}" {E()}))')
+  h=0;w=0
+ elif kind=='bat':
+  # Single cell: long plate (+, pin 1) left, short plate (-, pin 2) right.
+  pinmap={'1':(-5.08,0,0),'2':(5.08,0,180)}
+  shapes=['(polyline (pts (xy -0.635 -2.54) (xy -0.635 2.54)) (stroke (width 0.254) (type default)) (fill (type none)))','(polyline (pts (xy 0.635 -1.27) (xy 0.635 1.27)) (stroke (width 0.508) (type default)) (fill (type none)))','(polyline (pts (xy -2.54 2.54) (xy -1.524 2.54)) (stroke (width 0.18) (type default)) (fill (type none)))','(polyline (pts (xy -2.032 3.048) (xy -2.032 2.032)) (stroke (width 0.18) (type default)) (fill (type none)))']
+  for num,(x,y,a) in pinmap.items():s.append(f'(pin passive line (at {x} {y} {a}) (length 4.445) (name "~" {E()}) (number "{num}" {E()}))')
+  h=0;w=0
  else:
   if ref in ['U3','U4']:
    pinmap={str(i+2):(-20.32,17.78-i*5.08,0) for i in range(8)};pinmap.update({str(18-i):(20.32,17.78-i*5.08,180) for i in range(8)});pinmap.update({'1':(-20.32,-25.4,0),'19':(-20.32,-30.48,0),'10':(0,-38.1,90),'20':(0,38.1,270)});w=15.24;h=33.02
@@ -51,7 +63,7 @@ def symdef(ref):
    nm=c['names'].get(num,num);tp=c['types'].get(num,'passive')
    if ref in ['J1','J2']:nm='~'
    s.append(f'(pin {tp} line (at {x} {y} {a}) (length 5.08) (name {q(nm)} {E(1.0)}) (number {q(num)} {E(1.0)}))')
- symbols[name]=f'(symbol {q(name)} (pin_names (offset 0.762)'+(' hide' if kind in ['r','c','led','l'] else '')+') '+('(pin_numbers hide)' if kind in ['r','c','led','l'] else '')+f' (in_bom {"yes" if c["bom"] else "no"}) (on_board yes) {prop("Reference",ref,0,h+5.08)} {prop("Value",c["value"],0,h+2.54)} (symbol "{name}_0_1" '+''.join(shapes)+f') (symbol "{name}_1_1" '+''.join(s)+'))'
+ symbols[name]=f'(symbol {q(name)} (pin_names (offset 0.762)'+(' hide' if kind in ['r','c','led','l','d','bat'] else '')+') '+('(pin_numbers hide)' if kind in ['r','c','led','l','d','bat'] else '')+f' (in_bom {"yes" if c["bom"] else "no"}) (on_board yes) {prop("Reference",ref,0,h+5.08)} {prop("Value",c["value"],0,h+2.54)} (symbol "{name}_0_1" '+''.join(shapes)+f') (symbol "{name}_1_1" '+''.join(s)+'))'
  return pinmap,h
 base_symdef=symdef
 # Symbol coordinates are conventional: supply up, return down, signal left-to-right.
@@ -79,7 +91,8 @@ def custom_map(ref):
  if ref=='Y1':return {'4':(0,15.24,270),'2':(0,-15.24,90),'3':(17.78,0,180),'1':(-17.78,-5.08,0)},12.7,10.16
  if ref=='U6':
   m={'2':(-22.86,10.16,0),'3':(-22.86,5.08,0),'4':(-22.86,0,0),'5':(-22.86,-5.08,0),'11':(22.86,0,180)}
-  m.update({n:(x,30.48,270) for n,x in [('6',-7.62),('7',0),('8',7.62)]});m.update({n:(x,-30.48,90) for n,x in [('1',-7.62),('10',0),('12',7.62)]})
+  m.update({n:(x,30.48,270) for n,x in [('7',0),('8',7.62)]});m.update({n:(x,-30.48,90) for n,x in [('1',-7.62),('10',0),('12',7.62)]})
+  m['6']=(-10.16,-30.48,90)  # V_BCKP leaves the bottom edge toward its backup cell
   m.update({n:(-22.86,y,0) for n,y in [('9',-10.16),('13',-15.24),('14',-20.32)]});m.update({n:(22.86,y,180) for n,y in [('15',15.24),('16',10.16),('17',-10.16),('18',-15.24)]});m['14']=(22.86,20.32,180)
   m.update({n:(-22.86,y,0) for n,y in [('2',-5.08),('3',-10.16),('5',-15.24),('9',-20.32),('13',-25.4)]});m['13']=(22.86,-20.32,180)
   return m,17.78,25.4
@@ -117,7 +130,7 @@ def place(ref,x,y,angle=0):
   symbols[ref]=re.sub(r'\((xy|at|start|end|mid|center) (-?[0-9.]+) (-?[0-9.]+)(?: (-?[0-9.]+))?\)',bake,symbols[ref])
  pins[ref]={n:rot(dx,dy) for n,(dx,dy,_) in pm.items()}
  for n,(_,_,pa) in pm.items():directions[ref,n]=(pa+angle)%360
- vert=angle%180!=0 and c['kind'] in ['r','c','led','l'];small=c['kind'] in ['r','c','led','l']
+ vert=angle%180!=0 and c['kind'] in ['r','c','led','l','d','bat'];small=c['kind'] in ['r','c','led','l','d','bat']
  rx,ry=(x+3.81,y-1.27) if vert else (x,y-h-(5.08 if small else 6.35));vx,vy=(rx,y+1.27) if vert else (x,ry+2.54)
  if ref in ['U6','U7','U9','U10','U11','U13','Y1']:
   rx=vx=x+22.86;ry=y+h+5.08;vy=ry+2.54
@@ -243,9 +256,9 @@ note('Module and logic boot from raw 5 V. GPIO7/8 read PD status over I2C; firmw
 # ---- GNSS receiver and active-antenna bias ------------------------------------
 box('GNSS / PPS reference and active antenna bias',12.7,156.21,236.22,118.11)
 place('U6',139.7,218.44)
-bus('U6',['6','7','8'],179.07,'+3V3_GPS');bus('U6',['1','10','12'],254,'GND')
+bus('U6',['7','8'],179.07,'+3V3_GPS');bus('U6',['1','10','12'],254,'GND')
 for ref,x in [('C8',100.33),('C9',115.57)]:
- bypass(ref,x,190.5,'+3V3_GPS',upper=179.07);path((x,179.07),(132.08,179.07))
+ bypass(ref,x,190.5,'+3V3_GPS',upper=179.07);path((x,179.07),(139.7,179.07))
 port('U6',2,10.16);port('U6',3,10.16);port('U6',5,10.16)
 # One visible PPS tree: two upward, independently damped timing destinations,
 # and the indicator resistor/LED directly below the common node.
@@ -267,6 +280,14 @@ path(P('L1',1),(222.25,218.44));port('J5',2)
 # Reset input stays below the UART/trigger labels, clear of the PPS tree.
 place('R180',93.98,238.76);path(P('U6',9),P('R180',2));label('GPS_RESET_N',104.14,238.76)
 port('R180',1,3.81)
+# V_BCKP backup: +3V3_GPS -> BAS16 (silicon, floats the cell near 3.0 V) -> 3k -> ML414H + 1uF at the pin.
+yb=251.46
+place('D75',63.5,yb);power('+3V3_GPS',53.34,yb);path((53.34,yb),P('D75',1));port('D75',2)
+place('R181',104.14,yb,180);path(P('D75',3),P('R181',2));label('GPS_BCKP_CHG',71.12,yb)
+for ref,x in [('BT1',116.84),('C128',124.46)]:
+ bypass(ref,x,yb+7.62,'GPS_VBCKP',upper=yb);junction((x,yb))
+path(P('R181',1),(129.54,yb),P('U6',6));label('GPS_VBCKP',111.76,yb)
+note('ML414H 1 mAh rechargeable backup: RTC + ephemeris through power cycles (~1.5 days at 28 uA)',17.78,272.03,1.1)
 def translate_section(first, previous_refs, dx, dy):
  # Move a presentation block, including its fields, power symbols and unused-pin stubs.
  for i in range(first,len(items)):

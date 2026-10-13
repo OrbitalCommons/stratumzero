@@ -246,8 +246,9 @@ loads on expiry.
 - Disarm scheduled SMA outputs and drive output low; stop accepting new
   measurement sessions. Drain/log FIFO with explicit terminal status.
 - Blank /OE high, zero LED data. Stop UART TX and make GPIO43 high-Z; release
-  GPS reset40 (do not drive high); GPIO6 low. GNSS backup supply also dies, so
-  expect configuration loss/cold starts and reapply configuration next time.
+  GPS reset40 (do not drive high); GPIO6 low. BT1 keeps the GNSS backup domain
+  (RTC, ephemeris, BBR-layer config) for about 1.5 days; RAM-layer settings
+  are lost, so still verify and reapply configuration next time.
 - Mark clock/time invalid in the always-on FPGA control domain, then GPIO5 low.
   Do not depend on a stopped OCXO clock to execute its own shutdown.
 - GPIO4 low. Keep controller/OLED alive with status if source permits.

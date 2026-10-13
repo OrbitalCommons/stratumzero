@@ -26,8 +26,10 @@ random readable bytes as detection.
 5. Change UART baud separately to115200, drain the transmitter, reconfigure the
    ESP UART, then confirm MON-VER and baud readback at the new rate. The ACK can
    straddle the baud transition; recovery must try old/new rates deterministically.
-6. Reapply on every GPS power cycle. V_BCKP follows switched GPS power; do not
-   assume nonvolatile configuration, retained epoch association or hot start.
+6. Reapply on every GPS power cycle. V_BCKP is held by the ML414H cell (BT1),
+   so BBR-layer settings, RTC and ephemeris usually survive short power-offs,
+   but the cell may be flat on first boot or after ~1.5 days: verify with
+   VALGET rather than assuming retained configuration or a hot start.
 
 UBX frames use `B5 62 class id length_le16 payload checksumA checksumB`.
 Checksum accumulates class through payload (excluding sync). Integer payload
