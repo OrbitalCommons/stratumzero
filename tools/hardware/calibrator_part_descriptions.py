@@ -87,6 +87,7 @@ FIXED = {
     "C129": "10 uF input bypass for the LED_VDD regulator U17.",
     "C130": "10 uF output capacitor for the LED_VDD regulator U17 (the LDO needs at least 10 uF).",
     "C131": "100 nF bypass on the brightness DAC U18.",
+    "SJ1": "Solder jumper, open by default. Bridge it to tie LED_VDD straight to VIN_5V, bypassing U17 and the U18 brightness DAC (fixed full brightness, about 5 V on the LED anodes); remove the solder to restore adjustable brightness.",
     "R181": "3 kOhm charge-current limit for the GPS backup cell BT1 (Seiko's specified protective resistance).",
     # Capacitors outside the display
     "C1": "100 nF bypass on USB VBUS at the ESD array U1.",

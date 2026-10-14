@@ -43,6 +43,12 @@ def symdef(ref):
   shapes=['(polyline (pts (xy -1.27 1.27) (xy -1.27 -1.27) (xy 1.27 0) (xy -1.27 1.27)) (stroke (width 0.254) (type default)) (fill (type none)))','(polyline (pts (xy 1.27 1.27) (xy 1.27 -1.27)) (stroke (width 0.254) (type default)) (fill (type none)))']
   for num,(x,y,a) in pinmap.items():s.append(f'(pin passive line (at {x} {y} {a}) (length {3.81 if num!="2" else 3.81}) (name "~" {E()}) (number "{num}" {E()}))')
   h=0;w=0
+ elif kind=='jp':
+  # Two-pad solder jumper, drawn open (two facing half-discs).
+  pinmap={'1':(-5.08,0,0),'2':(5.08,0,180)}
+  shapes=['(arc (start -0.254 1.016) (mid -1.27 0) (end -0.254 -1.016) (stroke (width 0) (type default)) (fill (type outline)))','(polyline (pts (xy -0.254 1.016) (xy -0.254 -1.016)) (stroke (width 0) (type default)) (fill (type none)))','(arc (start 0.254 -1.016) (mid 1.27 0) (end 0.254 1.016) (stroke (width 0) (type default)) (fill (type outline)))','(polyline (pts (xy 0.254 -1.016) (xy 0.254 1.016)) (stroke (width 0) (type default)) (fill (type none)))']
+  for num,(x,y,a) in pinmap.items():s.append(f'(pin passive line (at {x} {y} {a}) (length 3.81) (name "~" {E()}) (number "{num}" {E()}))')
+  h=0;w=0
  elif kind=='bat':
   # Single cell: long plate (+, pin 1) left, short plate (-, pin 2) right.
   pinmap={'1':(-5.08,0,0),'2':(5.08,0,180)}
@@ -63,7 +69,7 @@ def symdef(ref):
    nm=c['names'].get(num,num);tp=c['types'].get(num,'passive')
    if ref in ['J1','J2']:nm='~'
    s.append(f'(pin {tp} line (at {x} {y} {a}) (length 5.08) (name {q(nm)} {E(1.0)}) (number {q(num)} {E(1.0)}))')
- symbols[name]=f'(symbol {q(name)} (pin_names (offset 0.762)'+(' hide' if kind in ['r','c','led','l','d','bat'] else '')+') '+('(pin_numbers hide)' if kind in ['r','c','led','l','d','bat'] else '')+f' (in_bom {"yes" if c["bom"] else "no"}) (on_board yes) {prop("Reference",ref,0,h+5.08)} {prop("Value",c["value"],0,h+2.54)} (symbol "{name}_0_1" '+''.join(shapes)+f') (symbol "{name}_1_1" '+''.join(s)+'))'
+ symbols[name]=f'(symbol {q(name)} (pin_names (offset 0.762)'+(' hide' if kind in ['r','c','led','l','d','bat','jp'] else '')+') '+('(pin_numbers hide)' if kind in ['r','c','led','l','d','bat','jp'] else '')+f' (in_bom {"yes" if c["bom"] else "no"}) (on_board yes) {prop("Reference",ref,0,h+5.08)} {prop("Value",c["value"],0,h+2.54)} (symbol "{name}_0_1" '+''.join(shapes)+f') (symbol "{name}_1_1" '+''.join(s)+'))'
  return pinmap,h
 base_symdef=symdef
 # Symbol coordinates are conventional: supply up, return down, signal left-to-right.
@@ -132,12 +138,14 @@ def place(ref,x,y,angle=0):
   symbols[ref]=re.sub(r'\((xy|at|start|end|mid|center) (-?[0-9.]+) (-?[0-9.]+)(?: (-?[0-9.]+))?\)',bake,symbols[ref])
  pins[ref]={n:rot(dx,dy) for n,(dx,dy,_) in pm.items()}
  for n,(_,_,pa) in pm.items():directions[ref,n]=(pa+angle)%360
- vert=angle%180!=0 and c['kind'] in ['r','c','led','l','d','bat'];small=c['kind'] in ['r','c','led','l','d','bat']
+ vert=angle%180!=0 and c['kind'] in ['r','c','led','l','d','bat','jp'];small=c['kind'] in ['r','c','led','l','d','bat','jp']
  rx,ry=(x+3.81,y-1.27) if vert else (x,y-h-(5.08 if small else 6.35));vx,vy=(rx,y+1.27) if vert else (x,ry+2.54)
  if ref in ['U6','U7','U9','U10','U11','U13','Y1']:
   rx=vx=x+22.86;ry=y+h+5.08;vy=ry+2.54
  if ref=='Y1':rx=vx=x-6.35;ry=y+36.83;vy=ry+2.54
  if ref=='U1':rx=vx=x-20.32
+ if ref=='U17':rx=vx=x-12.7;ry=y+13.97;vy=ry+2.54  # below-left, clear of the SJ1 bypass drawn above
+ if ref=='SJ1':ry=y+3.81;vy=ry+2.54
  if ref=='J8':rx=vx=x+13.97;ry=y+17.78;vy=ry+2.54
  if ref in ['J1','J2','U3','U4']:rx=vx=x+15.24
  if False: # Input pulldowns removed; R140 is now the OE pull-up.
@@ -371,12 +379,15 @@ note('Normal RUN when fitted.',500.38,360.68,1.2)
 # Programmable LED anode rail: adjustable LDO whose ADJ node is steered by an I2C DAC.
 # LED_VDD = 1.21 V x (1 + 23.2k/10k + 23.2k/43k) - V_DAC x 23.2k/43k = 4.67 V (DAC 0 V) .. 2.89 V (DAC 3.3 V).
 place('U17',558.8,304.8)
-xi=541.02;path(P('U17','2'),(xi,299.72),(xi,289.56));power('VIN_5V',xi,289.56)
+xi=541.02;path(P('U17','2'),(xi,299.72),(xi,289.56))
 path(P('U17','1'),(xi,304.8));path((xi,299.72),(xi,304.8));junction((xi,299.72))
-bypass('C129',533.4,297.18,'VIN_5V',upper=289.56);path((533.4,289.56),(xi,289.56))
+bypass('C129',533.4,297.18,'VIN_5V',upper=289.56);path((533.4,289.56),(xi,289.56));power('VIN_5V',533.4,289.56)
 bus('U17',['3','6'],325.12,'GND')
-xo=576.58;path(P('U17','4'),(xo,299.72),(xo,289.56));power('LED_VDD',xo,289.56)
-bypass('C130',599.44,297.18,'LED_VDD',upper=289.56);path((xo,289.56),(599.44,289.56))
+xo=576.58;path(P('U17','4'),(xo,299.72),(xo,289.56))
+bypass('C130',599.44,297.18,'LED_VDD',upper=289.56);path((xo,289.56),(599.44,289.56));power('LED_VDD',599.44,289.56)
+# SJ1, open by default: bridging it ties LED_VDD to VIN_5V, bypassing U17 and the DAC (fixed full brightness).
+place('SJ1',558.8,284.48);path((xi,289.56),(xi,284.48),P('SJ1','1'));path(P('SJ1','2'),(xo,284.48),(xo,289.56))
+junction((xi,289.56));junction((xo,289.56))
 place('R182',591.82,299.72,270);path((591.82,289.56),P('R182',1));junction((591.82,289.56))
 path(P('U17','5'),(591.82,309.88));path(P('R182',2),(591.82,309.88));junction((591.82,309.88))
 place('R183',591.82,320.04,270);path((591.82,309.88),P('R183',1));power('GND',*P('R183',2))

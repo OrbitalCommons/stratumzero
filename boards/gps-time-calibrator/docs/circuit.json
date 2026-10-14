@@ -9095,5 +9095,25 @@
       92.475,
       -90.0
     ]
+  },
+  "SJ1": {
+    "value": "LED_BYPASS",
+    "mpn": "",
+    "lcsc": "",
+    "footprint": "Calibrator:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm",
+    "pins": {
+      "1": "VIN_5V",
+      "2": "LED_VDD"
+    },
+    "kind": "jp",
+    "names": {},
+    "types": {},
+    "bom": false,
+    "assembly": "PCB copper",
+    "position": [
+      130.0,
+      50.2,
+      -90
+    ]
   }
 }
