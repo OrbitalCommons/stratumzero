@@ -20,9 +20,9 @@ and [integration manual](../../../libraries/datasheets/MAX-M10S-integration.pdf)
   to 50mA, allow its voltage drop and the 10-ohm feed-resistor drop, and do not
   assume this simplified circuit tolerates a sustained antenna-cable short.
 - R6/R7 PPS source resistors changed from 100 to 33 ohms, matching the reference
-  damping value. Separate branches still serve FPGA G0 and ESP32 GPIO38.
-- Added R180, 33 ohms: carrier J1.21 / ESP_GPIO40 -> R180 -> U6.9 RESET_N.
-  The frozen module maps J1.21 to ESP32 U1 package pin 44 / GPIO40.
+  damping value. Separate branches still serve FPGA G0 and ESP32 GPIO35.
+- Added R180, 33 ohms: carrier J1.25 / ESP_GPIO42 -> R180 -> U6.9 RESET_N.
+  The frozen module maps J1.25 to ESP32 U1 package pin 47 / GPIO42.
   Assert reset low for at least 1ms, then release to high impedance using
   open-drain mode. Keep it released while GPS is off; do not drive it high
   from the always-on domain into an unpowered receiver. No extra pull-up is
@@ -42,8 +42,9 @@ and [integration manual](../../../libraries/datasheets/MAX-M10S-integration.pdf)
   the requested 2.5V threshold and 3.3V translation; MAX-M10S EXTINT does not
   accept an unconditioned 5V trigger.
 - Keep both PPS consumers and UART. I2C/Qwiic headers are not added. V_BCKP
-  is backed by a Seiko ML414H rechargeable cell (BT1), charged from +3V3_GPS
-  through BAS16 + 3 kOhm, so RTC/ephemeris survive about 1.5 days off power.
+  is backed by a user-fitted ML1220 rechargeable cell in a CR1220-2 clip (BT1),
+  charged from +3V3_GPS through BAS16 + 3 kOhm, so RTC/ephemeris survive about
+  three weeks off power. Fit only an ML1220; a CR1220 primary must not be charged.
 - Keep the existing 0805 27nH bias choke and 10nF RF bypass rather than copying
   an unspecified-value/reference ferrite footprint. RF impedance originally used
   this carrier's 1.6mm four-layer stackup. Since the move to two layers the feed
@@ -66,7 +67,7 @@ fix-valid output. RF, thermal and optical qualification remain prototype tests.
 
 The GPS block is narrowed from 302.26 to 236.22 mm. The two independently
 damped PPS branches leave TIMEPULSE to the left and rise to explicit FPGA G0
-and ESP32 GPIO38 destinations; R179/D74 are wired into the same tree.
+and ESP32 GPIO35 destinations; R179/D74 are wired into the same tree.
 The VCC_RF bias tee sits immediately beside RF_IN instead of stretching
 across most of the block. Pin numbers, net connectivity and PCB layout are
 unchanged by this presentation pass.

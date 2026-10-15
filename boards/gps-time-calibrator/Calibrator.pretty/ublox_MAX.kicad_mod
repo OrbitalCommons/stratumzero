@@ -376,7 +376,7 @@
 		(uuid "e5f68453-79cb-4139-bf31-d6ee8cf6f7bf")
 	)
 	(embedded_fonts no)
-	(model "${KIPRJMOD}/3dmodels/MAX_M10S_envelope.step"
+	(model "${KIPRJMOD}/3dmodels/MAX_M10S_drawing_derived.step"
 		(offset
 			(xyz 0 0 0)
 		)

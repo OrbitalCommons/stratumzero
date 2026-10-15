@@ -133,4 +133,15 @@
 		(uuid "6e0a9d1c-3f0b-4c8e-9d61-0b2f3a7e5a21")
 	)
 	(embedded_fonts no)
+	(model "${KIPRJMOD}/3dmodels/Seiko_ML414H_IV01E_drawing_derived.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
 )

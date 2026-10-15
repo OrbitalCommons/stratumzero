@@ -14,7 +14,7 @@ No paste apertures, purchased parts, BOM entries or placement entries. The bare 
 - `PPS_SRC` is on the common GPS PPS net near its indicator branch; `PPS_FPGA` and `PPS_ESP` are after their respective source resistors. These are electrical access points, not calibrated timing-reference planes. Include probing and propagation delay in timing characterization.
 - `GPS_TX` is GNSS TX → ESP RX; `GPS_RX` is GNSS RX ← ESP TX.
 - `I_MON` is the filtered ADC node after R176. Do not drive it. The eFuse programming/mirror node itself has no added testpoint.
-- GPIO0 (`ESP_GPIO0_BOOT`) has no probe pad; its 100k pull-up R4 sits beside J1 pin 12, and its J1-side pad (pad 1, nearer J1) can be grounded for recovery during reset/power-up. Never ground pad 2; it is +3V3_LOGIC.
+- GPIO0 (`ESP_GPIO0_BOOT`) has no probe pad; its VBUS divider R4 (100k up) / R187 (150k down) sits beside J1 pin 12. R4 pad 1 (west pad, nearer the GPIO0 track) can be grounded for recovery during reset/power-up. Never ground R4 pad 2; it is USB_VBUS.
 - The antenna bias network (`ANT_PWR`, `ANT_BIAS`) has no probe pads; probe R5 and C10 directly. No probe pad was added to GNSS_RF or USB D+/D−.
 - The SMA connectors already expose the external trigger input and output.
 
@@ -24,9 +24,9 @@ No paste apertures, purchased parts, BOM entries or placement entries. The bare 
 |---|---|---|---:|---|
 | TP1 | VBUS | `USB_VBUS` | 1 | 190.600 / 27.000 |
 | TP2 | 5V_LOAD | `VIN_5V` | 1 | 169.412 / 38.600 |
-| TP3 | 3V3_LOGIC | `+3V3_LOGIC` | 1 | 172.000 / 12.500 |
+| TP3 | 3V3_LOGIC | `+3V3_LOGIC` | 1 | 130.900 / 40.200 |
 | TP5 | 3V3_GPS | `+3V3_GPS` | 1 | 178.300 / 73.550 |
-| TP6 | 3V3_OCXO | `+3V3_OCXO` | 1 | 146.250 / 57.500 |
+| TP6 | 3V3_OCXO | `+3V3_OCXO` | 1 | 147.600 / 57.950 |
 | TP7 | LOAD_EN | `ESP_GPIO4` | 1 | 186.488 / 36.600 |
 | TP8 | OCXO_EN | `ESP_GPIO5` | 1 | 164.700 / 61.900 |
 | TP9 | GPS_EN | `ESP_GPIO6` | 1 | 166.246 / 77.633 |
@@ -35,7 +35,7 @@ No paste apertures, purchased parts, BOM entries or placement entries. The bare 
 | TP12 | I_MON | `ESP_GPIO3` | 1 | 181.500 / 39.200 |
 | TP13 | PPS_SRC | `GPS_PPS` | 1 | 166.200 / 97.200 |
 | TP14 | PPS_FPGA | `FPGA_IOT_46B_G0` | 1 | 167.171 / 83.921 |
-| TP15 | PPS_ESP | `ESP_GPIO38` | 1 | 164.500 / 80.100 |
+| TP15 | PPS_ESP | `ESP_GPIO35` | 1 | 164.500 / 80.100 |
 | TP16 | CLK_FPGA | `FPGA_IOB_3B_G6` | 1 | 161.171 / 58.059 |
 | TP18 | TRIG_2V5 | `TRIGGER_VREF` | 1 | 185.000 / 58.000 |
 | TP19 | TRIG_CMP | `TRIGGER_5V` | 1 | 183.000 / 53.700 |
@@ -44,7 +44,7 @@ No paste apertures, purchased parts, BOM entries or placement entries. The bare 
 | TP24 | OUT_DRV | `TRIGGER_DRV` | 1 | 188.588 / 72.500 |
 | TP25 | GPS_TX | `ESP_GPIO44_RXD` | 1 | 171.500 / 66.450 |
 | TP26 | GPS_RX | `ESP_GPIO43_TXD` | 1 | 166.550 / 35.500 |
-| TP27 | GPS_RST_N | `GPS_RESET_N` | 1 | 178.213 / 94.487 |
+| TP27 | GPS_RST_N | `GPS_RESET_N` | 1 | 170.600 / 93.300 |
 | TP30 | LED_OE_N | `FPGA_IOT_44B` | 1 | 58.575 / 21.137 |
 
 ## Validation

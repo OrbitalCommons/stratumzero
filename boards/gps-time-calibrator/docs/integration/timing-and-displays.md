@@ -26,9 +26,9 @@ random readable bytes as detection.
 5. Change UART baud separately to115200, drain the transmitter, reconfigure the
    ESP UART, then confirm MON-VER and baud readback at the new rate. The ACK can
    straddle the baud transition; recovery must try old/new rates deterministically.
-6. Reapply on every GPS power cycle. V_BCKP is held by the ML414H cell (BT1),
+6. Reapply on every GPS power cycle. V_BCKP is held by the user-fitted ML1220 cell in clip BT1,
    so BBR-layer settings, RTC and ephemeris usually survive short power-offs,
-   but the cell may be flat on first boot or after ~1.5 days: verify with
+   but the cell may be flat (or not fitted) on first boot or after ~3 weeks off: verify with
    VALGET rather than assuming retained configuration or a hot start.
 
 UBX frames use `B5 62 class id length_le16 payload checksumA checksumB`.
@@ -83,7 +83,7 @@ calibration with a known reference and record its sign/convention/version.
 ## What to capture on an external trigger
 
 The input SMA feeds R8/C75, U9 comparator, U7 translator, then **three branches**:
-FPGA pin38, ESP GPIO21 and MAX-M10S EXTINT pin5. The GPS and FPGA thus observe
+FPGA pin38, ESP GPIO40 and MAX-M10S EXTINT pin5. The GPS and FPGA thus observe
 the same conditioned event. U7 needs GPS power even if only FPGA capture is desired.
 
 Continuously parse GPS UART; do not start listening after an event. On each trigger:
@@ -93,7 +93,7 @@ Continuously parse GPS UART; do not start listening after an event. On each trig
    a FIFO. Simultaneously log each PPS with its tick and sequence. Capture both
    edges if pulse-width measurement is wanted. Define behavior at coincident
    trigger/PPS edges in HDL and test it.
-2. ESP GPIO21 ISR may record a diagnostic ESP timer stamp and wake a task;
+2. ESP GPIO40 ISR may record a diagnostic ESP timer stamp and wake a task;
    it must not parse UART, render OLED or block on SPI. That software stamp
    is not the precision result.
 3. ESP drains FPGA records in batches and keeps a queue awaiting absolute-time

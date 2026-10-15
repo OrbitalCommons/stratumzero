@@ -155,7 +155,9 @@ def place(ref,x,y,angle=0):
  if vert:meta=meta.replace('(effects (font (size 1.27 1.27)))','(effects (font (size 1.27 1.27)) (justify left))')
  for k,vv in [('Footprint',c['footprint']),('LCSC',c['lcsc']),('MPN',c['mpn']),('Assembly',c.get('assembly','JLCPCB')),('Supplier URL',c.get('supplier_url',''))]:meta+=prop(k,vv,x,y,True)
  if c.get('manufacturer'):meta+=prop('Manufacturer',c['manufacturer'],x,y,True)
- items.append(f'(symbol (lib_id "Calibrator:{ref}") (at {x} {y} 0) (unit 1) (in_bom {"yes" if c["bom"] else "no"}) (on_board yes) (uuid "{uid(ref)}") '+meta+f'(instances (project "calibrator" (path "/{uid("root")}" (reference "{ref}") (unit 1)))))')
+ if c.get('jlcpcb_rotation_offset') is not None:meta+=prop('JLCPCB Rotation Offset',str(c['jlcpcb_rotation_offset']),x,y,True)
+ if c.get('jlcpcb_position_offset'):meta+=prop('JLCPCB Position Offset',c['jlcpcb_position_offset'],x,y,True)
+ items.append(f'(symbol (lib_id "Calibrator:{ref}") (at {x} {y} 0) (unit 1) (in_bom {"yes" if c["bom"] else "no"}) (on_board yes)'+(' (dnp yes)' if c.get('dnp') else '')+f' (uuid "{uid(ref)}") '+meta+f'(instances (project "calibrator" (path "/{uid("root")}" (reference "{ref}") (unit 1)))))')
  return pins[ref]
 def P(r,n):covered.add((r,str(n)));return pins[r][str(n)]
 def path(*pts):
@@ -231,8 +233,13 @@ path(P('U11',1),(438.15,33.02),(408.94,33.02));power('USB_VBUS',438.15,33.02)
 place('R164',478.79,93.98,270)
 path(P('U11',9),(478.79,78.74),P('R164',1));power('GND',*P('R164',2))
 label('PD_ISET',466.09,78.74)
-for ref,x,n,y in [('R167',478.79,'6',63.5),('R168',502.92,'7',68.58)]:
- place(ref,x,45.72,270);path(P(ref,2),(snap(x),snap(y)),P('U11',n));junction((x,y));power('+3V3_LOGIC',*P(ref,1));label(parts[ref]['pins']['2'],x,y)
+# I2C pull-ups are VBUS dividers (15k up / 22k down = 0.595 x VBUS, 3.0 V at 5 V): live before the
+# switched VIN_5V domain and below the ESP32-S2 VIH max at 5.5 V. Pull-down drawn right of each node.
+for ref,dn,x,n,y in [('R167','R185',478.79,'6',63.5),('R168','R186',515.62,'7',68.58)]:
+ place(ref,x,45.72,270);path(P(ref,2),(snap(x),snap(y)),P('U11',n));power(parts[ref]['pins']['1'],*P(ref,1))
+ place(dn,x+12.7,y);path((x,y),P(dn,1));g=(P(dn,2)[0]+2.54,y);path(P(dn,2),g);power('GND',*g)
+ path((466.09,y),(466.09,y-2.54));junction((466.09,y));label(parts[ref]['pins']['2'],466.09,y-2.54,stub=False)
+note('I2C pull-ups: VBUS dividers, 3.0 V at 5 V',486.41,81.28,1.2)
 note('5 V ONLY: VSET grounded / ISET 22.6k = 3 A / I2C 0x08',353.06,121.92,1.2)
 note('D+/D- charger detection unused; USB data stays with ESP32',353.06,129.54,1.2)
 # Compact, explicitly wired LDO macro used for both always-on/logic rails.
@@ -273,7 +280,7 @@ port('U6',2,10.16);port('U6',3,10.16);port('U6',5,10.16)
 # One visible PPS tree: two upward, independently damped timing destinations,
 # and the indicator resistor/LED directly below the common node.
 path(P('U6',4),(30.48,218.44));label('GPS_PPS',91.44,218.44)
-for ref,x,title in [('R6',30.48,'FPGA PPS / G0'),('R7',73.66,'ESP32 PPS / GPIO38')]:
+for ref,x,title in [('R6',30.48,'FPGA PPS / G0'),('R7',73.66,'ESP32 PPS / GPIO35')]:
  place(ref,x,195.58,90);path(P(ref,1),(x,218.44))
  path(P(ref,2),(x,187.96));label(parts[ref]['pins']['2'],x,187.96)
  note(title,x,176.53,1.1)
@@ -373,6 +380,8 @@ ldo('U2','C2','C3',457.2,308.61);ldo('U5','C6','C7',457.2,355.6)
 place('R177',441.96,369.57,270);path(P('R177',1),(441.96,355.6),P('U5',3));junction((441.96,355.6));power('GND',*P('R177',2))
 place('R4',513.08,312.42,90)
 for n in ['1','2']:port('R4',n)
+# GPIO0 strap pull-up is a VBUS divider too (100k up / 150k down = 0.6 x VBUS).
+place('R187',502.92,327.66,270);path((513.08,320.04),(502.92,320.04),P('R187',1));junction((513.08,320.04));power('GND',*P('R187',2))
 note('No boot/reset switches.',500.38,345.44,1.2)
 note('Module retains EN pull-up.',500.38,353.06,1.2)
 note('Normal RUN when fitted.',500.38,360.68,1.2)

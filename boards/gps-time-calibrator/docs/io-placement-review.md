@@ -3,10 +3,20 @@
 Reworked 2026-09-27. Canonical PCB and `circuit.json` preserve these placements;
 construction/routing scripts in `tmp/` are historical and must not be replayed.
 
-- USB protection U1 stays immediately behind J3. Always-on LDO U2/C2/C3
-  sits directly above the PD sink U11 (2026-10-11): VBUS reaches it through one
-  short B.Cu hop under the CC lanes, and its 3.3 V output runs on F.Cu straight
-  into the R167/R168 pull-up rail. TP3 sits on the top 3.3 V strip. The eFuse U14 sits
+- USB protection U1 stays immediately behind J3. Logic LDO U2 sits in a row with C3 (output, west) and C2 (input, east)
+  directly below the U18 brightness DAC, on the same x 137.5 centreline (moved 2026-10-14; it was above the PD
+  sink U11). U2 is turned 180° so its input pins face east: the switched VIN_5V
+  line along y 69.2 runs straight on through C2 pin 1 into U2 pin 3, and pin 1 (EN)
+  is tied to it at x 139.6. The output leaves pin 5 west through C3 pin 1 straight
+  into the x 132 +3V3_LOGIC trunk at y 71.1, with no vias. U17 is fed by the same F.Cu column
+  at x 141.9 into the bus under its VIN pins; that F.Cu bus continues west to SJ1 pin 1,
+  with C129 standing vertically on it between SJ1 and U17 (ground returns on F.Cu to
+  U17 pin 3, plus a stitching via at (131.0, 52.4)). LED_VDD leaves U17 pin 4 on a
+  0.8 mm F.Cu bus along y 53.65 through C130, the R182 tap, SJ1 pin 2 and C197 to the
+  x 127 trunk via; only the +3V3_LOGIC x 132 trunk ducks to B.Cu (y 48.6 to 54.8) to
+  cross the two buses. The trunk then turns onto the y 73.5 +3V3_LOGIC run that
+  feeds J8. TP3 stays on the trunk at (130.9, 40.2). The R167/R168 PD I2C pull-ups (VBUS dividers with
+  R185/R186) drop from the VBUS line below them (2026-10-14). The eFuse U14 sits
   directly left of U1 (2026-10-11): VBUS arrives on F.Cu from TP1 through its
   input cap C69, and the four 10 uF output caps C60-C63 form a 2x2 block whose
   inner pads share one VIN_5V copper island with two vias to the In2 plane.
@@ -24,7 +34,7 @@ construction/routing scripts in `tmp/` are historical and must not be replayed.
 - D74 is a green PPS indicator above J5 at (197,81.7), driven directly through
   R179 1k following the SparkFun reference. U16/C79 and U8/C12 were removed
   in the subsequent [reference reconciliation](gps-reference-review.md).
-  GPS reset now connects to GPIO40 through R180 33R.
+  GPS reset now connects to GPIO42 through R180 33R.
 - The indicator follows TIMEPULSE high, without a pulse stretcher. Configure
   the GNSS timepulse polarity and width for a visible 1Hz flash; no firmware
   changes are included. It is not independently a fix-valid indicator.

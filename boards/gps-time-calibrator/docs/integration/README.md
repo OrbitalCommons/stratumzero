@@ -113,18 +113,18 @@ current sinks for the onboard LED, not three unused carrier GPIOs.
 ```mermaid
 flowchart TD
     USB["USB VBUS: 5 V ONLY"] --> MOD["Module 5V input → ESP32 + FPGA"]
-    USB --> LOGIC["U2: 3V3_LOGIC → OLED + LED buffers"]
-    USB --> CC["U11 PD controller (pull-ups on 3V3_LOGIC)"]
+    USB --> CC["U11 PD controller (pull-ups: VBUS dividers)"]
     USB --> EF["U14 eFuse · GPIO4"]
     EF --> LOAD["VIN_5V → trigger circuits"]
+    LOAD --> LOGIC["U2: 3V3_LOGIC → OLED + LED buffers + U18 DAC"]
     LOAD --> LEDR["U17 LDO → LED_VDD 2.89–4.67 V<br/>set by U18 DAC @0x60 (OLED I²C)"]
     LOAD --> GPSL["U5 · GPIO6 → 3V3_GPS<br/>GNSS + input translator + antenna bias"]
     LOAD --> OL["U15 · GPIO5 → 3V3_OCXO"]
     EF --> ADC["ILM → 100k / 100nF → GPIO3"]
 ```
 
-**Never negotiate above 5 V.** Module and AP2112 inputs are on raw VBUS, upstream
-of the eFuse. HUSB238 VSET is grounded for 5V; R164 requests 3A. A request is not
+**Never negotiate above 5 V.** The module input is on raw VBUS, upstream
+of the eFuse; U2 (AP2112, +3V3_LOGIC) is behind it. HUSB238 VSET is grounded for 5V; R164 requests 3A. A request is not
 an accepted contract. No firmware command may bypass a hard 5V-only policy.
 HUSB238 GATE is unused; its own external-FET protection path is not present.
 
@@ -190,7 +190,7 @@ Expected incremental loads, not calibrated acceptance limits:
   using 470Ω and the stated green Vf range; far less when dimmed. U17 drops
   VIN_5V to LED_VDD linearly (≤ ~0.25 W). Add buffer/MOSFET and supply losses.
 - GPS + active antenna: measure; antenna must be ≤50mA and tolerate feed drop.
-- OLED: reserve 50mA on the **always-on** rail. Add measured module/radio budget.
+- OLED: reserve 50mA on the switched +3V3_LOGIC rail (counted by the eFuse monitor). Add measured module/radio budget.
 
 ## Bring-up sequence
 
@@ -227,7 +227,7 @@ loads on expiry.
 7. **GPS_ON.** Keep TX high-Z and reset released, set GPIO6=1. Measure TP5 at
    3.3V. After receiver startup (initial budget 1s), attach UART at38400 8N1,
    poll MON-VER, configure the receiver as in the timing guide. Reset if needed
-   by pulling GPIO40 low ≥1ms then releasing it. Antenna bias comes on with GPS.
+   by pulling GPIO42 low ≥1ms then releasing it. Antenna bias comes on with GPS.
    Input-trigger translation also becomes available only now.
 8. **OCXO_ON.** GPIO5=1; verify TP6 and 10MHz at TP16. Datasheet startup is up
    to50ms; thermal warmup is up to3min under specified conditions. Keep

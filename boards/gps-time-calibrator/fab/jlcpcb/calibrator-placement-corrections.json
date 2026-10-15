@@ -1,0 +1,1243 @@
+{
+  "applied": [
+    {
+      "reference": "D10",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D11",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D12",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D13",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D14",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D15",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D16",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D17",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D18",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D19",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D20",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D21",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D22",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D23",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D24",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D25",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D26",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D27",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D28",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D29",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D30",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D31",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D32",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D33",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D34",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D35",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D36",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D37",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D38",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D39",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D40",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D41",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D42",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D43",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D44",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D45",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D46",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D47",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D48",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D49",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D50",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D51",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D52",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D53",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D54",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D55",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D56",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D57",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D58",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D59",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D60",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D61",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D62",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D63",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D64",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D65",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D66",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D67",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D68",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D69",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D70",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D71",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D72",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D73",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C30584801",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "D75",
+      "layer": "T",
+      "source": "property",
+      "origin": "footprint",
+      "lcsc": "C69162",
+      "rotation_deg": 180.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "J3",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C165948",
+      "rotation_deg": 0.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        -1.425,
+        0.0
+      ]
+    },
+    {
+      "reference": "Q1",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C20917",
+      "rotation_deg": 180.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "Q2",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C20917",
+      "rotation_deg": 180.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "Q3",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C20917",
+      "rotation_deg": 180.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "Q4",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C20917",
+      "rotation_deg": 180.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "Q5",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C20917",
+      "rotation_deg": 180.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "Q6",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C20917",
+      "rotation_deg": 180.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "Q7",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C20917",
+      "rotation_deg": 180.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "Q8",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C20917",
+      "rotation_deg": 180.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "Q9",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C20917",
+      "rotation_deg": 180.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "Q10",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C20917",
+      "rotation_deg": 180.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "Q11",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C20917",
+      "rotation_deg": 180.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "Q12",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C20917",
+      "rotation_deg": 180.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "Q13",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C20917",
+      "rotation_deg": 180.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "Q14",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C20917",
+      "rotation_deg": 180.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "Q15",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C20917",
+      "rotation_deg": 180.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "Q16",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C20917",
+      "rotation_deg": 180.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "U1",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C7519",
+      "rotation_deg": -90.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "U2",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C51118",
+      "rotation_deg": -90.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "U3",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C113281",
+      "rotation_deg": -90.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "U4",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C113281",
+      "rotation_deg": -90.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "U5",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C51118",
+      "rotation_deg": -90.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "U6",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C24834155",
+      "rotation_deg": 180.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "U7",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C7836",
+      "rotation_deg": 180.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "U9",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C193413",
+      "rotation_deg": 180.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "U10",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C7484",
+      "rotation_deg": 180.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "U11",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C7471904",
+      "rotation_deg": -90.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "U15",
+      "layer": "T",
+      "source": "table",
+      "origin": "docs/jlcpcb-placement-offsets.json",
+      "lcsc": "C2877942",
+      "rotation_deg": -90.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "U17",
+      "layer": "T",
+      "source": "property",
+      "origin": "footprint",
+      "lcsc": "C840094",
+      "rotation_deg": 180.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "U18",
+      "layer": "T",
+      "source": "property",
+      "origin": "footprint",
+      "lcsc": "C144198",
+      "rotation_deg": -90.0,
+      "local_offset_mm": null,
+      "cpl_offset_mm": [
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "warnings": [
+    "docs/jlcpcb-placement-offsets.json is deprecated: move each entry to `JLCPCB Rotation Offset` / `JLCPCB Position Offset` fields on the parts (footprint-local frame) and delete the file"
+  ],
+  "legacy_table": "docs/jlcpcb-placement-offsets.json"
+}

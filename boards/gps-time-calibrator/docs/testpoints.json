@@ -57,12 +57,12 @@
       "target": null,
       "ref": "TP3",
       "position": [
-        172.0,
-        12.5
+        130.9,
+        40.2
       ],
       "label_position": [
-        172.0,
-        11.2
+        130.9,
+        42.2
       ],
       "branch_mm": 0.0
     },
@@ -99,12 +99,12 @@
       "target": null,
       "ref": "TP6",
       "position": [
-        146.25,
-        57.5
+        147.6,
+        57.95
       ],
       "label_position": [
-        141.695,
-        57.5
+        147.5,
+        56.1
       ],
       "branch_mm": 2.5
     },
@@ -278,7 +278,7 @@
     },
     {
       "label": "PPS_ESP",
-      "net": "ESP_GPIO38",
+      "net": "ESP_GPIO35",
       "source": [
         "R7",
         "2"
@@ -381,7 +381,8 @@
         [
           183,
           53.7
-        ]]
+        ]
+      ]
     },
     {
       "label": "TRIG_3V3",
@@ -500,14 +501,14 @@
       "target": null,
       "ref": "TP27",
       "position": [
-        178.2125,
-        94.4875
+        170.6,
+        93.3
       ],
       "label_position": [
-        182.8775,
-        94.4875
+        166.0,
+        93.3
       ],
-      "branch_mm": 2.828
+      "branch_mm": 4.12
     },
     {
       "label": "LED_OE_N",

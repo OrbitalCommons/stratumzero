@@ -1,5 +1,5 @@
 {
-  "pcb_sha256": "06ea74673ac9e73d492379f41d68fbb9ce9c74725a18567a2664551162e5af7b",
+  "pcb_sha256": "ab605c6b7502bc1786d53617460986cd51b8ab32e0f558a161be9a94b3d2457e",
   "count": 24,
   "findings": [],
   "probe_points": [
@@ -19,22 +19,22 @@
       "label": "5V_LOAD",
       "net": "VIN_5V",
       "position_mm": [
-        169.412,
-        38.6
+        180.3625,
+        39.5
       ],
       "diameter_mm": 1.0,
-      "nearest_body_mm": 0.229
+      "nearest_body_mm": 0.429
     },
     {
       "ref": "TP3",
       "label": "3V3_LOGIC",
       "net": "+3V3_LOGIC",
       "position_mm": [
-        178.0,
-        15.5
+        130.9,
+        40.2
       ],
       "diameter_mm": 1.0,
-      "nearest_body_mm": 1.529
+      "nearest_body_mm": 4.355
     },
     {
       "ref": "TP5",
@@ -52,11 +52,11 @@
       "label": "3V3_OCXO",
       "net": "+3V3_OCXO",
       "position_mm": [
-        146.25,
-        57.5
+        147.6,
+        57.95
       ],
       "diameter_mm": 1.0,
-      "nearest_body_mm": 0.894
+      "nearest_body_mm": 0.369
     },
     {
       "ref": "TP7",
@@ -67,7 +67,7 @@
         36.6
       ],
       "diameter_mm": 1.0,
-      "nearest_body_mm": 0.529
+      "nearest_body_mm": 0.247
     },
     {
       "ref": "TP8",
@@ -78,7 +78,7 @@
         64.5
       ],
       "diameter_mm": 1.0,
-      "nearest_body_mm": 0.499
+      "nearest_body_mm": 0.399
     },
     {
       "ref": "TP9",
@@ -100,7 +100,7 @@
         18.5
       ],
       "diameter_mm": 1.0,
-      "nearest_body_mm": 1.779
+      "nearest_body_mm": 2.199
     },
     {
       "ref": "TP11",
@@ -149,7 +149,7 @@
     {
       "ref": "TP15",
       "label": "PPS_ESP",
-      "net": "ESP_GPIO38",
+      "net": "ESP_GPIO35",
       "position_mm": [
         169.5,
         83.5
@@ -250,11 +250,11 @@
       "label": "GPS_RST_N",
       "net": "GPS_RESET_N",
       "position_mm": [
-        178.2125,
-        94.4875
+        170.6,
+        93.3
       ],
       "diameter_mm": 1.0,
-      "nearest_body_mm": 1.967
+      "nearest_body_mm": 0.208
     },
     {
       "ref": "TP30",

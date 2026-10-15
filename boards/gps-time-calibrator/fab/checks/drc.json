@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/drc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-09-27T19:15:29",
+    "date": "2026-10-14T18:36:00",
     "ignored_checks": [
         {
             "description": "Footprint has no courtyard defined",
@@ -32,5 +32,2991 @@
     "schematic_parity": [],
     "source": "calibrator.kicad_pcb",
     "unconnected_items": [],
-    "violations": []
+    "violations": [
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R70",
+                    "pos": {
+                        "x": 104.0,
+                        "y": 88.0
+                    },
+                    "uuid": "002d613d-4a21-4c17-a21f-d33c3210b961"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C112",
+                    "pos": {
+                        "x": 34.5,
+                        "y": 88.0
+                    },
+                    "uuid": "0041b96e-ea97-41b2-a7fa-d2ec92686ba0"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C189",
+                    "pos": {
+                        "x": 88.5,
+                        "y": 83.8
+                    },
+                    "uuid": "01d22acc-e487-41b1-b00b-9b3fd453f01b"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C69",
+                    "pos": {
+                        "x": 182.5,
+                        "y": 27.45
+                    },
+                    "uuid": "026052f0-5828-474d-8cac-c6d48b628f7c"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C73",
+                    "pos": {
+                        "x": 157.6,
+                        "y": 57.95
+                    },
+                    "uuid": "02d0c411-7e32-4a62-b88a-64a50e055ecb"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C136",
+                    "pos": {
+                        "x": 58.5,
+                        "y": 47.8
+                    },
+                    "uuid": "034d9297-d3af-4ab9-8d0c-03733b21593b"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R175",
+                    "pos": {
+                        "x": 150.81,
+                        "y": 79.6
+                    },
+                    "uuid": "03b3503f-53e6-471e-94d1-d7943e7c4832"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C147",
+                    "pos": {
+                        "x": 124.5,
+                        "y": 47.8
+                    },
+                    "uuid": "04100e37-e4c7-4cd8-ade2-781f5248c11b"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C77",
+                    "pos": {
+                        "x": 140.9,
+                        "y": 79.6
+                    },
+                    "uuid": "042832f9-eefb-4247-8300-6f60a0d065bd"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint H2",
+                    "pos": {
+                        "x": 24.0,
+                        "y": 14.0
+                    },
+                    "uuid": "046de602-30ae-4e35-b05b-f8441fa1330c"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C104",
+                    "pos": {
+                        "x": 82.5,
+                        "y": 76.0
+                    },
+                    "uuid": "04783b79-7fb3-43ae-9ebc-58af00014326"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C62",
+                    "pos": {
+                        "x": 175.9,
+                        "y": 28.174999
+                    },
+                    "uuid": "04806a23-214c-41fb-b45e-136b449a19ef"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R9",
+                    "pos": {
+                        "x": 191.0,
+                        "y": 48.0
+                    },
+                    "uuid": "049dee1d-87ad-48d0-b81b-610e8966adf4"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C85",
+                    "pos": {
+                        "x": 64.5,
+                        "y": 64.0
+                    },
+                    "uuid": "04ed2678-dc65-4e45-b9b2-95abe7a3be02"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C163",
+                    "pos": {
+                        "x": 124.5,
+                        "y": 59.8
+                    },
+                    "uuid": "06359ba4-68ba-4eb4-b97e-ef173a0e730b"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C115",
+                    "pos": {
+                        "x": 52.5,
+                        "y": 88.0
+                    },
+                    "uuid": "07b1f00b-c471-4893-84c8-1f738dbf43bc"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C194",
+                    "pos": {
+                        "x": 118.5,
+                        "y": 83.8
+                    },
+                    "uuid": "081ddb87-559d-499c-9ba1-51d1b393c82b"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R80",
+                    "pos": {
+                        "x": 174.0,
+                        "y": 51.0
+                    },
+                    "uuid": "08c294bc-a5a5-4062-8c93-5d7f943b6245"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R129",
+                    "pos": {
+                        "x": 84.95,
+                        "y": 34.0
+                    },
+                    "uuid": "0a7638ef-b5d8-4ed5-8473-c590977b1034"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C187",
+                    "pos": {
+                        "x": 76.5,
+                        "y": 83.8
+                    },
+                    "uuid": "0a8b0eb5-68f0-4b79-87b8-3fa5f07a9207"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint D73",
+                    "pos": {
+                        "x": 122.0,
+                        "y": 84.0
+                    },
+                    "uuid": "0b358f27-2899-4f59-800b-39dbc4293ae5"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint D33",
+                    "pos": {
+                        "x": 74.0,
+                        "y": 60.0
+                    },
+                    "uuid": "0b4209e1-fa5f-4818-8423-2e6faea151f6"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R65",
+                    "pos": {
+                        "x": 74.0,
+                        "y": 88.0
+                    },
+                    "uuid": "0b4efedb-b5a6-4da1-8cab-c3756d9b1bf7"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint D29",
+                    "pos": {
+                        "x": 50.0,
+                        "y": 60.0
+                    },
+                    "uuid": "0ce27d3c-8564-40ca-b6d1-6e99dc5ec744"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint D40",
+                    "pos": {
+                        "x": 116.0,
+                        "y": 60.0
+                    },
+                    "uuid": "0e1505dc-106d-4cb4-8aab-0bf16ab115ff"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R27",
+                    "pos": {
+                        "x": 38.0,
+                        "y": 64.0
+                    },
+                    "uuid": "0ee6818a-28e8-4743-972b-dd5f9efe0312"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C15",
+                    "pos": {
+                        "x": 188.1875,
+                        "y": 65.8
+                    },
+                    "uuid": "0f7b182c-b1bb-4025-ac1f-b5fe9eea8e93"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint D43",
+                    "pos": {
+                        "x": 38.0,
+                        "y": 72.0
+                    },
+                    "uuid": "106c229a-29ef-4eab-a800-c8102c2fcb39"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C165",
+                    "pos": {
+                        "x": 40.5,
+                        "y": 71.8
+                    },
+                    "uuid": "108f82bf-e375-4c8c-b73b-9cb5e01556a1"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R16",
+                    "pos": {
+                        "x": 68.0,
+                        "y": 52.0
+                    },
+                    "uuid": "1184f467-537d-4484-9e4e-622915a4378e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R64",
+                    "pos": {
+                        "x": 68.0,
+                        "y": 88.0
+                    },
+                    "uuid": "122ebea1-88ed-4d93-a895-0479ba96a364"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R103",
+                    "pos": {
+                        "x": 50.95,
+                        "y": 34.0
+                    },
+                    "uuid": "12563456-ef73-4417-a00c-be70653f647c"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint TP24",
+                    "pos": {
+                        "x": 191.0,
+                        "y": 73.0
+                    },
+                    "uuid": "126fdd87-122d-49d9-b009-420b2d326322"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint U5",
+                    "pos": {
+                        "x": 179.0,
+                        "y": 77.5
+                    },
+                    "uuid": "13aaf1d8-eec3-4369-b1e7-1c994dae6a3e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C82",
+                    "pos": {
+                        "x": 46.5,
+                        "y": 64.0
+                    },
+                    "uuid": "147dad3d-dc46-4d02-bb9f-6ff3f623bdbd"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R105",
+                    "pos": {
+                        "x": 62.95,
+                        "y": 34.0
+                    },
+                    "uuid": "1661ab99-20b5-4f83-9b90-aba0ede15c6b"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint D25",
+                    "pos": {
+                        "x": 122.0,
+                        "y": 48.0
+                    },
+                    "uuid": "16a38e2f-bc64-4a6f-81cb-77825602c9b2"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint D23",
+                    "pos": {
+                        "x": 110.0,
+                        "y": 48.0
+                    },
+                    "uuid": "171a103b-128a-4011-8421-e78e2f924610"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint D12",
+                    "pos": {
+                        "x": 44.0,
+                        "y": 48.0
+                    },
+                    "uuid": "175827f0-a1c7-4870-9d5b-cab2505c6e44"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint TP2",
+                    "pos": {
+                        "x": 180.3625,
+                        "y": 39.5
+                    },
+                    "uuid": "19026380-c3d0-4b06-bd1d-89f29fff2c99"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R178",
+                    "pos": {
+                        "x": 164.7,
+                        "y": 61.9
+                    },
+                    "uuid": "1941ed58-e9a3-4e1b-a3d8-2e5c5725f5bd"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C126",
+                    "pos": {
+                        "x": 118.5,
+                        "y": 88.0
+                    },
+                    "uuid": "194f9281-73ee-4c29-8387-c0f9c67bc414"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint U15",
+                    "pos": {
+                        "x": 148.0,
+                        "y": 62.8
+                    },
+                    "uuid": "1a140765-223b-4855-9b3e-db05bd28abaf"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R186",
+                    "pos": {
+                        "x": 178.6,
+                        "y": 18.5
+                    },
+                    "uuid": "1aaa2179-655b-4466-8af2-697f4fdcbd01"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C8",
+                    "pos": {
+                        "x": 173.0,
+                        "y": 90.0
+                    },
+                    "uuid": "1ad46813-4739-447c-a61a-0c28dc9cc75c"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint TP5",
+                    "pos": {
+                        "x": 178.3,
+                        "y": 73.55
+                    },
+                    "uuid": "1be0b6cf-c0b3-49eb-8900-c1a7d637502c"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C138",
+                    "pos": {
+                        "x": 70.5,
+                        "y": 47.8
+                    },
+                    "uuid": "1c60e3ba-db51-4bce-8eb3-5974a4f3ec7b"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C97",
+                    "pos": {
+                        "x": 40.5,
+                        "y": 76.0
+                    },
+                    "uuid": "1d174020-d528-4ede-8874-4e86baa4d97e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C176",
+                    "pos": {
+                        "x": 106.5,
+                        "y": 71.8
+                    },
+                    "uuid": "1d68ad86-0e8b-48e9-a505-ca46f7dd9dce"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C4",
+                    "pos": {
+                        "x": 59.5,
+                        "y": 26.8625
+                    },
+                    "uuid": "1d8ac4f7-f1aa-4816-90d5-d903f5ba2adb"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R107",
+                    "pos": {
+                        "x": 74.95,
+                        "y": 34.0
+                    },
+                    "uuid": "1db5c499-1733-4984-9f7a-01faafab615a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C94",
+                    "pos": {
+                        "x": 118.5,
+                        "y": 64.0
+                    },
+                    "uuid": "1def9f26-3f9b-458f-96e6-3b8808ead67a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C144",
+                    "pos": {
+                        "x": 106.5,
+                        "y": 47.8
+                    },
+                    "uuid": "1e22cce8-9c3e-4ec8-919c-afce95a27452"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R100",
+                    "pos": {
+                        "x": 32.95,
+                        "y": 34.0
+                    },
+                    "uuid": "1ebbf5ab-7dd6-4f41-b094-8cf3555f8134"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C29",
+                    "pos": {
+                        "x": 88.5,
+                        "y": 52.0
+                    },
+                    "uuid": "1f31dc71-7f0e-48e3-a99d-b283536150a6"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint TP15",
+                    "pos": {
+                        "x": 169.5,
+                        "y": 83.5
+                    },
+                    "uuid": "1f48fc3a-fb9b-46ad-8006-81f2e1bc51f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C177",
+                    "pos": {
+                        "x": 112.5,
+                        "y": 71.8
+                    },
+                    "uuid": "1fce7c50-0231-4055-80e4-8ca1d0cb692d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R20",
+                    "pos": {
+                        "x": 92.0,
+                        "y": 52.0
+                    },
+                    "uuid": "2026b6df-edfc-4bd6-a140-dda248cf5d6d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C148",
+                    "pos": {
+                        "x": 34.5,
+                        "y": 59.8
+                    },
+                    "uuid": "20280bcb-6d54-4cca-aed6-0f17c8205ed8"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C3",
+                    "pos": {
+                        "x": 134.17,
+                        "y": 70.15
+                    },
+                    "uuid": "210e0f4c-d1b1-41be-a188-fa872171de11"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C171",
+                    "pos": {
+                        "x": 76.5,
+                        "y": 71.8
+                    },
+                    "uuid": "213ae84e-7179-44d7-990c-03ae4a40b392"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C95",
+                    "pos": {
+                        "x": 124.5,
+                        "y": 64.0
+                    },
+                    "uuid": "23261bca-e33c-430b-bd61-e69d08682d5f"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint TP26",
+                    "pos": {
+                        "x": 169.5,
+                        "y": 81.5
+                    },
+                    "uuid": "238f6a6e-d71f-4d66-82a1-8357c2f065a4"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C7",
+                    "pos": {
+                        "x": 183.2,
+                        "y": 76.55
+                    },
+                    "uuid": "23cb8c40-a1f7-4329-988e-f5c3f5e509e8"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint H5",
+                    "pos": {
+                        "x": 196.0,
+                        "y": 106.0
+                    },
+                    "uuid": "2429be06-ba39-499c-93ee-b4bb45c7e0a3"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint U1",
+                    "pos": {
+                        "x": 187.0,
+                        "y": 30.5
+                    },
+                    "uuid": "244c1bf1-ca1b-476c-985e-3c41119be163"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R19",
+                    "pos": {
+                        "x": 86.0,
+                        "y": 52.0
+                    },
+                    "uuid": "248a4e17-2824-4c85-8e7b-a5919ddb6932"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C2",
+                    "pos": {
+                        "x": 140.65,
+                        "y": 70.15
+                    },
+                    "uuid": "2498113d-989f-4089-8bc4-710697ca75e3"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint U6",
+                    "pos": {
+                        "x": 183.5,
+                        "y": 86.7
+                    },
+                    "uuid": "26145aa4-b38c-4f3d-92fa-1547ec62600d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C31",
+                    "pos": {
+                        "x": 100.5,
+                        "y": 52.0
+                    },
+                    "uuid": "265a0089-f7a3-4893-8351-64caf89c2779"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R8",
+                    "pos": {
+                        "x": 191.0,
+                        "y": 50.0
+                    },
+                    "uuid": "2694eada-2fcd-42da-8d7a-15c9b1169a0c"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C129",
+                    "pos": {
+                        "x": 132.8,
+                        "y": 51.3
+                    },
+                    "uuid": "26bae420-4ff9-4c65-a947-58c84a51ae5f"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C134",
+                    "pos": {
+                        "x": 46.5,
+                        "y": 47.8
+                    },
+                    "uuid": "26daea84-446e-4427-be57-8a23284d21d8"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C70",
+                    "pos": {
+                        "x": 150.8,
+                        "y": 67.9
+                    },
+                    "uuid": "275ac0d2-371f-4127-995e-876ab2a1ff80"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C24",
+                    "pos": {
+                        "x": 58.5,
+                        "y": 52.0
+                    },
+                    "uuid": "276457b8-d320-4462-8c89-0c5197f8c870"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint U3",
+                    "pos": {
+                        "x": 53.65,
+                        "y": 24.0
+                    },
+                    "uuid": "28126a2d-a454-4694-92fb-1bd17ab336f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R28",
+                    "pos": {
+                        "x": 44.0,
+                        "y": 64.0
+                    },
+                    "uuid": "28327fa2-4918-4c4a-ae3b-161846e2b316"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint J3",
+                    "pos": {
+                        "x": 197.2,
+                        "y": 30.0
+                    },
+                    "uuid": "28401000-f50d-4c30-8b46-4056ce37a5b4"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint D47",
+                    "pos": {
+                        "x": 62.0,
+                        "y": 72.0
+                    },
+                    "uuid": "294ceb72-68c1-41c8-871a-751bb7af89a2"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint BT1",
+                    "pos": {
+                        "x": 181.0,
+                        "y": 101.8
+                    },
+                    "uuid": "295c980d-1e00-4341-96d5-05d2022613c7"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C173",
+                    "pos": {
+                        "x": 88.5,
+                        "y": 71.8
+                    },
+                    "uuid": "29c6d8d5-8d7e-4433-a9d1-9d56263f46e2"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C75",
+                    "pos": {
+                        "x": 187.5,
+                        "y": 48.0
+                    },
+                    "uuid": "2a68afd1-6c9a-48d5-a9d0-b8adfa71824e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C146",
+                    "pos": {
+                        "x": 118.5,
+                        "y": 47.8
+                    },
+                    "uuid": "2a989d22-9330-4083-9e4c-a9e1d77a438e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint J5",
+                    "pos": {
+                        "x": 197.46,
+                        "y": 90.0
+                    },
+                    "uuid": "2b6a598e-e566-45e0-a2ce-e9a44e9c3c7e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint D74",
+                    "pos": {
+                        "x": 198.7,
+                        "y": 79.975
+                    },
+                    "uuid": "2b77c452-f35d-4e5c-8b77-93cd4e93a868"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R52",
+                    "pos": {
+                        "x": 92.0,
+                        "y": 76.0
+                    },
+                    "uuid": "2c7fdef2-1ab6-473c-827a-22083ccd9509"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C152",
+                    "pos": {
+                        "x": 58.5,
+                        "y": 59.8
+                    },
+                    "uuid": "2e2681d9-0830-4d57-85a5-733f2a5bfa14"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C80",
+                    "pos": {
+                        "x": 34.5,
+                        "y": 64.0
+                    },
+                    "uuid": "2e89fa8f-b7c2-4e41-8aad-7802f31ff3a9"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint D50",
+                    "pos": {
+                        "x": 80.0,
+                        "y": 72.0
+                    },
+                    "uuid": "2ec03c68-8b7c-4593-8ade-e79f7f25a040"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C202",
+                    "pos": {
+                        "x": 26.2,
+                        "y": 92.475
+                    },
+                    "uuid": "2ee951f2-163b-418b-9aba-20f208351e37"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R132",
+                    "pos": {
+                        "x": 102.95,
+                        "y": 34.0
+                    },
+                    "uuid": "2ef45ece-9e9c-4590-bb45-d4ad94211d46"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R179",
+                    "pos": {
+                        "x": 195.9,
+                        "y": 80.9125
+                    },
+                    "uuid": "2f37ceba-0068-431a-a87b-e068461ffddb"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C140",
+                    "pos": {
+                        "x": 82.5,
+                        "y": 47.8
+                    },
+                    "uuid": "2f5271fc-4590-4231-b28c-8d31d5b13d26"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint J1",
+                    "pos": {
+                        "x": 155.0,
+                        "y": 24.3
+                    },
+                    "uuid": "3084dd33-f99f-4bdc-a6b7-703e1830a8c0"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C191",
+                    "pos": {
+                        "x": 100.5,
+                        "y": 83.8
+                    },
+                    "uuid": "30d11588-e046-425b-aa07-d6fd09b734f9"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R60",
+                    "pos": {
+                        "x": 44.0,
+                        "y": 88.0
+                    },
+                    "uuid": "30dfffc3-29e2-4f98-aa44-64b645724254"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint Q6",
+                    "pos": {
+                        "x": 62.0,
+                        "y": 38.0
+                    },
+                    "uuid": "31eec05f-9dee-4dbf-bed7-88a29b42fb75"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint D53",
+                    "pos": {
+                        "x": 98.0,
+                        "y": 72.0
+                    },
+                    "uuid": "31f3fce2-fefa-4842-adb0-8073f63e53f8"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint Q16",
+                    "pos": {
+                        "x": 122.0,
+                        "y": 38.0
+                    },
+                    "uuid": "32054bcd-6932-4f5c-a02f-99475120f5e7"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C170",
+                    "pos": {
+                        "x": 70.5,
+                        "y": 71.8
+                    },
+                    "uuid": "3249a2a6-4859-4f2a-8813-7dc171099ac2"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R29",
+                    "pos": {
+                        "x": 50.0,
+                        "y": 64.0
+                    },
+                    "uuid": "32698933-ad96-4164-b78c-d229b2b90bf2"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C93",
+                    "pos": {
+                        "x": 112.5,
+                        "y": 64.0
+                    },
+                    "uuid": "32c0e4c4-bcce-4bd6-b379-dda20082637a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R185",
+                    "pos": {
+                        "x": 175.1,
+                        "y": 18.5
+                    },
+                    "uuid": "32f28cab-71f2-48bb-8214-74cb41e7803c"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R135",
+                    "pos": {
+                        "x": 120.95,
+                        "y": 34.0
+                    },
+                    "uuid": "33d685ee-0896-4ae8-a01f-c642e3ff2b6a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R44",
+                    "pos": {
+                        "x": 44.0,
+                        "y": 76.0
+                    },
+                    "uuid": "34733600-3c14-4e43-8e9d-4b8162900506"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C63",
+                    "pos": {
+                        "x": 179.7,
+                        "y": 28.174999
+                    },
+                    "uuid": "36db982b-748f-4f57-9cc7-31a9ece7a6ef"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R161",
+                    "pos": {
+                        "x": 191.0,
+                        "y": 54.0
+                    },
+                    "uuid": "371ea3fa-18f7-4d74-ab9d-7e50c852f6e7"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C26",
+                    "pos": {
+                        "x": 70.5,
+                        "y": 52.0
+                    },
+                    "uuid": "375c98f6-85eb-46ed-aea5-694d61230c13"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C34",
+                    "pos": {
+                        "x": 118.5,
+                        "y": 52.0
+                    },
+                    "uuid": "37e5ed91-5661-4fb2-87ec-d4235548fd8e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint D38",
+                    "pos": {
+                        "x": 104.0,
+                        "y": 60.0
+                    },
+                    "uuid": "3887a098-7dde-47c7-a8eb-53d4b4407cdc"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint Q3",
+                    "pos": {
+                        "x": 44.0,
+                        "y": 38.0
+                    },
+                    "uuid": "38b2f34a-c283-407e-93d6-d064db50b660"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C195",
+                    "pos": {
+                        "x": 124.5,
+                        "y": 83.8
+                    },
+                    "uuid": "38f9c462-5845-4eb1-8928-85f0f42b4e36"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C9",
+                    "pos": {
+                        "x": 173.0,
+                        "y": 87.8
+                    },
+                    "uuid": "393939f3-15f2-4883-a7ec-288b747073b0"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R169",
+                    "pos": {
+                        "x": 187.4,
+                        "y": 34.6
+                    },
+                    "uuid": "39dd9921-4733-4a9c-9d6a-9826436b452f"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint D57",
+                    "pos": {
+                        "x": 122.0,
+                        "y": 72.0
+                    },
+                    "uuid": "3b2ce560-0551-4df0-a0d4-fed586f7de32"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R121",
+                    "pos": {
+                        "x": 36.95,
+                        "y": 34.0
+                    },
+                    "uuid": "3ca8b448-910d-464f-a1f6-150cdf143323"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C166",
+                    "pos": {
+                        "x": 46.5,
+                        "y": 71.8
+                    },
+                    "uuid": "3d48efd4-ef9b-49c3-8c24-77c0e7f107eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C157",
+                    "pos": {
+                        "x": 88.5,
+                        "y": 59.8
+                    },
+                    "uuid": "3d632000-243d-4956-bb7d-341c0750acb7"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint U10",
+                    "pos": {
+                        "x": 188.0,
+                        "y": 69.05
+                    },
+                    "uuid": "3dd31398-d2aa-473b-917c-a00f2d51c684"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R58",
+                    "pos": {
+                        "x": 32.0,
+                        "y": 88.0
+                    },
+                    "uuid": "3ebe4f7f-1d78-4f0c-a8a7-4cd5f4ceb751"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C167",
+                    "pos": {
+                        "x": 52.5,
+                        "y": 71.8
+                    },
+                    "uuid": "3f1af67f-9d4e-484a-a061-4ff4f65918df"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint D64",
+                    "pos": {
+                        "x": 68.0,
+                        "y": 84.0
+                    },
+                    "uuid": "3f5a0809-0833-46f8-8be8-8cf3c2b412d3"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint TP12",
+                    "pos": {
+                        "x": 173.45,
+                        "y": 30.6125
+                    },
+                    "uuid": "421b7514-cd4e-4b5b-bcac-df4207db661c"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint D19",
+                    "pos": {
+                        "x": 86.0,
+                        "y": 48.0
+                    },
+                    "uuid": "422a1b27-2100-44a4-a3c1-344ce8e409e0"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R160",
+                    "pos": {
+                        "x": 191.0,
+                        "y": 52.0
+                    },
+                    "uuid": "4358e12b-8626-4112-ac3e-8a2ed951c299"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint U18",
+                    "pos": {
+                        "x": 137.5,
+                        "y": 66.0
+                    },
+                    "uuid": "43b65f02-9e54-46ae-b768-c110214661b3"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint D20",
+                    "pos": {
+                        "x": 92.0,
+                        "y": 48.0
+                    },
+                    "uuid": "4486cc76-781f-4eef-96e1-e1f3873cbd31"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint TP16",
+                    "pos": {
+                        "x": 163.0,
+                        "y": 56.587
+                    },
+                    "uuid": "44ccf576-6ee8-4954-bdf4-b4e9b9966c23"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R24",
+                    "pos": {
+                        "x": 116.0,
+                        "y": 52.0
+                    },
+                    "uuid": "457cd84b-7dd6-4739-8344-02ae61e4f4b7"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C105",
+                    "pos": {
+                        "x": 88.5,
+                        "y": 76.0
+                    },
+                    "uuid": "45b8a5ff-8463-4136-8796-7bd44d0f3f97"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint Q1",
+                    "pos": {
+                        "x": 32.0,
+                        "y": 38.0
+                    },
+                    "uuid": "45f85d46-1954-4140-b035-d53253fe3f02"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C113",
+                    "pos": {
+                        "x": 40.5,
+                        "y": 88.0
+                    },
+                    "uuid": "464a2d7e-c6d0-4ee4-a403-4d537009c8a3"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R176",
+                    "pos": {
+                        "x": 176.0,
+                        "y": 32.5
+                    },
+                    "uuid": "46ab22cd-ee6b-4770-b8d2-39bda0a8ee82"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R62",
+                    "pos": {
+                        "x": 56.0,
+                        "y": 88.0
+                    },
+                    "uuid": "46eaf426-91ad-4284-9650-fbee08d9513d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C11",
+                    "pos": {
+                        "x": 178.0,
+                        "y": 55.0
+                    },
+                    "uuid": "478a31bb-8d6b-4833-9344-5da19ac537f6"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C21",
+                    "pos": {
+                        "x": 40.5,
+                        "y": 52.0
+                    },
+                    "uuid": "47e6fec7-4f8f-4201-91ef-53e33853e90e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint TP25",
+                    "pos": {
+                        "x": 169.5,
+                        "y": 79.5
+                    },
+                    "uuid": "48b5cc3c-81a4-4a35-886a-89f62392a4c4"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R21",
+                    "pos": {
+                        "x": 98.0,
+                        "y": 52.0
+                    },
+                    "uuid": "4b7f675a-6742-4c10-94ed-0be559ddac8c"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint Q11",
+                    "pos": {
+                        "x": 92.0,
+                        "y": 38.0
+                    },
+                    "uuid": "4c15e656-0e58-4e31-ae72-8b09d750f59a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R101",
+                    "pos": {
+                        "x": 38.95,
+                        "y": 34.0
+                    },
+                    "uuid": "4d2fd509-bd1e-404f-a77a-d91b2121d067"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C160",
+                    "pos": {
+                        "x": 106.5,
+                        "y": 59.8
+                    },
+                    "uuid": "4d4ee230-71d7-4ab9-afb6-771649d22e57"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C60",
+                    "pos": {
+                        "x": 175.9,
+                        "y": 26.125
+                    },
+                    "uuid": "4ee0d67f-1157-4c82-899b-5b472b1be246"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint TP20",
+                    "pos": {
+                        "x": 176.9542,
+                        "y": 48.0
+                    },
+                    "uuid": "4f8f7a04-84db-47bf-a4e0-64b499825a12"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C30",
+                    "pos": {
+                        "x": 94.5,
+                        "y": 52.0
+                    },
+                    "uuid": "50ae68cf-ab16-417b-bf46-65de9b108e21"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint D41",
+                    "pos": {
+                        "x": 122.0,
+                        "y": 60.0
+                    },
+                    "uuid": "50e26803-2d6b-46cc-8fc0-37677f147609"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint H3",
+                    "pos": {
+                        "x": 196.0,
+                        "y": 14.0
+                    },
+                    "uuid": "50ee32e2-7963-4e59-a907-72b771c23c11"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C84",
+                    "pos": {
+                        "x": 58.5,
+                        "y": 64.0
+                    },
+                    "uuid": "51056343-ebf1-411a-a5f0-0154e1fd2181"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint D13",
+                    "pos": {
+                        "x": 50.0,
+                        "y": 48.0
+                    },
+                    "uuid": "512937a9-9480-42ea-b695-ebc71849740d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C64",
+                    "pos": {
+                        "x": 191.45,
+                        "y": 22.95
+                    },
+                    "uuid": "5277c068-957b-44f5-a96b-37270ede66fc"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R109",
+                    "pos": {
+                        "x": 86.95,
+                        "y": 34.0
+                    },
+                    "uuid": "52e638b1-29ad-4f42-9781-5def619bf0e8"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C83",
+                    "pos": {
+                        "x": 52.5,
+                        "y": 64.0
+                    },
+                    "uuid": "53381dc1-b710-422b-a519-57a6d1a2a4c5"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C109",
+                    "pos": {
+                        "x": 112.5,
+                        "y": 76.0
+                    },
+                    "uuid": "53e9431b-9ba5-4d2a-9a86-5bd033e861fe"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R131",
+                    "pos": {
+                        "x": 96.95,
+                        "y": 34.0
+                    },
+                    "uuid": "5425ec37-7fb3-4c02-ad87-5f3d344cf3e2"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C192",
+                    "pos": {
+                        "x": 106.5,
+                        "y": 83.8
+                    },
+                    "uuid": "54b0f388-ad87-41b7-a378-052086ceff37"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint D55",
+                    "pos": {
+                        "x": 110.0,
+                        "y": 72.0
+                    },
+                    "uuid": "54be1d34-2f11-409c-b98c-632741858c6e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C150",
+                    "pos": {
+                        "x": 46.5,
+                        "y": 59.8
+                    },
+                    "uuid": "55c0ed0a-91ea-424e-ad98-1889f3b112ff"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R30",
+                    "pos": {
+                        "x": 56.0,
+                        "y": 64.0
+                    },
+                    "uuid": "57bd7098-72ad-4a53-8461-2c5c25d25e4a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R13",
+                    "pos": {
+                        "x": 50.0,
+                        "y": 52.0
+                    },
+                    "uuid": "584bfd4e-4d64-4b4c-82b8-e134ce253307"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C185",
+                    "pos": {
+                        "x": 64.5,
+                        "y": 83.8
+                    },
+                    "uuid": "5a15bc39-cfaf-42b6-b228-ec9a55a69e0b"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R15",
+                    "pos": {
+                        "x": 62.0,
+                        "y": 52.0
+                    },
+                    "uuid": "5a45435d-f0f1-42f7-8300-dc5e3cd26302"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C127",
+                    "pos": {
+                        "x": 124.5,
+                        "y": 88.0
+                    },
+                    "uuid": "5a557c5e-4ac6-431d-8c0c-c8effa535bbc"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R38",
+                    "pos": {
+                        "x": 104.0,
+                        "y": 64.0
+                    },
+                    "uuid": "5aabaee6-0db4-43e4-a720-41fad629214f"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint J2",
+                    "pos": {
+                        "x": 155.0,
+                        "y": 49.3
+                    },
+                    "uuid": "5ac161b5-1ae0-4c21-8ca9-78a166beb3eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C154",
+                    "pos": {
+                        "x": 70.5,
+                        "y": 59.8
+                    },
+                    "uuid": "5adb5a12-8600-4bc1-b14f-74752fb17b5f"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint D70",
+                    "pos": {
+                        "x": 104.0,
+                        "y": 84.0
+                    },
+                    "uuid": "5c81e398-3b52-4727-914c-25f1e4e46b42"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R128",
+                    "pos": {
+                        "x": 78.95,
+                        "y": 34.0
+                    },
+                    "uuid": "5ca1ddf2-83c3-47a7-a391-f3af7c93d729"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint DS1",
+                    "pos": {
+                        "x": 147.0,
+                        "y": 88.0
+                    },
+                    "uuid": "5db8a7fe-8e91-4a81-8df5-2fae6d4236fd"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C90",
+                    "pos": {
+                        "x": 94.5,
+                        "y": 64.0
+                    },
+                    "uuid": "5dfe9a11-313e-4ad4-b5ee-38cf29cea82b"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C120",
+                    "pos": {
+                        "x": 82.5,
+                        "y": 88.0
+                    },
+                    "uuid": "5e6023b8-d7f4-4692-994f-0ab7c242afa6"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R133",
+                    "pos": {
+                        "x": 108.95,
+                        "y": 34.0
+                    },
+                    "uuid": "5f403bdd-a20e-44ee-af2f-6f314e7753a6"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint D69",
+                    "pos": {
+                        "x": 98.0,
+                        "y": 84.0
+                    },
+                    "uuid": "5fa59034-0936-4deb-84cd-82667f53a958"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C121",
+                    "pos": {
+                        "x": 88.5,
+                        "y": 88.0
+                    },
+                    "uuid": "5fe6fc97-0338-4269-9c02-e3a4d638b254"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint Q7",
+                    "pos": {
+                        "x": 68.0,
+                        "y": 38.0
+                    },
+                    "uuid": "600c88b7-b1e4-49d2-a284-1b157b5a6f1f"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint D37",
+                    "pos": {
+                        "x": 98.0,
+                        "y": 60.0
+                    },
+                    "uuid": "6091e3f3-470c-48ed-91d7-234e96efc506"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint D49",
+                    "pos": {
+                        "x": 74.0,
+                        "y": 72.0
+                    },
+                    "uuid": "629d64a7-5c8b-4507-8771-5e3cdbbcbf9b"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R11",
+                    "pos": {
+                        "x": 38.0,
+                        "y": 52.0
+                    },
+                    "uuid": "63c4b90b-6295-414d-ad49-a684bc1d95c0"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C124",
+                    "pos": {
+                        "x": 106.5,
+                        "y": 88.0
+                    },
+                    "uuid": "63df4c92-7d23-4719-8a95-89f7537a6df1"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C68",
+                    "pos": {
+                        "x": 181.913,
+                        "y": 33.6
+                    },
+                    "uuid": "6408436c-6cd9-4ba9-b4c8-b7bd0effe839"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint Q14",
+                    "pos": {
+                        "x": 110.0,
+                        "y": 38.0
+                    },
+                    "uuid": "64467efb-6300-4784-9b1c-64fed0c6661c"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint TP1",
+                    "pos": {
+                        "x": 190.6,
+                        "y": 27.0
+                    },
+                    "uuid": "64835d9b-5842-4fae-8501-d760d820a7cc"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R51",
+                    "pos": {
+                        "x": 86.0,
+                        "y": 76.0
+                    },
+                    "uuid": "64dc2698-f5f5-4e9f-8468-69483c37d83a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C125",
+                    "pos": {
+                        "x": 112.5,
+                        "y": 88.0
+                    },
+                    "uuid": "66750692-0b27-4195-828e-a168b611930d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C184",
+                    "pos": {
+                        "x": 58.5,
+                        "y": 83.8
+                    },
+                    "uuid": "66dd9601-0364-443b-a732-accd04c87cce"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C141",
+                    "pos": {
+                        "x": 88.5,
+                        "y": 47.8
+                    },
+                    "uuid": "67246983-f83d-43eb-9c75-b1007dc87aff"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R22",
+                    "pos": {
+                        "x": 104.0,
+                        "y": 52.0
+                    },
+                    "uuid": "6843a281-203e-4eb4-a07d-d7ea3e35d70f"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R183",
+                    "pos": {
+                        "x": 137.5,
+                        "y": 60.1
+                    },
+                    "uuid": "6890883c-743d-4422-b743-3570841e78d1"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint D1",
+                    "pos": {
+                        "x": 184.0,
+                        "y": 37.6
+                    },
+                    "uuid": "6936072b-86b9-4cc6-908a-9a131d90bf63"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C203",
+                    "pos": {
+                        "x": 129.4,
+                        "y": 92.475
+                    },
+                    "uuid": "69edad8e-4d04-4efe-b753-af942ca3207f"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C91",
+                    "pos": {
+                        "x": 100.5,
+                        "y": 64.0
+                    },
+                    "uuid": "6a1f3dcc-6848-4f93-84cc-48b0b6602637"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C122",
+                    "pos": {
+                        "x": 94.5,
+                        "y": 88.0
+                    },
+                    "uuid": "6cca9fe8-43c4-44a0-abbd-f8b3e67a716e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R57",
+                    "pos": {
+                        "x": 122.0,
+                        "y": 76.0
+                    },
+                    "uuid": "6d05a6ca-cb57-4872-8f95-245d770e79a9"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C175",
+                    "pos": {
+                        "x": 100.5,
+                        "y": 71.8
+                    },
+                    "uuid": "6dad791f-de98-47e4-8e2e-b8eb85829a54"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R113",
+                    "pos": {
+                        "x": 110.95,
+                        "y": 34.0
+                    },
+                    "uuid": "6de00ef1-34ed-419f-ae6d-f3a6c21e19bb"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R126",
+                    "pos": {
+                        "x": 66.95,
+                        "y": 34.0
+                    },
+                    "uuid": "6e2701cf-eae8-4aeb-8870-104ac8067ec2"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R162",
+                    "pos": {
+                        "x": 192.0,
+                        "y": 70.0
+                    },
+                    "uuid": "6edc4787-6761-429d-8c71-86382fb50d86"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint D59",
+                    "pos": {
+                        "x": 38.0,
+                        "y": 84.0
+                    },
+                    "uuid": "6f82c032-068f-49c1-9eb2-579f2783ba72"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint TP10",
+                    "pos": {
+                        "x": 183.0,
+                        "y": 18.5
+                    },
+                    "uuid": "6f8c6770-da3f-4e36-8106-15d8cc3e18c6"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint C71",
+                    "pos": {
+                        "x": 154.05,
+                        "y": 57.95
+                    },
+                    "uuid": "6fb96a58-1ff9-4d87-a458-3fb6c83a4b65"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Calibrator'",
+            "items": [
+                {
+                    "description": "Footprint R120",
+                    "pos": {
+                        "x": 30.95,
+                        "y": 34.0
+                    },
+                    "uuid": "713ab89f-aaea-421d-aabd-44d1f1a6abb2"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        }
+    ]
 }
