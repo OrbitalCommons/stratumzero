@@ -61,9 +61,9 @@ GPIO numbers are ESP32-S2 GPIO numbers, not QFN pad numbers.
 | 6 | J1.18 | U5 GPS regulator enable | Low |
 | 7 | J1.19 | HUSB238 SDA | I²C open drain |
 | 8 | J1.20 | HUSB238 SCL | I²C open drain |
-| 21 | J1.40 | Conditioned input trigger | Input, no pull |
-| 38 | J1.39 | GPS PPS diagnostic capture | Input, no pull |
-| 40 | J1.21 | GPS RESET_N via R180 | Open drain **released**, no internal pull |
+| 35 | J1.28 | GPS PPS diagnostic capture (shared with PPS LED and U6 SAFEBOOT; never enable a pull-down) | Input, no pull |
+| 40 | J1.21 | Conditioned input trigger (U7 push-pull via R81; never drive) | Input, no pull |
+| 42 | J1.25 | GPS RESET_N via R180 | Open drain **released**, no internal pull |
 | 43 | J1.26 | ESP TX → U6.3 GPS RX | High impedance until GPS powered |
 | 44 | J1.27 | ESP RX ← U6.2 GPS TX | Input, no pull |
 | 19 / 20 | J1.8 / J1.7 | Native USB D− / D+ | USB peripheral |

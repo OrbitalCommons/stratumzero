@@ -14,6 +14,26 @@ Confirm BT1 (+ contact block toward -X) in the placement preview.
 Hand assembly: Y1 (OCXO), J8 (OLED header), DS1 (OLED), ML1220 cell in BT1
 (ML1220 only; never a primary CR1220).
 
+Post-order review (2026-10-14, calculated, not measured):
+- Pins: all carrier -> J1/J2 -> v1 module (ESP32-S2FH4, iCE40UP5K-SG48) chains
+  verified; ESP GPIO35 = PPS (J1.28), GPIO40 = trigger in (J1.21), GPIO42 =
+  GPS RESET_N (J1.25). docs/integration/README.md pin table corrected.
+- Power: closes on an accepted 5 V / 3 A PD contract (worst ~1.6 A on VBUS,
+  ~1.26 A through the eFuse vs 2.29 A min limit). Does not close below 3 A:
+  on 1.5 A warm the OCXO before lighting the display; on <=0.9 A no OCXO.
+Bring-up cautions:
+- Hand-solder the B.Cu ground legs of the edge SMAs J5/J6/J7 (top-side PCBA only).
+- U15 dissipates ~1.2-1.4 W during OCXO warm-up: measure its temperature at
+  warm ambient before trusting it.
+- GPIO43 (UART0 TX) idles high into the unpowered GPS RXD at boot (no series
+  resistor): move console to USB / quiet ROM logging; rework a series R if needed.
+- Keep FPGA LED_OE_N (IOT_44B) and GPIO1/2 high-Z while VIN_5V is off
+  (they otherwise back-power +3V3_LOGIC through R140 / the I2C parts).
+- Never drive ESP GPIO40 (U7 drives it) and never pull down GPIO35 / FPGA ball 35.
+- VCC_RF antenna bias is not current limited: a shorted antenna burns R5.
+- Firmware must never request >5 V PD (the PD I2C pull-ups and the module are on raw VBUS).
+- Boot mode / EN are not reachable from the carrier: recovery is on the programming carrier.
+
 # Earlier snapshot notes (2026-09-27)
 
 Regenerated 2026-09-27 after the always-on controller / GPIO power-control and
