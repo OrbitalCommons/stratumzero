@@ -12,7 +12,8 @@ JLCPCB placement corrections are per-part `JLCPCB Rotation Offset` fields:
 D75 180, U17 180, U18 -90 (90 deg clockwise), plus the legacy table (U15 etc.).
 Confirm BT1 (+ contact block toward -X) in the placement preview.
 Hand assembly: Y1 (OCXO), J8 (OLED header), DS1 (OLED), ML1220 cell in BT1
-(ML1220 only; never a primary CR1220).
+(ML1220 only; never a primary CR1220). Cell: Jauch ML1220, Digi-Key 1908-ML1220-ND
+(https://www.digikey.com/en/products/detail/jauch-quartz/ML1220/26526959).
 
 Post-order review (2026-10-14, calculated, not measured):
 - Pins: all carrier -> J1/J2 -> v1 module (ESP32-S2FH4, iCE40UP5K-SG48) chains
