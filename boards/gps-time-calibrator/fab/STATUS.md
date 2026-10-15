@@ -15,6 +15,12 @@ Hand assembly: Y1 (OCXO), J8 (OLED header), DS1 (OLED), ML1220 cell in BT1
 (ML1220 only; never a primary CR1220). Cell: Jauch ML1220, Digi-Key 1908-ML1220-ND
 (https://www.digikey.com/en/products/detail/jauch-quartz/ML1220/26526959).
 
+As ordered, J5/J6/J7 (Amphenol 132289 edge SMAs, LCSC C3172723) were removed
+from the JLC assembly to stay within Economic PCBA, so they are hand-soldered
+(top centre pin + top and bottom ground legs). The sources now mark them
+Assembly=Manual; the BOM/CPL in this directory are the files as uploaded
+(they still list J5-J7) and were not regenerated.
+
 Post-order review (2026-10-14, calculated, not measured):
 - Pins: all carrier -> J1/J2 -> v1 module (ESP32-S2FH4, iCE40UP5K-SG48) chains
   verified; ESP GPIO35 = PPS (J1.28), GPIO40 = trigger in (J1.21), GPIO42 =

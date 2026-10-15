@@ -5020,6 +5020,8 @@
   },
   "J6": {
     "value": "SMA",
+    "assembly": "Manual",
+    "supplier_url": "https://www.digikey.com/en/products/detail/amphenol-rf/132289/1989875",
     "footprint": "Calibrator:SMA_Amphenol_132289_EdgeMount",
     "pins": {
       "1": "TRIGGER_IN",
@@ -5042,6 +5044,8 @@
   },
   "J7": {
     "value": "SMA",
+    "assembly": "Manual",
+    "supplier_url": "https://www.digikey.com/en/products/detail/amphenol-rf/132289/1989875",
     "footprint": "Calibrator:SMA_Amphenol_132289_EdgeMount",
     "pins": {
       "1": "TRIGGER_OUT",
@@ -5064,6 +5068,8 @@
   },
   "J5": {
     "value": "SMA",
+    "assembly": "Manual",
+    "supplier_url": "https://www.digikey.com/en/products/detail/amphenol-rf/132289/1989875",
     "footprint": "Calibrator:SMA_Amphenol_132289_EdgeMount",
     "pins": {
       "1": "GNSS_RF",

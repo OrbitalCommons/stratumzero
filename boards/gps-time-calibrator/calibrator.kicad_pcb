@@ -19282,7 +19282,7 @@
 				)
 			)
 		)
-		(property "Assembly" "JLCPCB"
+		(property "Assembly" "Manual"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -19294,7 +19294,7 @@
 				)
 			)
 		)
-		(property "Supplier URL" ""
+		(property "Supplier URL" "https://www.digikey.com/en/products/detail/amphenol-rf/132289/1989875"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -29694,6 +29694,7 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -50554,7 +50555,7 @@
 				)
 			)
 		)
-		(property "Assembly" "JLCPCB"
+		(property "Assembly" "Manual"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -50566,7 +50567,7 @@
 				)
 			)
 		)
-		(property "Supplier URL" ""
+		(property "Supplier URL" "https://www.digikey.com/en/products/detail/amphenol-rf/132289/1989875"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -90044,7 +90045,7 @@
 				)
 			)
 		)
-		(property "Assembly" "JLCPCB"
+		(property "Assembly" "Manual"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -90056,7 +90057,7 @@
 				)
 			)
 		)
-		(property "Supplier URL" ""
+		(property "Supplier URL" "https://www.digikey.com/en/products/detail/amphenol-rf/132289/1989875"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
