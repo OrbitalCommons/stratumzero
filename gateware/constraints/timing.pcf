@@ -1,0 +1,7 @@
+# Clock constraints appended to the board PCF by the Makefile.
+# clk_ctrl: SB_HFOSC 48 MHz / 2 = 24 MHz (+10% tolerance -> constrain 26.5 MHz)
+# clk_ocxo: OCXO 10 MHz (also the tick clock when USE_PLL=0)
+# FSPI_CLK: SPI up to 10 MHz; both edges are used, so constrain 2x
+set_frequency clk_ctrl 26.5
+set_frequency clk_ocxo 10
+set_frequency FSPI_CLK 20
