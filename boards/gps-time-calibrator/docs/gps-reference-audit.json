@@ -1,5 +1,5 @@
 {
-  "pcb_sha256": "d5bc229ab72c77b922bbefa531f1725fed3d59bce5c39a503051593d295098ec",
+  "pcb_sha256": "c2aa484d44b8a3cef35c02bc643f6db70c7b2a897112a0a5d62e58e08d065bb6",
   "checks": "VCC_RF bias tee, direct 1k PPS LED, separate 33R timing fanouts, reset end-to-end module mapping, corrected unused pin names",
   "reset": "ESP32 U1.47 GPIO42 -> module/carrier J1.25 -> R180 33R -> MAX-M10S U6.9",
   "result": "pass"

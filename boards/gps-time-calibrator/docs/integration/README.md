@@ -6,7 +6,7 @@ This is a firmware integration specification and bench procedure, not a claim
 that the application is implemented or tested. The RFC remains **not ordered**;
 validate the module and programmer before ordering this carrier.
 
-Module-wide electrical/mechanical contract: [daughterboard ICD v1](../../../esp32-fpga-module/docs/ICD-v1.md).
+Module-wide electrical/mechanical contract: [daughterboard ICD v1](https://github.com/OrbitalCommons/gumstick/tree/main/current-df40-connectors/docs/ICD-v1.md).
 
 Start here, then use:
 

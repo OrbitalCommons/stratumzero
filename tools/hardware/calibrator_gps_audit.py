@@ -5,7 +5,7 @@ from pathlib import Path
 import pcbnew as p
 D=Path(__file__).resolve().parents[2]/'boards/gps-time-calibrator'
 b=p.LoadBoard(str(D/'calibrator.kicad_pcb'))
-m=p.LoadBoard(str(D.parent/'esp32-fpga-module/module.kicad_pcb'))
+m=p.LoadBoard(str(D.parents[1]/'third_party/gumstick/current-df40-connectors/module.kicad_pcb'))
 def net(board,ref,n):
  return next(q for q in board.FindFootprintByReference(ref).Pads() if q.GetNumber()==str(n)).GetNetname().lstrip('/')
 parts=json.loads((D/'docs/circuit.json').read_text())

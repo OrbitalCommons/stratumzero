@@ -9,7 +9,7 @@ from pathlib import Path
 exec((Path(__file__).with_name('calibrator_route.py')).read_text().split('for t in list(b.GetTracks())')[0])
 # Reuse verified USB topology, extending only the straight pair to the module.
 fp['U1'].SetOrientationDegrees(270)
-source=p.LoadBoard(str(R/'boards/programming-carrier/carrier.kicad_pcb'))
+source=p.LoadBoard(str(R/'third_party/gumstick/programming-carrier/carrier.kicad_pcb'))
 def tr(a):
  x,y=xy(a);return x+55,y-10 if y<35 else y-2
 for t in source.GetTracks():

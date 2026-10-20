@@ -1,92 +1,8 @@
 {
   "version": 1,
-  "defaultProject": "tesla-coil-controller",
+  "defaultProject": "gps-time-calibrator",
   "qualityProfile": "docs/pcb-playbook/pcb-profile.yaml",
   "projects": [
-    {
-      "id": "esp32-fpga-module",
-      "name": "ESP32 + FPGA module (development)",
-      "root": "boards/esp32-fpga-module",
-      "kicad": {
-        "project": "module.kicad_pro",
-        "schematic": "module.kicad_sch",
-        "pcb": "module.kicad_pcb"
-      },
-      "artifacts": {
-        "gerbers": "fab/gerbers",
-        "jlcpcb": "fab/jlcpcb"
-      },
-      "manufacturer": {
-        "name": "JLCPCB",
-        "profile": "FR4-4L-1oz-0.5oz-0.45-0.20-via-routed",
-        "capabilities_url": "https://jlcpcb.com/capabilities/Capab",
-        "checked_on": "2026-09-24",
-        "rules": "module.kicad_dru",
-        "notes": "Nominal 1.0 mm; 1 oz outer / 0.5 oz inner; explicit JLC04101H-7628. RF feed 0.26 mm / 0.15 mm ground gap based on manufacturer calculator; see docs/antenna/STACKUP-AND-FEED.md. Antenna reference copper and measurement remain open.",
-        "stackup": "JLC04101H-7628"
-      }
-    },
-    {
-      "id": "esp32-fpga-module-v2",
-      "name": "ESP32-C6 + FPGA M.2 module (v2, development)",
-      "root": "boards/esp32-fpga-module-v2",
-      "kicad": {
-        "project": "module.kicad_pro",
-        "schematic": "module.kicad_sch",
-        "pcb": "module.kicad_pcb"
-      },
-      "artifacts": {
-        "gerbers": "fab/gerbers",
-        "jlcpcb": "fab/jlcpcb"
-      },
-      "manufacturer": {
-        "name": "JLCPCB",
-        "profile": "FR4-4L-0.8mm-1oz-0.5oz-0.45-0.20-via",
-        "capabilities_url": "https://jlcpcb.com/capabilities/Capab",
-        "checked_on": "2026-10-08",
-        "rules": "module.kicad_dru",
-        "notes": "0.8 mm 4-layer M.2 2242 card (M.2 0.8 +/- 0.08 mm); JLC04081H-3313 ordered by name with impedance control; RF coated CPWG 0.14 mm / 0.15 mm gap (docs/rf-feed.json). Gold fingers need JLCPCB Standard PCBA as a >= 70 x 70 mm panel. Development draft, not for fabrication.",
-        "stackup": "JLC04081H-3313"
-      }
-    },
-    {
-      "id": "direction-led-tester",
-      "name": "Direction LED tester",
-      "root": ".",
-      "kicad": {
-        "project": "direction-led-tester.kicad_pro",
-        "schematic": "direction-led-tester.kicad_sch",
-        "pcb": "direction-led-tester.kicad_pcb"
-      },
-      "artifacts": {
-        "gerbers": "fab/gerbers",
-        "jlcpcb": "fab/jlcpcb"
-      }
-    },
-    {
-      "id": "mainboard-reference",
-      "name": "Original MainBoard (import reference)",
-      "root": "boards/mainboard-reference",
-      "kicad": {
-        "project": "MainBoard.kicad_pro",
-        "schematic": "MainBoard.kicad_sch",
-        "pcb": "MainBoard.kicad_pcb"
-      }
-    },
-    {
-      "id": "programming-carrier",
-      "name": "Module v1 programming + GPIO test carrier",
-      "root": "boards/programming-carrier",
-      "kicad": {
-        "project": "carrier.kicad_pro",
-        "schematic": "carrier.kicad_sch",
-        "pcb": "carrier.kicad_pcb"
-      },
-      "artifacts": {
-        "gerbers": "fab/gerbers",
-        "jlcpcb": "fab/jlcpcb"
-      }
-    },
     {
       "id": "gps-time-calibrator",
       "name": "GPS optical time calibrator carrier",
@@ -107,20 +23,6 @@
         "notes": "Nominal 1.6 mm two-layer to suit edge-launch SMA and JLCPCB Economic PCBA. GPS feed 0.90 mm / 0.20 mm gap grounded CPW, 49.9 ohm nominal (docs/rf/GPS-FEED.md). Submitted to JLCPCB on 2026-10-14 (2-layer 1.6 mm, ENIG, Economic PCBA top side; outputs in fab/, see fab/STATUS.md). Hand assembly: Y1 OCXO, J8 OLED header, DS1 OLED, user-fitted ML1220 cell in BT1. Hardware validation outstanding."
       },
       "qualityProfile": "pcb-profile.yaml"
-    },
-    {
-      "id": "tesla-coil-controller",
-      "name": "Tesla coil controller (acquisition draft)",
-      "root": "boards/tesla-coil-controller",
-      "kicad": {
-        "project": "controller.kicad_pro",
-        "schematic": "controller.kicad_sch",
-        "pcb": "controller.kicad_pcb"
-      },
-      "artifacts": {
-        "gerbers": "fab/gerbers",
-        "jlcpcb": "fab/jlcpcb"
-      }
     }
   ]
 }

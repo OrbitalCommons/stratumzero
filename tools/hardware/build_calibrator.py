@@ -8,7 +8,7 @@ if '--rebuild-unrouted' not in sys.argv:
 
 from pathlib import Path
 import pcbnew as p, json,csv,uuid,re,shutil,math
-R=Path(__file__).resolve().parents[2]; D=R/'boards/gps-time-calibrator'; M=R/'boards/esp32-fpga-module'
+R=Path(__file__).resolve().parents[2]; D=R/'boards/gps-time-calibrator'; M=R/'third_party/gumstick/current-df40-connectors'
 for d in ['Calibrator.pretty','docs','3dmodels','fab/checks']: (D/d).mkdir(parents=True,exist_ok=True)
 uid=lambda s:str(uuid.uuid5(uuid.NAMESPACE_URL,'bp-calibrator-a/'+s))
 q=lambda s:json.dumps(str(s))
@@ -81,7 +81,7 @@ def via(n,x,y):
 def padxy(ref,num):
  pad=next(a for a in footprints[ref].Pads() if a.GetNumber()==str(num));return tuple(p.ToMM(z) for z in [pad.GetPosition().x,pad.GetPosition().y])
 # Reuse the ordered carrier's RENNUMBERED mating footprints byte-for-byte in geometry.
-C=R/'boards/programming-carrier'
+C=R/'third_party/gumstick/programming-carrier'
 contract=json.loads((C/'docs/circuit.json').read_text())
 # Sixteen switch channels; remaining clock-capable pin reserved for PPS.
 display_contacts=[2,4,5,6,7,10,11,12,14,15,16,17,19,20,21,24]
