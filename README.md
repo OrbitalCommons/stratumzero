@@ -67,3 +67,8 @@ Tag `gps-calibrator-rfc-v1` marks the earlier RFC snapshot.
   pull-up into +3V3_LOGIC): scope at cold boot (`boards/gps-time-calibrator/fab/STATUS.md`).
 - **Holdover display**: the display blanks without PPS; holdover phase
   correction via `PHASE_ADJ` is not implemented yet.
+
+## License
+
+[MIT](LICENSE). Third-party datasheets and vendor 3D models included for
+reference keep their own terms; see the scope note in `LICENSE`.

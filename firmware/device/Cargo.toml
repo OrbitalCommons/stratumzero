@@ -3,7 +3,7 @@ name = "gcal-device"
 version = "0.1.0"
 edition = "2021"
 description = "ESP32-S2 firmware for the GPS optical time calibrator (ESP-IDF std)"
-license = "MIT OR Apache-2.0"
+license = "MIT"
 
 # Separate workspace: built with the Xtensa `esp` toolchain and build-std.
 [workspace]
