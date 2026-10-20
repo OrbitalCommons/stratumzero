@@ -1,0 +1,42 @@
+[package]
+name = "gcal-device"
+version = "0.1.0"
+edition = "2021"
+description = "ESP32-S2 firmware for the GPS optical time calibrator (ESP-IDF std)"
+license = "MIT OR Apache-2.0"
+
+# Separate workspace: built with the Xtensa `esp` toolchain and build-std.
+[workspace]
+
+[[bin]]
+name = "gcal-device"
+harness = false
+
+[features]
+default = []
+# Run the full application against the simulated board (gateware, receiver,
+# PD, current, display models) instead of the carrier hardware. Used in the
+# Espressif emulator. Never drives the carrier GPIOs.
+sim = []
+# Fail the build if no FPGA bitstream is available (release builds).
+require-bitstream = []
+
+[profile.release]
+opt-level = "s"
+debug = true
+lto = "fat"
+codegen-units = 1
+
+[profile.dev]
+debug = true
+opt-level = "z"
+
+[dependencies]
+log = "0.4"
+esp-idf-svc = { version = "0.53" }
+gcal-core = { path = "../core" }
+gcal-services = { path = "../services" }
+serde_json = "1"
+
+[build-dependencies]
+embuild = "0.33"

@@ -1,0 +1,117 @@
+//! GPS optical time calibrator firmware, ESP32-S2FH4 + iCE40UP5K module v1.
+//!
+//! Threads:
+//! - main: BOOT_SAFE pin latch, then the 10 ms control loop (`gcal_services::runtime`)
+//!   which owns every bus (FPGA SPI, PD/OLED I2C, GPS UART, ADC);
+//! - wifi: STA / fallback AP management;
+//! - http: web UI + JSON API + SSE (bounded worker threads);
+//! - ntp: UDP/123 server.
+//!
+//! `--features sim` replaces the carrier with the simulated board so the same
+//! firmware runs in the Espressif emulator (ESP32-S3 target) without hardware.
+
+#[cfg(not(feature = "sim"))]
+mod board;
+mod wifi;
+
+use esp_idf_svc::eventloop::EspSystemEventLoop;
+use esp_idf_svc::hal::peripherals::Peripherals;
+use esp_idf_svc::nvs::EspDefaultNvsPartition;
+use gcal_core::app::{App, AppConfig};
+use gcal_core::power;
+use gcal_services::{http, ntp, runtime, Shared};
+use std::sync::Arc;
+
+/// FPGA image for this application build (see build.rs; may be an empty placeholder).
+static BITSTREAM: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/top.bin"));
+
+fn now_us() -> u64 {
+    unsafe { esp_idf_svc::sys::esp_timer_get_time() as u64 }
+}
+
+fn spawn(name: &str, stack: usize, f: impl FnOnce() + Send + 'static) {
+    if let Err(e) = std::thread::Builder::new().name(name.into()).stack_size(stack).spawn(f) {
+        log::error!("spawn {name}: {e}");
+    }
+}
+
+fn main() {
+    esp_idf_svc::sys::link_patches();
+    // BOOT_SAFE first: enables low, FPGA in reset, GPS TX and display bus hi-Z.
+    #[cfg(not(feature = "sim"))]
+    let mut hw = board::EspBoard::new();
+    esp_idf_svc::log::EspLogger::initialize_default();
+    log::info!("gcal firmware {} ({}) bitstream {} bytes from {}", env!("CARGO_PKG_VERSION"), env!("GCAL_GIT"), BITSTREAM.len(), env!("GCAL_BITSTREAM_SOURCE"));
+    if cfg!(feature = "sim") {
+        log::warn!("SIMULATED HARDWARE BUILD: carrier GPIOs are not driven");
+    }
+
+    let peripherals = Peripherals::take().expect("peripherals");
+    let sysloop = EspSystemEventLoop::take().expect("event loop");
+    let nvs_part = EspDefaultNvsPartition::take().expect("nvs");
+    let nvs = wifi::open_nvs(nvs_part.clone());
+
+    let cfg = AppConfig {
+        power: power::Config { ocxo_warmup_ms: if cfg!(feature = "sim") { 10_000 } else { 180_000 }, ..Default::default() },
+        fw_version: concat!("gcal-device ", env!("CARGO_PKG_VERSION"), "+", env!("GCAL_GIT")),
+        hw_tag: if cfg!(feature = "sim") { "simulated (emulator)" } else { "gps-calibrator-rfc-v1 / ESP32-S2FH4+iCE40UP5K v1" },
+        bitstream: BITSTREAM,
+        simulated: cfg!(feature = "sim"),
+        // sized for 320 KB SRAM without PSRAM (see README memory budget)
+        events_cap: 192,
+        timemarks_cap: 96,
+        session_cap: 300,
+        raw_cap: 12,
+        ..Default::default()
+    };
+    let shared = Arc::new(Shared::new(App::new(cfg), now_us));
+
+    // Wi-Fi driver first: it initialises esp-netif/lwIP, which the servers need.
+    if let Some(w) = wifi::init(peripherals.modem, sysloop, nvs_part) {
+        let (s, n) = (shared.clone(), nvs.clone());
+        spawn("wifi", 8 * 1024, move || wifi::run(w, n, s));
+    } else {
+        unsafe {
+            esp_idf_svc::sys::esp_netif_init();
+        }
+    }
+    {
+        let s = shared.clone();
+        let extra = wifi::api(nvs.clone(), shared.clone());
+        spawn("http", 6 * 1024, move || {
+            let cfg = http::Config { port: 80, max_connections: 3, max_streams: 1, thread_stack: 12 * 1024, extra: Some(extra) };
+            if let Err(e) = http::serve(s, cfg) {
+                log::error!("http: {e}");
+            }
+        });
+    }
+    {
+        let s = shared.clone();
+        spawn("ntp", 6 * 1024, move || {
+            if let Err(e) = ntp::serve(s, 123) {
+                log::error!("ntp: {e}");
+            }
+        });
+    }
+    {
+        // heap telemetry once a minute
+        spawn("mon", 3 * 1024, || loop {
+            std::thread::sleep(std::time::Duration::from_secs(60));
+            let (free, min) = unsafe { (esp_idf_svc::sys::esp_get_free_heap_size(), esp_idf_svc::sys::esp_get_minimum_free_heap_size()) };
+            log::info!("heap free {free} min {min}");
+        });
+    }
+
+    #[cfg(not(feature = "sim"))]
+    runtime::run(shared, &mut hw, 10, |_, _| {});
+
+    #[cfg(feature = "sim")]
+    {
+        use gcal_core::gpstime::{GPS_EPOCH_UNIX_S, NS_PER_S};
+        use gcal_core::sim::{SimBoard, SimConfig};
+        let build_unix: i64 = env!("GCAL_BUILD_UNIX").parse().unwrap_or(1_792_000_000);
+        let sim = SimConfig { gps_ns_at_boot: (build_unix - GPS_EPOCH_UNIX_S + 18) * NS_PER_S, ..Default::default() };
+        let mut board = SimBoard::new(sim);
+        runtime::run(shared, &mut board, 10, |b, now| b.advance(now));
+    }
+}

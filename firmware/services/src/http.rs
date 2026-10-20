@@ -1,0 +1,249 @@
+//! Minimal HTTP/1.1 server: one short-lived thread per connection (bounded),
+//! `Connection: close`, request bodies up to 8 KiB. Routes:
+//!
+//! - `GET /` — the embedded web UI;
+//! - `GET /api/stream[?since=N&events=1]` — Server-Sent Events (time marks,
+//!   optionally all FPGA records), keep-alive comments every 15 s;
+//! - other `/api/*` — [`gcal_core::api::handle`], with long-poll support;
+//! - device-specific endpoints through an [`Extra`] hook (Wi-Fi provisioning,
+//!   reboot).
+
+use crate::{Shared, INDEX_HTML};
+use gcal_core::api::{self, Outcome, Request, Response};
+use std::io::{BufRead, BufReader, Read, Write};
+use std::net::{TcpListener, TcpStream};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+
+/// Device-specific handler: `(method, path, body) -> Some(response)` if handled.
+pub type Extra = Arc<dyn Fn(&str, &str, &[u8]) -> Option<Response> + Send + Sync>;
+
+#[derive(Clone)]
+pub struct Config {
+    pub port: u16,
+    pub max_connections: usize,
+    pub max_streams: usize,
+    pub thread_stack: usize,
+    pub extra: Option<Extra>,
+}
+
+impl Default for Config {
+    fn default() -> Self {
+        Config { port: 80, max_connections: 4, max_streams: 2, thread_stack: 16 * 1024, extra: None }
+    }
+}
+
+static ACTIVE: AtomicUsize = AtomicUsize::new(0);
+static STREAMS: AtomicUsize = AtomicUsize::new(0);
+
+struct Guard(&'static AtomicUsize);
+impl Drop for Guard {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, Ordering::SeqCst);
+    }
+}
+
+pub fn serve(shared: Arc<Shared>, cfg: Config) -> std::io::Result<()> {
+    let listener = TcpListener::bind(("0.0.0.0", cfg.port))?;
+    log::info!("HTTP server on tcp/{}", cfg.port);
+    for stream in listener.incoming() {
+        let Ok(mut stream) = stream else { continue };
+        if ACTIVE.fetch_add(1, Ordering::SeqCst) >= cfg.max_connections {
+            ACTIVE.fetch_sub(1, Ordering::SeqCst);
+            let _ = write_response(&mut stream, &Response { status: 503, content_type: "text/plain", body: "busy\n".into() });
+            continue;
+        }
+        let shared = shared.clone();
+        let cfg2 = cfg.clone();
+        let spawned = std::thread::Builder::new().stack_size(cfg.thread_stack).spawn(move || {
+            let _g = Guard(&ACTIVE);
+            let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
+            let _ = stream.set_nodelay(true);
+            if let Err(e) = handle_conn(&shared, &cfg2, stream) {
+                log::debug!("http conn: {e}");
+            }
+        });
+        if spawned.is_err() {
+            ACTIVE.fetch_sub(1, Ordering::SeqCst);
+            log::warn!("http: could not spawn worker");
+        }
+    }
+    Ok(())
+}
+
+fn status_text(s: u16) -> &'static str {
+    match s {
+        200 => "OK",
+        201 => "Created",
+        202 => "Accepted",
+        204 => "No Content",
+        400 => "Bad Request",
+        404 => "Not Found",
+        405 => "Method Not Allowed",
+        409 => "Conflict",
+        413 => "Payload Too Large",
+        422 => "Unprocessable Entity",
+        503 => "Service Unavailable",
+        _ => "Status",
+    }
+}
+
+fn write_response(s: &mut TcpStream, r: &Response) -> std::io::Result<()> {
+    let head = format!(
+        "HTTP/1.1 {} {}\r\nContent-Type: {}\r\nContent-Length: {}\r\nCache-Control: no-store\r\nAccess-Control-Allow-Origin: *\r\nConnection: close\r\n\r\n",
+        r.status,
+        status_text(r.status),
+        r.content_type,
+        r.body.len()
+    );
+    s.write_all(head.as_bytes())?;
+    s.write_all(r.body.as_bytes())?;
+    s.flush()
+}
+
+struct Parsed {
+    method: String,
+    path: String,
+    query: String,
+    body: Vec<u8>,
+}
+
+fn read_request(stream: &TcpStream) -> std::io::Result<Option<Parsed>> {
+    let mut r = BufReader::with_capacity(1024, stream);
+    let mut line = String::new();
+    if r.read_line(&mut line)? == 0 {
+        return Ok(None);
+    }
+    let mut parts = line.split_whitespace();
+    let (Some(method), Some(target)) = (parts.next(), parts.next()) else { return Ok(None) };
+    let (path, query) = target.split_once('?').unwrap_or((target, ""));
+    let mut len = 0usize;
+    let mut total = 0;
+    loop {
+        let mut h = String::new();
+        if r.read_line(&mut h)? == 0 {
+            break;
+        }
+        total += h.len();
+        if total > 8192 {
+            return Ok(None);
+        }
+        let h = h.trim_end();
+        if h.is_empty() {
+            break;
+        }
+        if let Some((k, v)) = h.split_once(':') {
+            if k.eq_ignore_ascii_case("content-length") {
+                len = v.trim().parse().unwrap_or(0);
+            }
+        }
+    }
+    if len > 8192 {
+        return Ok(Some(Parsed { method: "TOO_LARGE".into(), path: path.into(), query: query.into(), body: Vec::new() }));
+    }
+    let mut body = vec![0u8; len];
+    r.read_exact(&mut body)?;
+    Ok(Some(Parsed { method: method.to_string(), path: path.to_string(), query: query.to_string(), body }))
+}
+
+fn handle_conn(shared: &Shared, cfg: &Config, mut stream: TcpStream) -> std::io::Result<()> {
+    let Some(req) = read_request(&stream)? else { return Ok(()) };
+    if req.method == "TOO_LARGE" {
+        return write_response(&mut stream, &Response { status: 413, content_type: "text/plain", body: "too large\n".into() });
+    }
+    if req.method == "OPTIONS" {
+        let head = "HTTP/1.1 204 No Content\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Methods: GET, POST, DELETE, OPTIONS\r\nAccess-Control-Allow-Headers: Content-Type\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
+        return stream.write_all(head.as_bytes());
+    }
+    match (req.method.as_str(), req.path.as_str()) {
+        ("GET", "/") | ("GET", "/index.html") => {
+            return write_response(&mut stream, &Response { status: 200, content_type: "text/html; charset=utf-8", body: INDEX_HTML.into() });
+        }
+        ("GET", "/favicon.ico") => return write_response(&mut stream, &Response { status: 204, content_type: "text/plain", body: String::new() }),
+        ("GET", "/api/stream") => return sse(shared, cfg, stream, &req.query),
+        _ => {}
+    }
+    if let Some(extra) = &cfg.extra {
+        if let Some(r) = extra(&req.method, &req.path, &req.body) {
+            return write_response(&mut stream, &r);
+        }
+    }
+    let deadline_start = Instant::now();
+    let mut allow_wait = true;
+    loop {
+        let (outcome, seq) = {
+            let mut app = shared.lock();
+            let now = (shared.now_us)();
+            let o = api::handle(&mut app, now, &Request { method: &req.method, path: &req.path, query: &req.query, body: &req.body }, allow_wait);
+            (o, app.data_seq)
+        };
+        match outcome {
+            Outcome::Done(r) => return write_response(&mut stream, &r),
+            Outcome::Wait { wait_ms } => {
+                // wait for new data, then answer (possibly empty) without waiting again
+                let deadline = deadline_start + Duration::from_millis(wait_ms);
+                let mut app = shared.lock();
+                while app.data_seq == seq {
+                    let left = deadline.saturating_duration_since(Instant::now());
+                    if left.is_zero() {
+                        break;
+                    }
+                    app = shared.changed.wait_timeout(app, left).map(|(g, _)| g).unwrap_or_else(|e| e.into_inner().0);
+                }
+                drop(app);
+                // more data may not be for this cursor: keep waiting until the deadline
+                allow_wait = Instant::now() < deadline;
+                if allow_wait {
+                    continue;
+                }
+            }
+        }
+    }
+}
+
+fn sse(shared: &Shared, cfg: &Config, mut stream: TcpStream, query: &str) -> std::io::Result<()> {
+    if STREAMS.fetch_add(1, Ordering::SeqCst) >= cfg.max_streams {
+        STREAMS.fetch_sub(1, Ordering::SeqCst);
+        return write_response(&mut stream, &Response { status: 503, content_type: "text/plain", body: "too many streams\n".into() });
+    }
+    let _g = Guard(&STREAMS);
+    let head = "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-store\r\nAccess-Control-Allow-Origin: *\r\nConnection: close\r\n\r\n";
+    stream.write_all(head.as_bytes())?;
+    let mut tm_cur = api::param(query, "since").and_then(|v| v.parse::<u64>().ok());
+    let with_events = api::param(query, "events") == Some("1");
+    let mut ev_cur: Option<u64> = None;
+    let mut last_keepalive = Instant::now();
+    loop {
+        let (out, seq) = {
+            let app = shared.lock();
+            let mut out = String::new();
+            let tc = *tm_cur.get_or_insert(app.timemarks.next_seq());
+            for (s, m) in app.timemarks.since(tc, 32) {
+                out.push_str(&api::sse_timemark(&app, s, &m));
+                tm_cur = Some(s + 1);
+            }
+            if with_events {
+                let ec = *ev_cur.get_or_insert(app.events.next_seq());
+                for (s, e) in app.events.since(ec, 32) {
+                    out.push_str(&api::sse_event(&app, s, &e));
+                    ev_cur = Some(s + 1);
+                }
+            }
+            (out, app.data_seq)
+        };
+        if !out.is_empty() {
+            stream.write_all(out.as_bytes())?;
+            stream.flush()?;
+            continue; // drain backlog before waiting
+        }
+        if last_keepalive.elapsed() > Duration::from_secs(15) {
+            stream.write_all(b": keepalive\n\n")?;
+            last_keepalive = Instant::now();
+        }
+        let app = shared.lock();
+        if app.data_seq == seq {
+            let _ = shared.changed.wait_timeout(app, Duration::from_secs(5));
+        }
+    }
+}

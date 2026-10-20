@@ -1,0 +1,22 @@
+# Host workspace: target-independent logic, std services and the host simulator.
+# The ESP32-S2 binary lives in `device/`, which is its own workspace because it
+# needs the Xtensa `esp` toolchain, build-std and a different target
+# (see device/rust-toolchain.toml and device/.cargo/config.toml).
+[workspace]
+resolver = "2"
+members = ["core", "services", "host-sim"]
+exclude = ["device"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+
+[workspace.dependencies]
+serde = { version = "1", default-features = false, features = ["derive", "alloc"] }
+serde_json = { version = "1", default-features = false, features = ["alloc"] }
+libm = "0.2"
+log = "0.4"
+
+[profile.release]
+opt-level = "s"

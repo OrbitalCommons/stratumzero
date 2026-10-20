@@ -1,0 +1,6 @@
+target/
+device/target/
+device/.embuild/
+device/sdkconfig
+build/
+*.bin.merged

@@ -1,0 +1,10 @@
+[package]
+name = "gcal-services"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+gcal-core = { path = "../core" }
+serde_json = { version = "1" }
+log = { workspace = true }

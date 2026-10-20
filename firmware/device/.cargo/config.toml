@@ -1,0 +1,23 @@
+[build]
+target = "xtensa-esp32s2-espidf"
+
+[target.xtensa-esp32s2-espidf]
+linker = "ldproxy"
+runner = "espflash flash --monitor"
+rustflags = ["--cfg", "espidf_time64"]
+
+[target.xtensa-esp32s3-espidf]
+linker = "ldproxy"
+runner = "espflash flash --monitor"
+rustflags = ["--cfg", "espidf_time64"]
+
+[unstable]
+build-std = ["std", "panic_abort"]
+
+[env]
+MCU = "esp32s2"
+# ESP-IDF version used by esp-idf-sys (pinned; see README "Toolchain").
+ESP_IDF_VERSION = "v5.5.5"
+# Keep ESP-IDF inside the user's home rather than per-checkout (~1.5 GB).
+ESP_IDF_TOOLS_INSTALL_DIR = "global"
+ESP_IDF_SDKCONFIG_DEFAULTS = { value = "sdkconfig.defaults", relative = true }

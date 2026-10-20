@@ -52,3 +52,18 @@ Split out of [meawoppl/bp-test](https://github.com/meawoppl/bp-test) with
 history preserved for the calibrator paths (including the 24 unpushed commits
 of the `gps-calibrator-drc-fixes` branch, which this repo now carries).
 Tag `gps-calibrator-rfc-v1` marks the earlier RFC snapshot.
+
+## Open issues for beta bring-up and the next revision
+
+- **Timebase is 10 MHz, not 80 MHz.** The iCE40UP5K's only PLL outputs through
+  ball 35's IO cell, which is the GPS PPS input, so the ×8 PLL cannot be
+  placed. Ticks are 100 ns; firmware reads `TICK_HZ`. Next revision: move PPS
+  to ball 37, 43 or 45 (`gateware/ABI-NOTES.md`).
+- **ESP32-S2 RAM.** The firmware peaked at ~266 KB heap in the emulator (run as
+  an ESP32-S3 build; esp-emu and Espressif QEMU do not support the S2). The S2
+  has ~170 KB usable: profile with `GET /api/system` on the beta board and trim
+  buffers (`firmware/README.md`).
+- **Back-power paths** at boot (GPIO43 into the unpowered GPS RXD, LED_OE_N
+  pull-up into +3V3_LOGIC): scope at cold boot (`boards/gps-time-calibrator/fab/STATUS.md`).
+- **Holdover display**: the display blanks without PPS; holdover phase
+  correction via `PHASE_ADJ` is not implemented yet.

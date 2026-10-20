@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GPS time calibrator</title>
+<style>
+:root{--bg:#0f1216;--card:#181d23;--fg:#e6e9ee;--mut:#8b95a3;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:12px 16px;display:flex;flex-wrap:wrap;gap:16px;align-items:baseline;border-bottom:1px solid #2a313a}
+h1{font-size:16px;margin:0}h2{font-size:13px;margin:0 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+#clock{font:600 28px ui-monospace,monospace}#unc{color:var(--mut)}
+.pill{padding:2px 8px;border-radius:10px;background:#2a313a;font-weight:600}.ok{background:#1f3d27;color:var(--ok)}.warn{background:#3d321a;color:var(--warn)}.bad{background:#4a1d1d;color:var(--bad)}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;padding:12px}
+section{background:var(--card);border-radius:8px;padding:12px}section.wide{grid-column:1/-1}
+table{width:100%;border-collapse:collapse;font:12px ui-monospace,monospace}td,th{padding:2px 4px;text-align:left;border-bottom:1px solid #232a32}th{color:var(--mut);font-weight:500}
+.kv td:first-child{color:var(--mut);width:45%}
+label{display:inline-block;margin:2px 8px 2px 0;color:var(--mut)}input,select,button{background:#0f1216;color:var(--fg);border:1px solid #333c47;border-radius:4px;padding:4px 6px;font:inherit}
+button{cursor:pointer;background:#21384f;border-color:#2f5577}button:hover{background:#2a4a6a}
+.row{margin:6px 0}.mono{font-family:ui-monospace,monospace}.scroll{max-height:260px;overflow:auto}
+#leds{display:flex;gap:3px;margin:6px 0}#leds span{width:14px;height:14px;border-radius:50%;background:#1d2a1f;border:1px solid #2c3b2e}#leds span.on{background:#4ade80}
+small{color:var(--mut)}pre{white-space:pre-wrap;margin:0;font-size:11px}
+</style>
+</head>
+<body>
+<header>
+<h1>GPS optical time calibrator</h1>
+<span id="state" class="pill">…</span>
+<span id="clock">--:--:--</span><span id="unc"></span>
+<span id="blocked" class="mono"></span>
+<small id="fw"></small>
+</header>
+<main>
+<section><h2>GNSS receiver</h2><table class="kv" id="gps"></table></section>
+<section><h2>PPS / OCXO discipline</h2><table class="kv" id="timing"></table></section>
+<section><h2>Power</h2><table class="kv" id="power"></table>
+<div class="row"><button onclick="power('clear_fault')">Clear fault</button> <button onclick="power('shutdown')">Shutdown loads</button> <button onclick="power('start')">Start</button></div></section>
+<section><h2>FPGA</h2><table class="kv" id="fpga"></table></section>
+<section><h2>Optical display</h2>
+<div id="leds"></div><div id="dlabel" class="mono"></div>
+<div class="row"><label>Mode <select id="dmode"><option>time</option><option>pattern</option><option>walk</option><option>blank</option></select></label>
+<label>Pattern <input id="dpat" size="7" value="0x8001"></label></div>
+<div class="row"><label>Brightness % <input id="dbri" type="number" min="0" max="100" value="50" style="width:5em"></label>
+<label><input type="checkbox" id="doled" checked> OLED</label> <label><input type="checkbox" id="dalign" checked> PPS align</label></div>
+<button onclick="setDisplay()">Apply</button> <small id="dres"></small>
+</section>
+<section><h2>Trigger output (J7)</h2>
+<div class="row"><label>At UTC <input id="tat" size="26" placeholder="2026-10-20T12:00:05Z"></label> <label>or in ms <input id="tin" size="6" value="1000"></label></div>
+<div class="row"><label>Width µs <input id="tw" size="6" value="1000"></label><label>Period µs <input id="tp" size="8" value="0"></label><label>Count <input id="tc" size="4"></label></div>
+<label><input type="checkbox" id="tun"> allow uncalibrated</label><br>
+<button onclick="trigOut()">Schedule</button> <button onclick="api('DELETE','/api/trigger/out').then(show('tres'))">Cancel</button>
+<pre id="tres"></pre></section>
+<section><h2>Calibration session</h2>
+<div class="row"><label>Name <input id="sname" value="camera"></label><label>Edges <select id="sedge"><option>rising</option><option>falling</option><option>both</option></select></label></div>
+<button onclick="session('start')">Start</button> <button onclick="session('stop')">Stop</button> <a id="sdl" href="/api/calibration/session" target="_blank">JSON</a>
+<pre id="sres"></pre></section>
+<section class="wide"><h2>Trigger capture log (TIM-TM2 joined with FPGA ticks, live via SSE)</h2>
+<div class="scroll"><table><thead><tr><th>#</th><th>status</th><th>count</th><th>rising UTC (GNSS)</th><th>FPGA UTC</th><th>Δ ns</th><th>acc ns</th><th>skipped</th></tr></thead><tbody id="marks"></tbody></table></div></section>
+<section class="wide"><h2>FPGA event records</h2>
+<div class="scroll"><table><thead><tr><th>#</th><th>type</th><th>seq</th><th>tick</th><th>UTC</th><th>±ns</th><th>time</th></tr></thead><tbody id="events"></tbody></table></div></section>
+<section class="wide"><h2>Log</h2><pre id="log" class="scroll"></pre></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const api=(m,p,b)=>fetch(p,{method:m,headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined}).then(r=>r.json());
+const show=id=>j=>{$(id).textContent=JSON.stringify(j,null,1)};
+const f=(v,d=3)=>v==null?'—':(typeof v==='number'?v.toFixed(d):v);
+function kv(id,rows){$(id).innerHTML=rows.map(([k,v])=>`<tr><td>${k}</td><td>${v??'—'}</td></tr>`).join('')}
+for(let i=15;i>=0;i--){const s=document.createElement('span');s.id='led'+i;$('leds').appendChild(s)}
+let last=null,lastT=0;
+async function poll(){
+ try{
+  const s=await api('GET','/api/status');last=s;lastT=performance.now();
+  const st=$('state');st.textContent=s.state+(s.fault?' / '+s.fault:'');
+  st.className='pill '+(s.fault?'bad':s.state==='RUN'?'ok':'warn');
+  $('blocked').textContent=s.blocked||'';$('fw').textContent=`fw ${s.firmware}${s.simulated?' · SIMULATED':''} · up ${f(s.uptime_s,0)} s · ${s.network||''}`;
+  const g=s.gps,t=s.time,m=t.model,p=s.power,fp=s.fpga;
+  kv('gps',[['configured',g.configured+(g.config_failure?' ('+g.config_failure+')':'')],['baud',g.baud],['fix / sats',`${g.fix_type??'—'} / ${g.num_sv??'—'}`],['time valid',g.time_valid],['receiver',g.mon_ver?g.mon_ver.sw_version:'—'],['frames',g.frames],['parser errors',g.parser.checksum_errors+' ck / '+g.parser.oversize+' len'],['rx age s',f(g.last_rx_age_s,2)]]);
+  kv('timing',[['lock',t.lock],['qualified',t.qualified],['UTC',t.utc],['uncertainty ns',f(t.uncertainty_ns,0)],['leap s',t.leap_seconds],['tick Hz est',f(m.est_hz,3)+' (nom '+m.nominal_hz+')'],['freq offset ppb',f(m.freq_offset_ppb,2)+' ± '+f(m.freq_sigma_ppb,2)],['PPS jitter rms ns',f(m.jitter_rms_ns,1)],['good intervals',m.consecutive_good],['PPS total / missed / rejected',`${m.total_pps} / ${m.missed_pps} / ${m.rejected_intervals}`],['qErr ps (not applied)',m.last_q_err_ps],['association',`offset ${m.offset} agree ${m.assoc_agree} gen ${m.generation}`]]);
+  const pd=p.pd;kv('power',[['PD contract',pd?`${pd.voltage_mv/1000} V / ${pd.current_ma/1000} A ${pd.attached?'attached':'detached'}`:'—'],['authorized',p.pd_authorized],['switched current A',f(p.switched_current_a,3)+' (peak '+f(p.switched_current_peak_a,2)+')'],['enables',`load ${+p.enables.load_en} gps ${+p.enables.gps_en} ocxo ${+p.enables.ocxo_en} uart ${+p.enables.gps_uart}`],['OCXO warmup s',f(p.warmup_elapsed_s,0)],['note',p.unmeasured]]);
+  kv('fpga',[['ready',fp.ready+(fp.verify_error?' '+JSON.stringify(fp.verify_error):'')],['build',fp.info?fp.info.build_id.toString(16):'—'],['tick Hz',fp.info?fp.info.tick_hz:'—'],['status',`ocxo ${+fp.status.ocxo_ok} pll ${+fp.status.pll_locked} pps ${+fp.status.pps_recent} wdog ${+fp.status.watchdog_expired}`],['records / overflows',`${fp.records} / ${fp.fifo_overflows}`],['PPS count',fp.pps.count],['trig count',fp.trig_count],['bitstream',`${fp.bitstream_bytes} B crc ${fp.bitstream_crc32}`]]);
+  const w=parseInt(fp.display_word,16);for(let i=0;i<16;i++)$('led'+i).className=(w>>i)&1?'on':'';
+  $('dlabel').textContent=`${s.display.mode} word ${fp.display_word} LED_VDD ${f(s.display.led_vdd,2)} V ${s.display.label}`;
+ }catch(e){$('state').textContent='offline';$('state').className='pill bad'}
+}
+function tick(){if(last&&last.time.utc){const base=Date.parse(last.time.utc)+(performance.now()-lastT);const d=new Date(base);$('clock').textContent=d.toISOString().replace('T',' ').slice(0,23)+' UTC';$('unc').textContent='±'+f(last.time.uncertainty_ns,0)+' ns'}else{$('clock').textContent=last?last.state==='OCXO_WARMING'?'WARMING':'NO VALID TIME':'--';$('unc').textContent=''}requestAnimationFrame(tick)}
+async function events(){const j=await api('GET','/api/events?since='+Math.max(0,evNext-30)+'&limit=30');evNext=j.next;
+ $('events').innerHTML=j.events.reverse().map(e=>`<tr><td>${e.seq}</td><td>${e.type}</td><td>${e.fpga_seq}</td><td>${e.tick}</td><td>${e.utc??'relative'}</td><td>${f(e.uncertainty_ns,0)}</td><td>${e.time_status}</td></tr>`).join('');
+ const l=await api('GET','/api/log');$('log').textContent=l.log.slice().reverse().join('\n')}
+let evNext=0;
+function addMark(m){const tr=document.createElement('tr');tr.innerHTML=`<td>${m.seq}</td><td>${m.status}</td><td>${m.count}</td><td>${m.rising.utc??'—'}</td><td>${m.fpga.utc??'—'}</td><td>${m.fpga.delta_ns??'—'}</td><td>${m.acc_est_ns}</td><td>${m.skipped_edges??''}</td>`;const tb=$('marks');tb.insertBefore(tr,tb.firstChild);while(tb.children.length>200)tb.removeChild(tb.lastChild)}
+async function marks(){const j=await api('GET','/api/timemarks?since=0&limit=50');j.timemarks.forEach(addMark);
+ const es=new EventSource('/api/stream?since='+j.next);es.addEventListener('timemark',ev=>addMark(JSON.parse(ev.data)))}
+function setDisplay(){api('POST','/api/display',{mode:$('dmode').value,pattern:$('dpat').value,brightness_pct:+$('dbri').value,oled:$('doled').checked,pps_align:$('dalign').checked}).then(j=>{$('dres').textContent=j.error||'ok'})}
+function trigOut(){const b={width_us:+$('tw').value,period_us:+$('tp').value,allow_uncalibrated:$('tun').checked};if($('tat').value)b.at=$('tat').value;else b.in_ms=+$('tin').value;if($('tc').value)b.count=+$('tc').value;api('POST','/api/trigger/out',b).then(show('tres'))}
+function session(a){api('POST','/api/calibration/session',{action:a,name:$('sname').value,edges:$('sedge').value}).then(j=>{if(j.events){j.events=j.events.slice(0,20).map(e=>`${e.index} ${e.edge} ${e.utc} ±${f(e.uncertainty_ns,0)}ns`)}show('sres')(j)})}
+function power(a){api('POST','/api/power',{action:a})}
+poll();setInterval(poll,1000);setInterval(events,2000);events();marks();tick();
+</script>
+</body>
+</html>

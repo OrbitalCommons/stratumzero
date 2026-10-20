@@ -1,0 +1,819 @@
+//! Transport-independent JSON API. The HTTP server (services crate) parses
+//! the request line, locks the [`App`], calls [`handle`] and writes the
+//! response; long-polls return [`Outcome::Wait`] and are retried by the
+//! transport when `App::data_seq` changes or the wait expires.
+
+use crate::app::{App, TrigOutPlan};
+use crate::display;
+use crate::events::{FpgaEvent, TimeMark};
+use crate::fpga::{DisplayMode, EventKind};
+use crate::gpstime::{self, NS_PER_S};
+use crate::power::State;
+use crate::session::{Edges, Session};
+use alloc::format;
+use alloc::string::{String, ToString};
+use alloc::vec::Vec;
+use serde_json::{json, Value};
+
+pub struct Request<'a> {
+    pub method: &'a str,
+    pub path: &'a str,
+    pub query: &'a str,
+    pub body: &'a [u8],
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Response {
+    pub status: u16,
+    pub content_type: &'static str,
+    pub body: String,
+}
+
+impl Response {
+    pub fn json(status: u16, v: &Value) -> Self {
+        Response { status, content_type: "application/json", body: serde_json::to_string(v).unwrap_or_default() }
+    }
+    fn err(status: u16, msg: &str) -> Self {
+        Self::json(status, &json!({ "error": msg }))
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum Outcome {
+    Done(Response),
+    /// No data yet: wait up to `wait_ms` for `App::data_seq` to change, then retry.
+    Wait { wait_ms: u64 },
+}
+
+/// Query parameter lookup (no percent-decoding needed for our numeric params).
+pub fn param<'a>(query: &'a str, key: &str) -> Option<&'a str> {
+    query.split('&').find_map(|kv| {
+        let (k, v) = kv.split_once('=').unwrap_or((kv, ""));
+        (k == key).then_some(v)
+    })
+}
+
+fn param_u64(query: &str, key: &str) -> Option<u64> {
+    param(query, key).and_then(|v| v.parse().ok())
+}
+
+pub const MAX_WAIT_MS: u64 = 25_000;
+
+pub fn handle(app: &mut App, now_us: u64, req: &Request, allow_wait: bool) -> Outcome {
+    let r = match (req.method, req.path) {
+        ("GET", "/api/status") => Response::json(200, &status(app, now_us)),
+        ("GET", "/api/time") => Response::json(200, &time(app, now_us)),
+        ("GET", "/api/gps") => Response::json(200, &gps(app, now_us)),
+        ("GET", "/api/gps/raw") => Response::json(200, &gps_raw(app, req.query)),
+        ("POST", "/api/gps/reconfigure") => {
+            app.requests.gps_reconfigure = true;
+            Response::json(202, &json!({"ok": true}))
+        }
+        ("GET", "/api/timemarks") => {
+            let since = param_u64(req.query, "since").unwrap_or(0);
+            let limit = param_u64(req.query, "limit").unwrap_or(100).min(500) as usize;
+            let items = app.timemarks.since(since, limit);
+            if items.is_empty() && allow_wait {
+                if let Some(w) = param_u64(req.query, "wait") {
+                    if w > 0 {
+                        return Outcome::Wait { wait_ms: (w * 1000).min(MAX_WAIT_MS) };
+                    }
+                }
+            }
+            let marks: Vec<Value> = items.iter().map(|(s, m)| timemark_json(app, *s, m)).collect();
+            Response::json(200, &json!({ "next": app.timemarks.next_seq(), "first": app.timemarks.first_seq(), "evicted": app.timemarks.evicted, "join": app.joiner.stats, "timemarks": marks }))
+        }
+        ("GET", "/api/events") => {
+            let since = param_u64(req.query, "since").unwrap_or(0);
+            let limit = param_u64(req.query, "limit").unwrap_or(100).min(500) as usize;
+            let kind = param(req.query, "type");
+            let items: Vec<(u64, FpgaEvent)> = app.events.since(since, usize::MAX).into_iter().filter(|(_, e)| kind.is_none_or(|k| kind_name(e.kind) == k)).take(limit).collect();
+            if items.is_empty() && allow_wait {
+                if let Some(w) = param_u64(req.query, "wait").filter(|w| *w > 0) {
+                    return Outcome::Wait { wait_ms: (w * 1000).min(MAX_WAIT_MS) };
+                }
+            }
+            let evs: Vec<Value> = items.iter().map(|(s, e)| event_json(app, Some(*s), e)).collect();
+            Response::json(200, &json!({ "next": app.events.next_seq(), "first": app.events.first_seq(), "evicted": app.events.evicted, "fifo_overflows": app.fpga.overflows, "events": evs }))
+        }
+        ("GET", "/api/trigger/out") => Response::json(200, &trig_out_json(app)),
+        ("POST", "/api/trigger/out") | ("DELETE", "/api/trigger/out") => trigger_out(app, now_us, req),
+        ("GET", "/api/trigger/in") => Response::json(200, &json!(app.trig_in)),
+        ("POST", "/api/trigger/in") => match parse_body(req.body) {
+            Ok(b) => {
+                if let Some(e) = b.get("enabled").and_then(Value::as_bool) {
+                    app.trig_in.enabled = e;
+                }
+                if let Some(e) = b.get("both_edges").and_then(Value::as_bool) {
+                    app.trig_in.both_edges = e;
+                }
+                Response::json(200, &json!(app.trig_in))
+            }
+            Err(r) => r,
+        },
+        ("GET", "/api/display") => Response::json(200, &display_json(app)),
+        ("POST", "/api/display") => post_display(app, req),
+        ("GET", "/api/calibration/session") => {
+            let s = match param(req.query, "id").and_then(|v| v.parse::<u32>().ok()) {
+                Some(id) => [app.sessions.active.as_ref(), app.sessions.last.as_ref()].into_iter().flatten().find(|s| s.id == id),
+                None => app.sessions.active.as_ref().or(app.sessions.last.as_ref()),
+            };
+            match s {
+                Some(s) => Response::json(200, &session_json(app, s)),
+                None => Response::err(404, "no session"),
+            }
+        }
+        ("POST", "/api/calibration/session") => post_session(app, now_us, req),
+        ("POST", "/api/power") => match parse_body(req.body) {
+            Ok(b) => match b.get("action").and_then(Value::as_str) {
+                Some("clear_fault") => {
+                    app.requests.clear_fault = true;
+                    Response::json(202, &json!({"ok": true}))
+                }
+                Some("shutdown") => {
+                    app.requests.shutdown = true;
+                    Response::json(202, &json!({"ok": true}))
+                }
+                Some("start") => {
+                    app.requests.start = true;
+                    Response::json(202, &json!({"ok": true}))
+                }
+                _ => Response::err(400, "action must be clear_fault|shutdown|start"),
+            },
+            Err(r) => r,
+        },
+        ("GET", "/api/log") => {
+            let lines: Vec<String> = app.log.since(0, 100).into_iter().map(|(_, l)| l).collect();
+            Response::json(200, &json!({ "log": lines, "transitions": app.seq.history }))
+        }
+        ("GET", "/api/oled") => {
+            let fb = app.render_oled(now_us);
+            let mut rows = Vec::new();
+            for r in 0..crate::oled::PAGES {
+                rows.push(fb.row_ascii(r));
+            }
+            Response { status: 200, content_type: "text/plain", body: rows.concat() }
+        }
+        (_, p) if p.starts_with("/api/") => Response::err(404, "unknown endpoint"),
+        _ => Response::err(404, "not found"),
+    };
+    Outcome::Done(r)
+}
+
+fn parse_body(b: &[u8]) -> Result<Value, Response> {
+    if b.is_empty() {
+        return Ok(json!({}));
+    }
+    serde_json::from_slice(b).map_err(|_| Response::err(400, "invalid JSON body"))
+}
+
+fn kind_name(k: EventKind) -> &'static str {
+    match k {
+        EventKind::Pps => "pps",
+        EventKind::TrigRise => "trig_rise",
+        EventKind::TrigFall => "trig_fall",
+        EventKind::TrigOut => "trig_out",
+        EventKind::Unknown => "unknown",
+    }
+}
+
+fn state_name(s: State) -> String {
+    serde_json::to_value(s).ok().and_then(|v| v.as_str().map(String::from)).unwrap_or_default()
+}
+
+pub fn status(app: &App, now_us: u64) -> Value {
+    let tn = app.time_now(now_us);
+    json!({
+        "firmware": app.cfg.fw_version,
+        "hardware": app.cfg.hw_tag,
+        "simulated": app.cfg.simulated,
+        "uptime_s": app.uptime_s(now_us),
+        "state": state_name(app.seq.state),
+        "fault": app.seq.fault,
+        "blocked": app.seq.blocked,
+        "calibrated": app.seq.state == State::Run,
+        "transitions": app.seq.history.iter().rev().take(12).collect::<Vec<_>>(),
+        "power": {
+            "pd": app.pd_status,
+            "pd_readable": app.pd_readable,
+            "pd_authorized": app.pd_q.authorized(),
+            "pd_errors": app.pd_errors,
+            "switched_current_a": app.current_a,
+            "switched_current_mv": app.current_mv,
+            "switched_current_peak_a": app.current_peak_a,
+            "enables": app.outputs,
+            "unmeasured": "VBUS, rails and module current are not measured by firmware (TP1-TP6)",
+            "warmup_elapsed_s": app.seq.warmup_started_ms.map(|t| (now_us / 1000).saturating_sub(t) as f64 / 1e3),
+        },
+        "fpga": {
+            "ready": app.fpga.ready,
+            "load": app.fpga.load,
+            "info": app.fpga.info,
+            "verify_error": app.fpga.verify_error,
+            "comm_ok": app.fpga.comm_ok,
+            "comm_errors": app.fpga.comm_errors,
+            "status": app.fpga.status,
+            "control": app.fpga.control,
+            "records": app.fpga.records,
+            "fifo_overflows": app.fpga.overflows,
+            "pps": app.fpga.pps,
+            "trig_count": app.fpga.trig_count,
+            "phase_inc": app.fpga.phase_inc,
+            "display_word": format!("0x{:04x}", app.fpga.display_word),
+            "bitstream_bytes": app.cfg.bitstream.len(),
+            "bitstream_crc32": format!("{:08x}", crate::ice40::crc32(app.cfg.bitstream)),
+        },
+        "gps": {
+            "configured": app.gps.conf.done(),
+            "config_phase": app.gps.conf.phase,
+            "config_failure": app.gps.conf.failure,
+            "baud": app.gps.uart_baud,
+            "mon_ver": app.gps.conf.mon_ver,
+            "fix_type": app.gps.pvt.map(|p| p.fix_type),
+            "num_sv": app.gps.pvt.map(|p| p.num_sv),
+            "time_valid": app.gps.pvt.map(|p| p.date_time_valid() && p.fully_resolved()),
+            "last_rx_age_s": if app.gps.last_rx_us == 0 { None } else { Some(now_us.saturating_sub(app.gps.last_rx_us) as f64 / 1e6) },
+            "frames": app.gps.frames,
+            "parser": app.gps.parser.stats,
+        },
+        "time": {
+            "lock": tn.map(|t| t.lock),
+            "utc": tn.and_then(|t| t.utc).map(gpstime::format_rfc3339),
+            "uncertainty_ns": tn.map(|t| t.uncertainty_ns),
+            "leap_seconds": app.leap.current,
+            "leap_pending": app.leap.pending,
+            "model": app.tm.stats(),
+            "qualified": app.tm.qualified(),
+            "mono_map_residual_us": app.mono.residual_us,
+        },
+        "display": display_json(app),
+        "trigger": { "in": app.trig_in, "out": trig_out_json(app), "esp_isr_count": app.trig_isr.0 },
+        "pps_isr": { "count": app.pps_isr.0, "last_us": app.pps_isr.1 },
+        "session": app.sessions.active.as_ref().map(|s| json!({"id": s.id, "name": s.name, "events": s.events.len()})),
+        "network": app.net_line,
+        "loop": { "count": app.loops, "max_us": app.max_loop_us },
+    })
+}
+
+pub fn time(app: &App, now_us: u64) -> Value {
+    match app.time_now(now_us) {
+        Some(t) => {
+            let (wn, tow_ms, sub) = gpstime::ns_to_week_tow(t.gps_ns);
+            json!({
+                "valid": t.utc.is_some(),
+                "calibrated": app.seq.state == State::Run,
+                "utc": t.utc.map(gpstime::format_rfc3339),
+                "unix_ns": t.utc.map(|u| u.unix_ns),
+                "unix_s": t.utc.map(|u| u.unix_ns as f64 / 1e9),
+                "leap_second_now": t.utc.map(|u| u.leap_second),
+                "gps_ns": t.gps_ns,
+                "gps_week": wn,
+                "gps_tow_s": tow_ms as f64 / 1e3 + sub as f64 / 1e9,
+                "uncertainty_ns": t.uncertainty_ns,
+                "method": t.method,
+                "lock": t.lock,
+                "leap_seconds": app.leap.current,
+                "ntp_leap_indicator": app.leap.ntp_leap_indicator(t.gps_ns),
+                "state": state_name(app.seq.state),
+                "mono_us": now_us,
+            })
+        }
+        None => json!({ "valid": false, "state": state_name(app.seq.state), "blocked": app.seq.blocked, "mono_us": now_us }),
+    }
+}
+
+fn gps(app: &App, now_us: u64) -> Value {
+    json!({
+        "nav_pvt": app.gps.pvt,
+        "nav_pvt_age_s": if app.gps.pvt.is_some() { Some(now_us.saturating_sub(app.gps.pvt_rx_us) as f64 / 1e6) } else { None },
+        "nav_pvt_utc": app.gps.pvt.map(|p| format!("{:04}-{:02}-{:02}T{:02}:{:02}:{:02}Z", p.year, p.month, p.day, p.hour, p.min, p.sec)),
+        "lat_deg": app.gps.pvt.map(|p| p.lat_e7 as f64 * 1e-7),
+        "lon_deg": app.gps.pvt.map(|p| p.lon_e7 as f64 * 1e-7),
+        "tim_tp": app.gps.tim_tp,
+        "tim_tp_age_s": if app.gps.tim_tp.is_some() { Some(now_us.saturating_sub(app.gps.tim_tp_rx_us) as f64 / 1e6) } else { None },
+        "tim_tp_next_pulse_utc": app.gps.tim_tp.and_then(|t| t.pulse_gps_ns()).and_then(|g| app.leap.gps_to_utc(g)).map(gpstime::format_rfc3339),
+        "q_err_applied": false,
+        "nav_timegps": app.gps.timegps,
+        "nav_timeutc": app.gps.timeutc,
+        "nav_timels": app.gps.timels,
+        "configuration": app.gps.conf,
+        "nmea": app.gps.nmea,
+        "parser": app.gps.parser.stats,
+        "tm2_messages": app.gps.tm2_count,
+    })
+}
+
+fn gps_raw(app: &App, q: &str) -> Value {
+    let since = param_u64(q, "since").unwrap_or(0);
+    let v: Vec<Value> = app.gps.raw.since(since, 100).into_iter().map(|(s, r)| json!({"seq": s, "rx_us": r.rx_us, "class": r.class, "id": r.id, "payload_hex": r.hex})).collect();
+    json!({ "next": app.gps.raw.next_seq(), "frames": v })
+}
+
+pub fn event_json(app: &App, seq: Option<u64>, e: &FpgaEvent) -> Value {
+    json!({
+        "seq": seq,
+        "type": kind_name(e.kind),
+        "fpga_seq": e.fpga_seq,
+        "flags": e.flags,
+        "overflow_before": e.flags & 1 != 0,
+        "tick": e.tick,
+        "pps_count": e.pps_count,
+        "gps_ns": e.gps_ns,
+        "utc": app.timemark_utc(e.gps_ns),
+        "uncertainty_ns": e.uncertainty_ns,
+        "method": e.method,
+        "final": e.final_time,
+        "time_status": if e.gps_ns.is_none() { "relative" } else if e.final_time { "interpolated" } else { "provisional" },
+        "drained_us": e.drained_us,
+    })
+}
+
+pub fn timemark_json(app: &App, seq: u64, m: &TimeMark) -> Value {
+    let t = &m.tm2;
+    json!({
+        "seq": seq,
+        "rx_us": m.rx_us,
+        "status": m.status,
+        "channel": t.ch,
+        "flags": t.flags,
+        "time_base": t.time_base(),
+        "time_valid": t.time_valid(),
+        "new_rising": t.new_rising(),
+        "new_falling": t.new_falling(),
+        "count": t.count,
+        "skipped_edges": m.skipped_edges,
+        "rising": { "week": t.wn_r, "tow_ms": t.tow_ms_r, "sub_ns": t.tow_sub_ms_r_ns, "gps_ns": m.rising_gps_ns, "utc": app.timemark_utc(m.rising_gps_ns) },
+        "falling": { "week": t.wn_f, "tow_ms": t.tow_ms_f, "sub_ns": t.tow_sub_ms_f_ns, "gps_ns": m.falling_gps_ns, "utc": app.timemark_utc(m.falling_gps_ns) },
+        "acc_est_ns": t.acc_est_ns,
+        "fpga": { "seq": m.fpga_seq, "tick": m.fpga_tick, "gps_ns": m.fpga_gps_ns, "utc": app.timemark_utc(m.fpga_gps_ns), "delta_ns": m.delta_ns },
+    })
+}
+
+fn trig_out_json(app: &App) -> Value {
+    json!({
+        "armed": app.trig_out.armed,
+        "plan": app.trig_out.plan,
+        "at_utc": app.trig_out.plan.and_then(|p| app.timemark_utc(Some(p.at_gps_ns))),
+        "pulses_seen": app.trig_out.pulses_seen,
+        "last_error": app.trig_out.last_error,
+        "fpga_enable": app.fpga.control.trig_out_enable,
+    })
+}
+
+fn display_json(app: &App) -> Value {
+    let d = &app.display;
+    json!({
+        "mode": d.mode,
+        "pattern": format!("0x{:04x}", d.pattern),
+        "dac_code": d.dac_code,
+        "dac_applied": app.dac_applied,
+        "led_vdd": d.led_vdd(),
+        "brightness_pct": display::dac_to_percent(d.dac_code),
+        "oled": d.oled_on,
+        "oled_contrast": d.oled_contrast,
+        "pps_align": d.pps_align,
+        "fpga_display_enabled": app.fpga.control.display_enable,
+        "calibrated_display": app.fpga.control.display_enable && app.fpga.control.display_mode == DisplayMode::Time && app.seq.state == State::Run,
+        "label": if app.fpga.control.display_enable && app.fpga.control.display_mode != DisplayMode::Time { "UNCALIBRATED TEST PATTERN" } else { "" },
+    })
+}
+
+fn post_display(app: &mut App, req: &Request) -> Response {
+    let b = match parse_body(req.body) {
+        Ok(b) => b,
+        Err(r) => return r,
+    };
+    let mut d = app.display;
+    if let Some(m) = b.get("mode") {
+        match m.as_str().and_then(DisplayMode::parse) {
+            Some(m) => d.mode = m,
+            None => return Response::err(400, "mode must be blank|time|pattern|walk"),
+        }
+    }
+    if let Some(p) = b.get("pattern") {
+        let v = match p {
+            Value::Number(n) => n.as_u64(),
+            Value::String(s) => u64::from_str_radix(s.trim_start_matches("0x").trim_start_matches("0X"), 16).ok(),
+            _ => None,
+        };
+        match v.filter(|v| *v <= 0xFFFF) {
+            Some(v) => d.pattern = v as u16,
+            None => return Response::err(400, "pattern must be 0..=0xFFFF"),
+        }
+    }
+    if let Some(v) = b.get("brightness_pct").and_then(Value::as_f64) {
+        d.dac_code = display::percent_to_dac(v);
+    }
+    if let Some(v) = b.get("dac_code").and_then(Value::as_u64) {
+        if v > 4095 {
+            return Response::err(400, "dac_code must be 0..=4095");
+        }
+        d.dac_code = v as u16;
+    }
+    if let Some(v) = b.get("led_vdd").and_then(Value::as_f64) {
+        if !(2.85..=4.70).contains(&v) {
+            return Response::err(400, "led_vdd must be 2.89..4.67 V");
+        }
+        d.dac_code = display::led_vdd_to_dac(v);
+    }
+    if let Some(v) = b.get("oled").and_then(Value::as_bool) {
+        d.oled_on = v;
+    }
+    if let Some(v) = b.get("oled_contrast").and_then(Value::as_u64) {
+        d.oled_contrast = v.min(255) as u8;
+    }
+    if let Some(v) = b.get("pps_align").and_then(Value::as_bool) {
+        d.pps_align = v;
+    }
+    app.display = d;
+    Response::json(200, &display_json(app))
+}
+
+fn trigger_out(app: &mut App, now_us: u64, req: &Request) -> Response {
+    let b = match parse_body(req.body) {
+        Ok(b) => b,
+        Err(r) => return r,
+    };
+    if req.method == "DELETE" || b.get("cancel").and_then(Value::as_bool) == Some(true) {
+        app.trig_out.armed = false;
+        app.trig_out.plan = None;
+        return Response::json(200, &trig_out_json(app));
+    }
+    let allow_uncal = b.get("allow_uncalibrated").and_then(Value::as_bool).unwrap_or(false);
+    if app.seq.state != State::Run && !allow_uncal {
+        return Response::err(409, "not calibrated (state != RUN); pass allow_uncalibrated=true for test pulses");
+    }
+    if !app.fpga.ready {
+        return Response::err(409, "FPGA not ready");
+    }
+    let Some(now) = app.time_now(now_us) else { return Response::err(409, "no time association") };
+    let margin_ns = 50_000_000;
+    let offset_ns = b.get("offset_ns").and_then(Value::as_f64).map(|v| libm::round(v) as i64).unwrap_or(0);
+    let at_str = b.get("at").or_else(|| b.get("start")).and_then(Value::as_str);
+    let target_gps = if at_str == Some("next") || b.get("next_second").and_then(Value::as_bool) == Some(true) {
+        // next whole (GPS = UTC) second at least 50 ms ahead, plus offset_ns
+        let mut s = now.gps_ns.div_euclid(NS_PER_S) + 1;
+        if s * NS_PER_S + offset_ns < now.gps_ns + margin_ns {
+            s += 1;
+        }
+        s * NS_PER_S + offset_ns
+    } else if let Some(s) = at_str {
+        match gpstime::parse_rfc3339(s).and_then(|u| app.leap.utc_to_gps(u)) {
+            Some(g) => g + offset_ns,
+            None => return Response::err(400, "at/start must be \"next\" or RFC 3339 UTC (YYYY-MM-DDTHH:MM:SS[.f]Z) with leap seconds known"),
+        }
+    } else if let Some(u) = b.get("at_unix_ns").and_then(Value::as_i64) {
+        match app.leap.utc_to_gps(u) {
+            Some(g) => g + offset_ns,
+            None => return Response::err(409, "leap seconds unknown"),
+        }
+    } else if let Some(g) = b.get("at_gps_ns").and_then(Value::as_i64) {
+        g + offset_ns
+    } else if let Some(ms) = b.get("in_ms").and_then(Value::as_u64) {
+        now.gps_ns + ms as i64 * 1_000_000
+    } else {
+        return Response::err(400, "one of at/start (RFC 3339 or \"next\"), at_unix_ns, at_gps_ns, in_ms, next_second required");
+    };
+    if target_gps < now.gps_ns + margin_ns {
+        return Response::err(422, "requested time is in the past or within 50 ms");
+    }
+    if target_gps > now.gps_ns + 86_400 * NS_PER_S {
+        return Response::err(422, "requested time more than 24 h ahead");
+    }
+    let tps = app.tm.ticks_per_second();
+    let us = |k_us: &str, k_ns: &str, d: f64| b.get(k_ns).and_then(Value::as_f64).map(|ns| ns / 1e3).or_else(|| b.get(k_us).and_then(Value::as_f64)).unwrap_or(d);
+    let width_us = us("width_us", "width_ns", 1000.0);
+    let period_us = us("period_us", "period_ns", 0.0);
+    let width_ticks = libm::round(width_us * tps / 1e6);
+    let period_ticks = libm::round(period_us * tps / 1e6);
+    if !(1.0..=u32::MAX as f64).contains(&width_ticks) {
+        return Response::err(422, "width out of range");
+    }
+    if !(0.0..=u32::MAX as f64).contains(&period_ticks) || (period_ticks > 0.0 && period_ticks <= width_ticks) {
+        return Response::err(422, "period must be 0 (one-shot) or longer than width and fit 32 bits of ticks");
+    }
+    // output starts exactly at TRIG_OUT_AT; the model's ticks are input-capture ticks
+    let Some(at_f) = app.tm.gps_to_tick_f(target_gps) else { return Response::err(409, "no tick mapping") };
+    let at_f = at_f - crate::fpga::INPUT_CAPTURE_LATENCY_TICKS;
+    if at_f < 0.0 {
+        return Response::err(422, "target before tick 0");
+    }
+    let at_tick = libm::round(at_f) as u64;
+    let count = b.get("count").and_then(Value::as_u64).map(|c| c.clamp(1, u32::MAX as u64) as u32);
+    let plan = TrigOutPlan { at_tick, at_gps_ns: target_gps, width_ticks: width_ticks as u32, period_ticks: period_ticks as u32, count: if period_ticks > 0.0 { count } else { None }, uncalibrated_ok: allow_uncal };
+    app.trig_out.plan = Some(plan);
+    app.trig_out.pending_write = true;
+    app.trig_out.armed = false;
+    app.trig_out.pulses_seen = 0;
+    Response::json(
+        202,
+        &json!({
+            "scheduled": plan,
+            "at_utc": app.timemark_utc(Some(target_gps)),
+            "calibrated": app.seq.state == State::Run,
+            "lead_ms": (target_gps - now.gps_ns) as f64 / 1e6,
+            "note": "pulse edges are generated by the FPGA in tick space; check /api/events type=trig_out",
+        }),
+    )
+}
+
+pub fn session_json(app: &App, s: &Session) -> Value {
+    let evs: Vec<Value> = s
+        .events
+        .iter()
+        .enumerate()
+        .map(|(i, e)| {
+            json!({
+                "index": i,
+                "edge": if e.kind == EventKind::TrigRise { "rising" } else { "falling" },
+                "fpga_seq": e.fpga_seq,
+                "tick": e.tick,
+                "gps_ns": e.gps_ns,
+                "utc": app.timemark_utc(e.gps_ns),
+                "unix_ns": e.gps_ns.and_then(|g| app.leap.gps_to_utc(g)).map(|u| u.unix_ns),
+                "uncertainty_ns": e.uncertainty_ns,
+                "method": e.method,
+                "final": e.final_time,
+            })
+        })
+        .collect();
+    json!({
+        "id": s.id,
+        "name": s.name,
+        "edges": s.edges,
+        "active": s.stopped_us.is_none(),
+        "started_uptime_s": s.started_us as f64 / 1e6,
+        "stopped_uptime_s": s.stopped_us.map(|t| t as f64 / 1e6),
+        "calibrated": s.calibrated,
+        "complete": s.complete(),
+        "discontinuities": s.discontinuities,
+        "fifo_overflow": s.fifo_overflow,
+        "truncated": s.truncated,
+        "pending_refinement": s.pending(),
+        "meta": serde_json::from_str::<Value>(&s.meta).unwrap_or(Value::Null),
+        "firmware": app.cfg.fw_version,
+        "fpga_build": app.fpga.info.map(|i| format!("{:08x}", i.build_id)),
+        "fpga_abi": app.fpga.info.map(|i| format!("{:08x}", i.abi_version)),
+        "bitstream_crc32": format!("{:08x}", crate::ice40::crc32(app.cfg.bitstream)),
+        "dac_code": app.display.dac_code,
+        "led_vdd": app.display.led_vdd(),
+        "tick_hz": app.tm.nominal_hz(),
+        "count": s.events.len(),
+        "events": evs,
+    })
+}
+
+fn post_session(app: &mut App, now_us: u64, req: &Request) -> Response {
+    let b = match parse_body(req.body) {
+        Ok(b) => b,
+        Err(r) => return r,
+    };
+    match b.get("action").and_then(Value::as_str) {
+        Some("start") => {
+            let edges = match b.get("edges").and_then(Value::as_str).map(Edges::parse) {
+                None => Edges::Rising,
+                Some(Some(e)) => e,
+                Some(None) => return Response::err(400, "edges must be rising|falling|both"),
+            };
+            if edges != Edges::Rising {
+                app.trig_in.both_edges = true;
+            }
+            let name = b.get("name").or_else(|| b.get("label")).and_then(Value::as_str).unwrap_or("session").chars().take(48).collect::<String>();
+            // any other fields are kept verbatim as session metadata (camera, settings, ...)
+            let mut meta = serde_json::Map::new();
+            if let Value::Object(o) = &b {
+                for (k, v) in o {
+                    if !matches!(k.as_str(), "action" | "name" | "label" | "edges" | "max_events") {
+                        meta.insert(k.clone(), v.clone());
+                    }
+                }
+            }
+            let meta = serde_json::to_string(&meta).unwrap_or_default();
+            if meta.len() > 1024 {
+                return Response::err(413, "session metadata larger than 1 KiB");
+            }
+            let max = b.get("max_events").and_then(Value::as_u64).map(|v| v as usize);
+            let calibrated = app.seq.state == State::Run;
+            match app.sessions.start(name, edges, max, now_us, app.tm.generation(), calibrated) {
+                Ok(id) => {
+                    if let Some(s) = app.sessions.active.as_mut() {
+                        s.meta = meta;
+                    }
+                    Response::json(201, &json!({ "id": id, "calibrated": calibrated, "max_events": app.sessions.active.as_ref().map(|s| s.max_events) }))
+                }
+                Err(e) => Response::json(409, &json!({ "error": e })),
+            }
+        }
+        Some("stop") => match app.sessions.stop(now_us) {
+            Ok(_) => {
+                let s = app.sessions.last.clone().unwrap();
+                Response::json(200, &session_json(app, &s))
+            }
+            Err(e) => Response::json(409, &json!({ "error": e })),
+        },
+        _ => Response::err(400, "action must be start|stop"),
+    }
+}
+
+/// Server-sent-event frame for a time mark (used by the services crate).
+pub fn sse_timemark(app: &App, seq: u64, m: &TimeMark) -> String {
+    let mut s = String::from("id: ");
+    s.push_str(&seq.to_string());
+    s.push_str("\nevent: timemark\ndata: ");
+    s.push_str(&serde_json::to_string(&timemark_json(app, seq, m)).unwrap_or_default());
+    s.push_str("\n\n");
+    s
+}
+
+pub fn sse_event(app: &App, seq: u64, e: &FpgaEvent) -> String {
+    let mut s = String::from("id: e");
+    s.push_str(&seq.to_string());
+    s.push_str("\nevent: fpga\ndata: ");
+    s.push_str(&serde_json::to_string(&event_json(app, Some(seq), e)).unwrap_or_default());
+    s.push_str("\n\n");
+    s
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::app::{App, AppConfig};
+    use crate::hal::Hal;
+    use crate::power;
+    use crate::sim::{SimBoard, SimConfig};
+
+    fn running() -> (App, SimBoard) {
+        let cfg = AppConfig { power: power::Config { ocxo_warmup_ms: 2_000, ..Default::default() }, simulated: true, ..Default::default() };
+        let mut app = App::new(cfg);
+        let mut board = SimBoard::new(SimConfig::default());
+        app.init(&mut board);
+        step(&mut app, &mut board, 25_000_000);
+        assert_eq!(app.seq.state, State::Run);
+        (app, board)
+    }
+
+    fn step(app: &mut App, board: &mut SimBoard, until: u64) {
+        let mut t = board.now_us();
+        while t < until {
+            t += 10_000;
+            board.advance(t);
+            app.poll(board);
+        }
+    }
+
+    fn call(app: &mut App, now: u64, m: &str, path: &str, body: &str) -> (u16, Value) {
+        let (p, q) = path.split_once('?').unwrap_or((path, ""));
+        match handle(app, now, &Request { method: m, path: p, query: q, body: body.as_bytes() }, false) {
+            Outcome::Done(r) => (r.status, serde_json::from_str(&r.body).unwrap_or(Value::Null)),
+            Outcome::Wait { .. } => panic!("wait"),
+        }
+    }
+
+    #[test]
+    fn status_time_gps() {
+        let (mut app, board) = running();
+        let now = board.now_us();
+        let (s, v) = call(&mut app, now, "GET", "/api/status", "");
+        assert_eq!(s, 200);
+        assert_eq!(v["state"], "RUN");
+        assert_eq!(v["fpga"]["info"]["id"], 0x4743_414C);
+        let (_, t) = call(&mut app, now, "GET", "/api/time", "");
+        assert_eq!(t["valid"], true);
+        assert!(t["utc"].as_str().unwrap().starts_with("2026-10-20T12:00:"));
+        assert!(t["uncertainty_ns"].as_f64().unwrap() < 10_000.0);
+        let (_, g) = call(&mut app, now, "GET", "/api/gps", "");
+        assert_eq!(g["nav_pvt"]["fix_type"], 3);
+        assert!(g["tim_tp"]["week"].as_u64().unwrap() > 2000);
+        let (s, _) = call(&mut app, now, "GET", "/api/nope", "");
+        assert_eq!(s, 404);
+    }
+
+    #[test]
+    fn timemarks_cursor_and_wait() {
+        let (mut app, board) = running();
+        let now = board.now_us();
+        let (_, v) = call(&mut app, now, "GET", "/api/timemarks?since=0", "");
+        let marks = v["timemarks"].as_array().unwrap();
+        assert!(!marks.is_empty());
+        assert!(marks.iter().any(|m| m["status"] == "matched" && m["fpga"]["delta_ns"].as_i64().unwrap().abs() < 500));
+        let next = v["next"].as_u64().unwrap();
+        let r = handle(&mut app, now, &Request { method: "GET", path: "/api/timemarks", query: &format!("since={next}&wait=5"), body: b"" }, true);
+        assert_eq!(r, Outcome::Wait { wait_ms: 5_000 });
+    }
+
+    #[test]
+    fn trigger_out_schedules_and_loops_back() {
+        let (mut app, mut board) = running();
+        let now = board.now_us();
+        let (s, v) = call(&mut app, now, "POST", "/api/trigger/out", r#"{"in_ms": 700, "width_us": 100}"#);
+        assert_eq!(s, 202, "{v}");
+        let at_gps = v["scheduled"]["at_gps_ns"].as_i64().unwrap();
+        step(&mut app, &mut board, now + 3_000_000);
+        let (_, ev) = call(&mut app, board.now_us(), "GET", "/api/events?since=0&type=trig_out&limit=500", "");
+        let outs = ev["events"].as_array().unwrap();
+        assert_eq!(outs.len(), 1, "{ev}");
+        let got = outs[0]["gps_ns"].as_i64().unwrap();
+        assert!((got - at_gps).abs() < 100, "out at {got} vs {at_gps}");
+        // loopback produced a trigger-in edge 30 ns later
+        let (_, ev) = call(&mut app, board.now_us(), "GET", "/api/events?since=0&type=trig_rise&limit=500", "");
+        assert!(ev["events"].as_array().unwrap().iter().any(|e| (e["gps_ns"].as_i64().unwrap() - at_gps - 30).abs() < 100));
+        // late request rejected
+        let (s, _) = call(&mut app, board.now_us(), "POST", "/api/trigger/out", r#"{"at_gps_ns": 5}"#);
+        assert_eq!(s, 422);
+    }
+
+    #[test]
+    fn periodic_output_with_count() {
+        let (mut app, mut board) = running();
+        let now = board.now_us();
+        let (s, v) = call(&mut app, now, "POST", "/api/trigger/out", r#"{"next_second": true, "width_us": 1000, "period_us": 100000, "count": 5}"#);
+        assert_eq!(s, 202, "{v}");
+        step(&mut app, &mut board, now + 5_000_000);
+        let (_, ev) = call(&mut app, board.now_us(), "GET", "/api/events?since=0&type=trig_out&limit=500", "");
+        let n = ev["events"].as_array().unwrap().len();
+        // firmware disarm happens at the next PPS after the 5th pulse: allow overshoot within that second
+        assert!((5..=15).contains(&n), "{n}");
+        let at = v["scheduled"]["at_gps_ns"].as_i64().unwrap();
+        assert_eq!(at % NS_PER_S, 0, "aligned to a GPS second");
+    }
+
+    #[test]
+    fn validation_plan_request_forms() {
+        let (mut app, mut board) = running();
+        let now = board.now_us();
+        let (s, v) = call(&mut app, now, "POST", "/api/trigger/out", r#"{"start":"next","offset_ns":250000000,"width_ns":1e7,"period_ns":1e9,"count":2}"#);
+        assert_eq!(s, 202, "{v}");
+        let at = v["scheduled"]["at_gps_ns"].as_i64().unwrap();
+        assert_eq!(at.rem_euclid(NS_PER_S), 250_000_000);
+        assert_eq!(v["scheduled"]["width_ticks"], 100_000);
+        assert_eq!(v["scheduled"]["period_ticks"], 10_000_000);
+        let (s, v) = call(&mut app, now, "POST", "/api/calibration/session", r#"{"action":"start","label":"cam","camera":"C920","fps":120}"#);
+        assert_eq!(s, 201, "{v}");
+        step(&mut app, &mut board, now + 3_000_000);
+        let (_, v) = call(&mut app, board.now_us(), "POST", "/api/calibration/session", r#"{"action":"stop"}"#);
+        assert_eq!(v["name"], "cam");
+        assert_eq!(v["meta"]["camera"], "C920");
+        assert_eq!(v["tick_hz"], 10_000_000);
+    }
+
+    #[test]
+    fn one_shot_then_periodic() {
+        let (mut app, mut board) = running();
+        let now = board.now_us();
+        let (s, _) = call(&mut app, now, "POST", "/api/trigger/out", r#"{"in_ms": 300, "width_us": 200}"#);
+        assert_eq!(s, 202);
+        step(&mut app, &mut board, now + 1_000_000);
+        let now = board.now_us();
+        let (s, _) = call(&mut app, now, "POST", "/api/display", r#"{"mode":"pattern","pattern":"0x8001","brightness_pct":25}"#);
+        assert_eq!(s, 200);
+        step(&mut app, &mut board, now + 500_000);
+        let now = board.now_us();
+        call(&mut app, now, "POST", "/api/display", r#"{"mode":"time"}"#);
+        let (s, v) = call(&mut app, now, "POST", "/api/trigger/out", r#"{"in_ms": 300, "width_us": 5000, "period_us": 250000, "count": 6}"#);
+        assert_eq!(s, 202, "{v}");
+        step(&mut app, &mut board, now + 3_000_000);
+        let (_, ev) = call(&mut app, board.now_us(), "GET", "/api/events?since=0&type=trig_out&limit=500", "");
+        assert_eq!(ev["events"].as_array().unwrap().len(), 7, "{ev} sim armed={} at={} ctrl={:?}", board.fpga.out_armed, board.fpga.out_at, board.fpga.ctrl());
+    }
+
+    #[test]
+    fn display_and_session() {
+        let (mut app, mut board) = running();
+        let now = board.now_us();
+        let (s, v) = call(&mut app, now, "POST", "/api/display", r#"{"mode":"pattern","pattern":"0x8001","brightness_pct":100}"#);
+        assert_eq!(s, 200);
+        assert_eq!(v["pattern"], "0x8001");
+        step(&mut app, &mut board, now + 100_000);
+        assert_eq!(board.fpga.display_word(), 0x8001);
+        assert_eq!(board.dac_code, Some(0));
+        let (s, _) = call(&mut app, board.now_us(), "POST", "/api/display", r#"{"mode":"disco"}"#);
+        assert_eq!(s, 400);
+
+        let (s, v) = call(&mut app, board.now_us(), "POST", "/api/calibration/session", r#"{"action":"start","name":"cam0","edges":"both"}"#);
+        assert_eq!(s, 201, "{v}");
+        let t = board.now_us();
+        step(&mut app, &mut board, t + 7_000_000);
+        let (s, v) = call(&mut app, board.now_us(), "POST", "/api/calibration/session", r#"{"action":"stop"}"#);
+        assert_eq!(s, 200);
+        let evs = v["events"].as_array().unwrap();
+        assert!(evs.len() >= 4, "{v}");
+        assert!(evs.iter().any(|e| e["edge"] == "falling"));
+        assert!(evs.iter().all(|e| e["utc"].as_str().is_some()));
+        assert_eq!(v["calibrated"], true);
+        let (s, _) = call(&mut app, board.now_us(), "POST", "/api/calibration/session", r#"{"action":"stop"}"#);
+        assert_eq!(s, 409);
+    }
+
+    #[test]
+    fn uncalibrated_output_rejected_before_run() {
+        let cfg = AppConfig { simulated: true, ..Default::default() };
+        let mut app = App::new(cfg);
+        let mut board = SimBoard::new(SimConfig::default());
+        app.init(&mut board);
+        step(&mut app, &mut board, 2_000_000);
+        let (s, _) = call(&mut app, board.now_us(), "POST", "/api/trigger/out", r#"{"in_ms": 500}"#);
+        assert_eq!(s, 409);
+        let (_, t) = call(&mut app, board.now_us(), "GET", "/api/time", "");
+        assert_eq!(t["valid"], false);
+    }
+}
