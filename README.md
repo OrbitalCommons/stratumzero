@@ -71,4 +71,4 @@ Tag `gps-calibrator-rfc-v1` marks the earlier RFC snapshot.
 ## License
 
 [MIT](LICENSE). Third-party datasheets and vendor 3D models included for
-reference keep their own terms; see the scope note in `LICENSE`.
+reference keep their own terms; see `NOTICE`.
