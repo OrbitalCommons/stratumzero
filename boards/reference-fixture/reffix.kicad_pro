@@ -1,0 +1,74 @@
+{
+  "board": {
+    "design_settings": {}
+  },
+  "boards": [],
+  "cvpcb": {
+    "equivalence_files": []
+  },
+  "libraries": {
+    "pinned_footprint_libs": [],
+    "pinned_symbol_libs": []
+  },
+  "meta": {
+    "filename": "reffix.kicad_pro",
+    "version": 3
+  },
+  "net_settings": {
+    "classes": [
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Default",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": -1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.2,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      }
+    ],
+    "meta": {
+      "version": 5
+    },
+    "net_colors": {
+      "USB_D-": "rgb(128, 0, 160)",
+      "USB_D+": "rgb(128, 0, 160)",
+      "GNSS_TXD": "rgb(204, 102, 0)",
+      "GNSS_RXD": "rgb(204, 102, 0)",
+      "I2C_SDA": "rgb(0, 90, 200)",
+      "I2C_SCL": "rgb(0, 90, 200)",
+      "GNSS_RESET_N": "rgb(130, 80, 0)",
+      "GNSS_EXTINT": "rgb(0, 130, 150)",
+      "GNSS_PPS": "rgb(210, 0, 0)",
+      "GNSS_10M": "rgb(0, 140, 0)",
+      "DAC_OUT": "rgb(0, 130, 150)"
+    },
+    "netclass_assignments": null,
+    "netclass_patterns": []
+  },
+  "pcbnew": {
+    "last_paths": {},
+    "page_layout_descr_file": ""
+  },
+  "schematic": {
+    "legacy_lib_dir": "",
+    "legacy_lib_list": [],
+    "top_level_sheets": [
+      {
+        "filename": "reffix.kicad_sch",
+        "name": "reffix",
+        "uuid": "00000000-0000-0000-0000-000000000000"
+      }
+    ]
+  },
+  "sheets": [],
+  "text_variables": {}
+}

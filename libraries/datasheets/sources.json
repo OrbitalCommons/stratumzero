@@ -153,11 +153,17 @@
       "U7"
     ],
     "source_url": "https://www.ti.com/lit/ds/symlink/sn74lvc1g17.pdf",
-    "retrieved": "2026-09-27",
+    "retrieved": "2026-10-20",
     "status": "design reference",
     "sha256": "c76fa723fac4502423967a1aa087dd669106b52b8de620c024b26e56f5d59309",
     "pages": 53,
-    "extraction": "pdftotext -layout, UTF-8; no OCR"
+    "extraction": "pdftotext -layout, UTF-8; no OCR",
+    "reffix_references": [
+      "U6",
+      "U12",
+      "U13",
+      "U16"
+    ]
   },
   {
     "file": "sn74lvc541a.pdf",
@@ -201,7 +207,7 @@
       "AO3400A"
     ],
     "calibrator_references": [
-      "Q1\u2013Q16"
+      "Q1–Q16"
     ],
     "source_url": "https://www.aosmd.com/sites/default/files/res/datasheets/AO3400A.pdf",
     "retrieved": "2026-09-27",
@@ -450,6 +456,97 @@
     "status": "integration protocol reference; confirm fitted firmware version",
     "sha256": "6d034fc83971f89558e091929567e6bbfa11bd93bd443cd94ce0a831a6fd4e4a",
     "pages": 8,
+    "extraction": "pdftotext -layout, UTF-8; no OCR"
+  },
+  {
+    "file": "ZED-F9T-10B-datasheet.pdf",
+    "publisher": "u-blox",
+    "parts": [
+      "ZED-F9T-10B"
+    ],
+    "reffix_references": [
+      "U5"
+    ],
+    "source_url": "https://content.u-blox.com/sites/default/files/ZED-F9T-10B_DataSheet_UBX-20033635.pdf",
+    "retrieved": "2026-10-20",
+    "status": "design reference (reference fixture)",
+    "sha256": "61252d15cee6b9612ddf360cbbc9c35e2cc2266b4100d10dff6f6b2551917680",
+    "pages": 25,
+    "extraction": "pdftotext -layout, UTF-8; no OCR"
+  },
+  {
+    "file": "ZED-F9T-integration.pdf",
+    "publisher": "u-blox",
+    "parts": [
+      "ZED-F9T-00B",
+      "ZED-F9T-10B",
+      "ZED-F9T-20B"
+    ],
+    "reffix_references": [
+      "U5",
+      "J2",
+      "L1",
+      "D4",
+      "Q2",
+      "R10",
+      "R11",
+      "R12",
+      "R5",
+      "R6"
+    ],
+    "source_url": "https://content.u-blox.com/sites/default/files/documents/ZED-F9T_IntegrationManual_UBX-21040375.pdf",
+    "retrieved": "2026-10-20",
+    "status": "design reference (reference fixture): power, antenna bias/supervisor, ESD, I2C pull-ups",
+    "sha256": "1eeeea4bd67e8e7e9c540f2b3cec6898d65f1587f17a6e1ed0522c4bf27a4863",
+    "pages": 101,
+    "extraction": "pdftotext -layout, UTF-8; no OCR"
+  },
+  {
+    "file": "MCP2221A.pdf",
+    "publisher": "Microchip",
+    "parts": [
+      "MCP2221AT-I/SL"
+    ],
+    "reffix_references": [
+      "U3"
+    ],
+    "source_url": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP2221A-Data-Sheet-20005565E.pdf",
+    "retrieved": "2026-10-20",
+    "status": "design reference (reference fixture)",
+    "sha256": "87f7d4b0efc62081ce1e3be6d0f46c2a8b49235e0d04e3a30dc32b7b788d943d",
+    "pages": 78,
+    "extraction": "pdftotext -layout, UTF-8; no OCR"
+  },
+  {
+    "file": "MCP4725.pdf",
+    "publisher": "Microchip",
+    "parts": [
+      "MCP4725A0T-E/CH"
+    ],
+    "reffix_references": [
+      "U4"
+    ],
+    "source_url": "https://ww1.microchip.com/downloads/en/devicedoc/22039d.pdf",
+    "retrieved": "2026-10-20",
+    "status": "design reference (reference fixture; also StratumZero U18)",
+    "sha256": "746d95dfdaaf0a9da4698e2c0a201ac2736d8589a752ab0dcd903f4a1603077d",
+    "pages": 50,
+    "extraction": "pdftotext -layout, UTF-8; no OCR"
+  },
+  {
+    "file": "SparkFun_GNSS_Timing-ZED-F9T_Schematic.pdf",
+    "publisher": "SparkFun Electronics (CC BY-SA 4.0)",
+    "parts": [
+      "ZED-F9T"
+    ],
+    "reffix_references": [
+      "U5"
+    ],
+    "source_url": "https://cdn.sparkfun.com/assets/6/c/2/5/b/SparkFun_GNSS_Timing-ZED-F9T_Schematic.pdf",
+    "retrieved": "2026-10-20",
+    "status": "open-source reference design (RF bias tee, ESD, decoupling)",
+    "sha256": "e450ffe95f182d28d930d2d5509497e907179e9e1478f0c46ef446f179985bef",
+    "pages": 1,
     "extraction": "pdftotext -layout, UTF-8; no OCR"
   }
 ]

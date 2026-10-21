@@ -23,6 +23,18 @@
         "notes": "Nominal 1.6 mm two-layer to suit edge-launch SMA and JLCPCB Economic PCBA. GPS feed 0.90 mm / 0.20 mm gap grounded CPW, 49.9 ohm nominal (docs/rf/GPS-FEED.md). Submitted to JLCPCB on 2026-10-14 (2-layer 1.6 mm, ENIG, Economic PCBA top side; outputs in fab/, see fab/STATUS.md). Hand assembly: Y1 OCXO, J8 OLED header, DS1 OLED, user-fitted ML1220 cell in BT1. Hardware validation outstanding."
       },
       "qualityProfile": "pcb-profile.yaml"
+    },
+    {
+      "id": "reference-fixture",
+      "name": "StratumZero reference fixture (ZED-F9T)",
+      "root": "boards/reference-fixture",
+      "kicad": {
+        "project": "reffix.kicad_pro",
+        "schematic": "reffix.kicad_sch"
+      },
+      "manufacturer": {
+        "notes": "Schematic only, no PCB yet. Bench calibration fixture: ZED-F9T-10B timing receiver, PPS/10 MHz distribution (adapter A1) and photodiode edge input (adapter A2). See boards/reference-fixture/README.md."
+      }
     }
   ]
 }
