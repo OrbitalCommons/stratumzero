@@ -168,7 +168,7 @@ closed.
 | 2 | OCXO frequency and short-term ADEV | TICC timestamps of the board's PPS-to-tick ratio, or the OCXO via test point vs the 10 MHz reference | report only; checks the disciplining time constant |
 | 3 | Trigger-in path delay | Split ZED-F9T PPS (A1 adapter, 5 V) to the TICC and the board's TRIG IN; board timestamp minus TICC | `trig_in_delay_ns` at the stated amplitude |
 | 4 | Trigger-out delay | Schedule pulses on whole seconds; TICC: TRIG OUT vs reference PPS | `trig_out_delay_ns` |
-| 5 | Display electro-optical delay, per column | Photodiode (A2 adapter) on each column in turn, TICC vs reference PPS at known word transitions | `led_delay_ns[16]` |
+| 5 | Display electro-optical delay and rise, per column | Photodiode + comparator (A2 adapter) on each column in turn, TICC vs reference PPS at known word transitions; threshold sweep for the rise profile (§4.4) | `led_delay_ns[16]`, `led_rise_ns[16]` |
 | 6 | Camera self-check | Webcam at 100 µs exposure, 1000 frames, against a reference LED or a second unit | pass/fail: offset within the budget |
 | 7 | NTP | `chronyc`/`ntpdate -q` against the TM3000A, wired client where possible | report only |
 
@@ -177,6 +177,62 @@ serial, firmware and gateware IDs, reference used and date. They are reported
 by the API (`GET /api/status`, calibration section) and applied by the
 firmware. Recalibrate after any gateware change that touches capture or display
 timing, after hardware rework, and yearly.
+
+### 4.4 Optical edge calibration: delay and rise time
+
+The quantity that matters to a camera is when the light crosses its
+half-intensity point, relative to UTC. Measure it with light, not with the
+FPGA output.
+
+**Signal chain.** Fast photodiode looking at one column through a small
+aperture (mask the others) → A2 adapter: TLV3501 comparator with an adjustable
+threshold → 5 V logic → **TAPR TICC channel B**. ZED-F9T PPS → TICC channel A.
+The TICC (60 ps resolution, referenced to the 10 MHz) gives the light-edge
+time relative to the reference second directly.
+
+**Which edges.** In time-word mode bit *k* (column *k*, bit 15 = leftmost)
+toggles at known instants: every column falls together at the second
+rollover (word 0xFFFF → 0x0000, the edge aligned to PPS), and bit 15 rises at
+0.5 s. Higher-order columns toggle slowly enough for the TICC (bit *k* toggles
+every 2^(16−k)/65536 s, so bit 15 at 2 Hz, bit 10 at 64 Hz). The lowest bits
+toggle at tens of kHz; measure them on the rollover edge only (TICC gating, or
+the A2 adapter's enable driven by the board's TRIG OUT scheduled just before
+the second).
+
+**Rise time by threshold sweep (equivalent-time sampling).** Step the
+comparator threshold from 10 % to 90 % of the detector's steady-state level and
+record the mean TICC delay at each step (≈ 100 edges per step to average the
+picosecond jitter). Delay vs threshold *is* the rising edge's shape, sampled at
+60 ps resolution, with no fast oscilloscope needed. Report `led_delay_ns` at the
+50 % point and `led_rise_ns` as the 10–90 % interval, per column; repeat for
+the falling edge. A ≥ 500 MHz oscilloscope on the photodiode output gives the
+same waveform directly, if available, and is a good cross-check of the sweep.
+
+**Detector speed** must be well under the LED edge (expected tens of ns from the
+AO3400A/470 Ω/47 pF driver):
+
+| Detector | Rise time | Use |
+|---|---|---|
+| Thorlabs DET36A2 (Si, large area; the A2 default) | 14 ns max | Delay at 50 % only; too slow to measure rise |
+| **Thorlabs DET10A2** (Si) | **1 ns max** | **Recommended**: delay and rise; small area, so place it close or add a lens |
+| Thorlabs DET025A (Si) | 70–155 ps (2 GHz) | Only if the edge proves to be a few ns |
+
+Catalogue rise times: [Thorlabs DET catalogue pages](https://www.thorlabs.com/catalogpages/V21/1570.PDF);
+prices change, so check the current listing.
+
+**Using the ZED-F9T alone (no TICC).** Its EXTINT time-mark input can take the
+comparator output directly: UBX-TIM-TM2 then reports the light edge in UTC with
+**8 ns resolution** and ≈ 5 ns accuracy, but only the last rising and last
+falling edge per navigation epoch. That is enough to check the 50 % delay on
+slow columns (8 ns resolution averages down over many seconds); it is not fine
+enough for a rise-time sweep. The same EXTINT trick timestamps a camera's
+exposure-strobe output in UTC, which is useful for camera latency
+([webcam-method.md](webcam-method.md) §6.3).
+
+**Expected budget.** Photodiode + comparator delay ≈ 5–6 ns (measured once by
+swapping the photodiode for a fast LED driven from the reference PPS) is
+subtracted. After that, per-column 50 % delay uncertainty ≈ 1 ns (TICC plus
+averaging), which is far below the display's 29 ns transition grid.
 
 ### 4.3 Continuous discipline (runtime)
 

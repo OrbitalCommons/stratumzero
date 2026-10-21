@@ -141,6 +141,13 @@ Design notes:
   camera configuration allows it. Measure the strobe delay against the flash scan.
 - **Photodiode comparator.** The TLV3501 (4.5 ns class, already on the DUT,
   C193413) turns the DET36A2 signal into a clean logic edge for the TICC.
+- **Rise-time revision (2026-10-20, see [calibration-strategy.md](calibration-strategy.md) §4.4):**
+  use a Thorlabs DET10A2 (1 ns rise) rather than the DET36A2 (14 ns) when
+  measuring LED rise; replace the threshold trimmer with a PC-settable
+  threshold (e.g. an MCP4725 I²C DAC through a USB-I²C bridge, or the
+  existing trimmer plus a test point for manual stepping) so the TICC can
+  sample the edge by threshold sweep; and route a copy of PD OUT to the
+  ZED-F9T EXTINT for a TICC-free UTC time mark (8 ns resolution).
   This allows continuous logging of the display edge during holdover (S13.4).
   Add a hysteresis resistor and a threshold test point.
 - **Flash LED.**
