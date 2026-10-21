@@ -9,6 +9,7 @@ Written 2026-10-20; web sources were retrieved the same day.
 | Document | Contents |
 |---|---|
 | [master-clock.md](master-clock.md) | Time Machines product survey. Recommendation: **TM3000A** plus antenna, splitter and cables. How the reference is used; DUT-vs-reference GNSS cross-check on a shared antenna |
+| [calibration-strategy.md](calibration-strategy.md) | Precision floor of the beta board (10 MHz ticks: ≈30 ns single-shot, ≈10–20 ns timescale, display ≈30–45 ns, camera-limited at ≈1 µs/frame), error sources, reference selection (ZED-F9T + TAPR TICC, TM3000A for NTP/10 MHz), per-unit calibration and runtime discipline, upgrades that move the floor. |
 | [webcam-method.md](webcam-method.md) | Camera physics (exposure integration, rolling shutter), the 16-bit decode with sub-LSB fit, tying frame timestamps to the reference, measurements (a)–(f), camera settings and models, error budget, Python sketch |
 | [test-plan.md](test-plan.md) | Staged bring-up S0–S14 with pass/fail limits, instruments and signal levels, connection diagrams, bench BOM with prices, data recording, open issues |
 | [adapter-boards.md](adapter-boards.md) | A1 REF-DIST, A2 CAM-IO, A3 REF-WORD, A4 PWR-HARNESS, A5 antenna split (buy), A6 probe access (buy); build order |

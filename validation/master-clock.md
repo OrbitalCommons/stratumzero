@@ -7,6 +7,12 @@ not stated by the vendor and must be checked on receipt.
 
 ## Recommendation
 
+> **Precision note (2026-10-20):** the TM3000A's PPS (±20 ns, single-band
+> consumer receiver) is the same class as the board's MAX-M10S, so it cannot
+> verify tens-of-ns claims. For time-of-day accuracy use a ZED-F9T dual-band
+> timing receiver read by the TAPR TICC; keep the TM3000A for NTP/PTP and the
+> 10 MHz reference. See [calibration-strategy.md](calibration-strategy.md) §3.
+
 **Buy the Time Machines TM3000A GNSS NTP/PTP time server ($999.99, "In stock").**
 
 It is the only current Time Machines model that offers all of the following:
