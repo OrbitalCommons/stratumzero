@@ -8,7 +8,7 @@ Source: https://content.u-blox.com/sites/default/files/ZED-F9T-10B_DataSheet_UBX
 
 Parts: ZED-F9T-10B
 
-Reference fixture references: U5
+Reference fixture references: SparkFun breakout U3
 
 Machine-extracted text; consult the original PDF for drawings, symbols and table alignment.
 

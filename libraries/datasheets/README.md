@@ -17,7 +17,6 @@ Regenerate with `python3 tools/datasheets/extract.py` (requires Poppler `pdftote
 | HUSB238 | [PDF](HUSB238.pdf) | [MD](HUSB238.md) | [Publisher/source](https://cdn-learn.adafruit.com/assets/assets/000/125/150/original/husb238_datasheet_full.pdf) |
 | M10-SPG-5.10-interface | [PDF](M10-SPG-5.10-interface.pdf) | [MD](M10-SPG-5.10-interface.md) | [Publisher/source](https://content.u-blox.com/sites/default/files/u-blox-M10-SPG-5.10_InterfaceDescription_UBX-21035062.pdf) |
 | MAX-M10S-integration | [PDF](MAX-M10S-integration.pdf) | [MD](MAX-M10S-integration.md) | [Publisher/source](https://content.u-blox.com/sites/default/files/MAX-M10S_IntegrationManual_UBX-20053088.pdf) |
-| MCP2221A | [PDF](MCP2221A.pdf) | [MD](MCP2221A.md) | [Publisher/source](https://ww1.microchip.com/downloads/en/DeviceDoc/MCP2221A-Data-Sheet-20005565E.pdf) |
 | MCP4725 | [PDF](MCP4725.pdf) | [MD](MCP4725.md) | [Publisher/source](https://ww1.microchip.com/downloads/en/devicedoc/22039d.pdf) |
 | SparkFun_GNSS_Timing-ZED-F9T_Schematic | [PDF](SparkFun_GNSS_Timing-ZED-F9T_Schematic.pdf) | [MD](SparkFun_GNSS_Timing-ZED-F9T_Schematic.md) | [Publisher/source](https://cdn.sparkfun.com/assets/6/c/2/5/b/SparkFun_GNSS_Timing-ZED-F9T_Schematic.pdf) (CC BY-SA 4.0 reference design) |
 | TPS7A45 | [PDF](TPS7A45.pdf) | [MD](TPS7A45.md) | [Publisher/source](https://www.ti.com/lit/ds/symlink/tps7a45.pdf) |
@@ -30,6 +29,7 @@ Regenerate with `python3 tools/datasheets/extract.py` (requires Poppler `pdftote
 | df40-catalog | [PDF](df40-catalog.pdf) | [MD](df40-catalog.md) | existing design reference; source not yet catalogued |
 | ice40-hardware-checklist | [PDF](ice40-hardware-checklist.pdf) | [MD](ice40-hardware-checklist.md) | existing design reference; source not yet catalogued |
 | sn74ahct1g125 | [PDF](sn74ahct1g125.pdf) | [MD](sn74ahct1g125.md) | [Publisher/source](https://www.ti.com/lit/ds/symlink/sn74ahct1g125.pdf) |
+| sn74ahct125 | [PDF](sn74ahct125.pdf) | [MD](sn74ahct125.md) | [Publisher/source](https://www.ti.com/lit/ds/symlink/sn74ahct125.pdf) |
 | sn74lvc1g17 | [PDF](sn74lvc1g17.pdf) | [MD](sn74lvc1g17.md) | [Publisher/source](https://www.ti.com/lit/ds/symlink/sn74lvc1g17.pdf) |
 | sn74lvc541a | [PDF](sn74lvc541a.pdf) | [MD](sn74lvc541a.md) | [Publisher/source](https://www.ti.com/lit/ds/symlink/sn74lvc541a.pdf) |
 | tlv3501 | [PDF](tlv3501.pdf) | [MD](tlv3501.md) | [Publisher/source](https://www.ti.com/lit/ds/symlink/tlv3501.pdf) |

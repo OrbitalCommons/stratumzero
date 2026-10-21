@@ -134,6 +134,9 @@ ns**.
 | **TAPR TICC** time-interval counter, [$249 kit](https://tapr.org/product/tapr-ticc/) | < 60 ps resolution, < 100 ps jitter, 2 channels, 10 MHz reference input | Measures every edge (reference PPS vs DUT PPS, trigger-out, photodiode) | **Buy.** Reference it to the TM3000A 10 MHz. |
 | GPS-disciplined rubidium | sub-ns short-term, ~µs/day holdover | Long holdover characterisation only | Optional; not needed for beta. |
 
+The bench wiring (breakout, dead-bug PPS fan-out and photodiode comparator,
+cables) is drawn in [boards/reference-fixture](../boards/reference-fixture/README.md).
+
 Shared-antenna arrangement: one multi-band timing antenna → splitter → ZED-F9T,
 TM3000A and the board (DC-blocked port). The board-minus-reference difference
 then cancels satellite clock and orbit errors and most tropospheric delay,

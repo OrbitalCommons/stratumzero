@@ -1,0 +1,356 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1640" height="1230" viewBox="0 0 1640 1230" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+<style>
+.bg{fill:#1a1b26}
+.box{fill:#24283b;stroke:#7aa2f7;stroke-width:1.5}
+.inst{fill:#24283b;stroke:#7dcfff;stroke-width:1.5}
+.ic{fill:#1f2335;stroke:#bb9af7;stroke-width:1.6}
+.board{fill:#2a2520;stroke:#e0af68;stroke-width:1.6;stroke-dasharray:8 5}
+.coax{fill:none;stroke:#e0af68;stroke-width:3.2;stroke-linejoin:round}
+.w{fill:none;stroke:#9ece6a;stroke-width:1.7;stroke-linejoin:round}
+.p5{fill:none;stroke:#f7768e;stroke-width:1.8}
+.p3{fill:none;stroke:#ff9e64;stroke-width:1.8}
+.g{fill:none;stroke:#a9b1d6;stroke-width:1.5}
+.opt{fill:none;stroke:#bb9af7;stroke-width:1.8;stroke-dasharray:6 4}
+.usb{fill:none;stroke:#7dcfff;stroke-width:1.6;stroke-dasharray:2 3}
+.r{fill:#1a1b26;stroke:#9ece6a;stroke-width:1.5}
+.dot{fill:#9ece6a}
+.jack{fill:#1a1b26;stroke:#e0af68;stroke-width:2}
+.led{fill:#e0af68;stroke:#e0af68}
+.t{fill:#c0caf5;font-size:12px}
+.ts{fill:#a9b1d6;font-size:10.5px}
+.tp{fill:#bb9af7;font-size:11px}
+.tc{fill:#e0af68;font-size:11px;font-weight:bold}
+.th{fill:#7dcfff;font-size:14px;font-weight:bold}
+.tt{fill:#c0caf5;font-size:22px;font-weight:bold}
+.tr5{fill:#f7768e;font-size:11px;font-weight:bold}
+.tr3{fill:#ff9e64;font-size:11px;font-weight:bold}
+.mono{fill:#c0caf5;font-size:11px;font-family:DejaVu Sans Mono, Menlo, monospace}
+</style>
+<rect class="bg" width="1640" height="1230"/>
+<text x="40" y="44" class="tt" text-anchor="start">StratumZero reference fixture, rev B: SparkFun ZED-F9T breakout + dead-bug buffer/comparator</text>
+<text x="40" y="68" class="ts" text-anchor="start">Wiring diagram. Replaces the rev A KiCad schematic. Nothing here has been built or measured yet. Pin numbers are package pins (DIP-14, SOIC-8).</text>
+<polygon points="104,104 136,104 120,130" fill="none" stroke="#e0af68" stroke-width="2"/>
+<polyline class="coax" points="120,130 120,190"/>
+<text x="128" y="168" class="tc" text-anchor="start">C1</text>
+<text x="146" y="114" class="t" text-anchor="start">GNSS antenna (roof, multiband)</text>
+<rect x="40" y="190" width="170" height="90" rx="6" class="box"/>
+<text x="125" y="212" class="th" text-anchor="middle">4-way GNSS splitter</text>
+<text x="125" y="230" class="ts" text-anchor="middle">P1 DC pass (antenna bias)</text>
+<text x="125" y="244" class="ts" text-anchor="middle">P2-P4 DC blocked + loaded</text>
+<text x="125" y="258" class="ts" text-anchor="middle">P4: 50 Ω terminator</text>
+<polyline class="coax" points="210,240 280,240"/>
+<text x="222" y="233" class="tc" text-anchor="start">C2 P2</text>
+<polyline class="coax" points="90,280 90,800"/>
+<text x="96" y="520" class="tc" text-anchor="start">C3 P1</text>
+<polyline class="coax" points="170,280 170,780 680,780 680,800"/>
+<text x="176" y="520" class="tc" text-anchor="start">C4 P3</text>
+<rect x="280" y="150" width="300" height="330" rx="6" class="box"/>
+<text x="430" y="174" class="th" text-anchor="middle">SparkFun ZED-F9T Timing Breakout</text>
+<text x="430" y="191" class="ts" text-anchor="middle">Check the module: -00B = L1/L2, -10B = L1/L5;</text>
+<text x="430" y="204" class="ts" text-anchor="middle">the antenna must cover the same bands.</text>
+<circle cx="280" cy="240" r="8" class="jack"/><circle cx="280" cy="240" r="2.5" class="dot"/>
+<text x="296" y="244" class="t" text-anchor="start">E1 ANT SMA</text>
+<text x="296" y="258" class="ts" text-anchor="start">BOB bias; DC-blocked port</text>
+<circle cx="580" cy="240" r="8" class="jack"/><circle cx="580" cy="240" r="2.5" class="dot"/>
+<text x="566" y="244" class="t" text-anchor="end">TIMEPULSE → E2 PPS</text>
+<circle cx="580" cy="290" r="8" class="jack"/><circle cx="580" cy="290" r="2.5" class="dot"/>
+<text x="566" y="294" class="t" text-anchor="end">TIMEPULSE2 → E3 SMA</text>
+<text x="566" y="308" class="ts" text-anchor="end">10 MHz monitor, optional → scope</text>
+<polyline class="p5" points="580,350 660,350"/>
+<polyline class="p3" points="580,365 660,365"/>
+<polyline class="g" points="580,380 660,380"/>
+<text x="566" y="369" class="t" text-anchor="end">J7 header: 5V (VBUS) / 3V3 / GND</text>
+<text x="296" y="410" class="ts" text-anchor="start">U3 ZED-F9T · U5 AP2112K-3.3 (600 mA)</text>
+<text x="296" y="424" class="ts" text-anchor="start">33 Ω series on EXTINT · 3.3 V I/O only</text>
+<text x="296" y="438" class="ts" text-anchor="start">7-bit I2C 0x42 · Qwiic ×3</text>
+<rect x="510" y="472" width="20" height="10" fill="#9ece6a"/>
+<text x="520" y="466" class="t" text-anchor="middle">J6 EXTINT</text>
+<rect x="320" y="472" width="40" height="12" rx="4" fill="#7dcfff"/>
+<text x="340" y="466" class="t" text-anchor="middle">J5 USB-C</text>
+<polyline class="usb" points="340,484 340,560"/>
+<text x="350" y="526" class="t" text-anchor="start">USB-1 → PC</text>
+<text x="350" y="540" class="ts" text-anchor="start">5 V for BOB + dead-bug</text>
+<text x="350" y="554" class="ts" text-anchor="start">UBX: TIM-TP qErr, TIM-TM2</text>
+<polyline class="coax" points="588,240 652,240"/>
+<text x="604" y="232" class="tc" text-anchor="start">C5</text>
+<rect x="660" y="100" width="950" height="590" rx="8" class="board"/>
+<text x="676" y="122" class="ts" text-anchor="start">Dead-bug board: single-sided copper-clad FR4, about 90 × 60 mm. The copper is GND; ICs glued legs-up, GND pins bent down and soldered to it.</text>
+<text x="672" y="354" class="tr5" text-anchor="start">+5V</text>
+<text x="672" y="369" class="tr3" text-anchor="start">+3V3</text>
+<text x="672" y="384" class="ts" text-anchor="start">GND → plane</text>
+<text x="752" y="354" class="ts" text-anchor="start">C3 10 µF</text>
+<text x="752" y="369" class="ts" text-anchor="start">C4 10 µF</text>
+<text x="752" y="384" class="ts" text-anchor="start">W1 from BOB J7</text>
+<circle cx="660" cy="240" r="8" class="jack"/><circle cx="660" cy="240" r="2.5" class="dot"/>
+<text x="672" y="226" class="t" text-anchor="start">PPS IN</text>
+<polyline class="w" points="668,240 740,240"/>
+<circle cx="710" cy="240" r="3.2" class="dot"/>
+<rect x="704" y="250" width="12" height="26" class="r"/>
+<polyline class="w" points="710,240 710,250"/>
+<polyline class="w" points="710,276 710,282"/>
+<polyline class="g" points="710,282 710,290"/>
+<line class="g" x1="701" y1="290.0" x2="719" y2="290.0"/>
+<line class="g" x1="704" y1="293.5" x2="716" y2="293.5"/>
+<line class="g" x1="707" y1="297.0" x2="713" y2="297.0"/>
+<text x="676" y="322" class="ts" text-anchor="start">R11 100 k</text>
+<polyline class="w" points="740,170 740,250"/>
+<circle cx="740" cy="240" r="3.2" class="dot"/>
+<circle cx="740" cy="210" r="3.2" class="dot"/>
+<polyline class="w" points="740,170 800,170"/>
+<polyline class="w" points="740,210 800,210"/>
+<polyline class="w" points="740,250 800,250"/>
+<rect x="800" y="145" width="180" height="165" rx="6" class="ic"/>
+<text x="806" y="174" class="ts" text-anchor="start">2 1A</text>
+<text x="806" y="214" class="ts" text-anchor="start">5 2A</text>
+<text x="806" y="254" class="ts" text-anchor="start">9 3A</text>
+<text x="806" y="294" class="ts" text-anchor="start">12 4A</text>
+<text x="974" y="174" class="ts" text-anchor="end">1Y 3</text>
+<text x="974" y="214" class="ts" text-anchor="end">2Y 6</text>
+<text x="974" y="254" class="ts" text-anchor="end">3Y 8</text>
+<text x="974" y="294" class="ts" text-anchor="end">4Y 11</text>
+<text x="890" y="196" class="th" text-anchor="middle">U1</text>
+<text x="890" y="214" class="t" text-anchor="middle">SN74AHCT125N</text>
+<text x="890" y="230" class="ts" text-anchor="middle">DIP-14, +5V</text>
+<text x="890" y="244" class="ts" text-anchor="middle">PPS fan-out</text>
+<polyline class="w" points="800,290 770,290"/>
+<polyline class="g" points="770,290 770,298"/>
+<line class="g" x1="761" y1="298.0" x2="779" y2="298.0"/>
+<line class="g" x1="764" y1="301.5" x2="776" y2="301.5"/>
+<line class="g" x1="767" y1="305.0" x2="773" y2="305.0"/>
+<text x="800" y="328" class="ts" text-anchor="start">OE̅ 1,4,10,13 → GND · VCC 14 = +5V · GND 7 · C5 100 nF 14–7</text>
+<polyline class="w" points="980,170 1010,170"/>
+<circle cx="1005" cy="170" r="3.2" class="dot"/>
+<rect x="1015" y="164" width="40" height="12" class="r"/>
+<polyline class="w" points="1005,170 1015,170"/>
+<polyline class="w" points="1055,170 1230,170"/>
+<circle cx="1070" cy="170" r="3.2" class="dot"/>
+<polyline class="w" points="1005,170 1005,150 1033,150"/>
+<polyline class="w" points="1039,150 1070,150 1070,170"/>
+<line class="w" x1="1033" y1="141" x2="1033" y2="159"/><line class="w" x1="1039" y1="141" x2="1039" y2="159"/>
+<text x="1005" y="136" class="ts" text-anchor="start">R7 470 Ω 1 % ∥ C1 47 pF</text>
+<polygon class="led" points="1230,160 1230,180 1248,170"/><line x1="1249" y1="160" x2="1249" y2="180" stroke="#e0af68" stroke-width="2"/>
+<polyline class="w" points="1249,170 1280,170"/>
+<polyline class="g" points="1280,170 1280,178"/>
+<line class="g" x1="1271" y1="178.0" x2="1289" y2="178.0"/>
+<line class="g" x1="1274" y1="181.5" x2="1286" y2="181.5"/>
+<line class="g" x1="1277" y1="185.0" x2="1283" y2="185.0"/>
+<polyline class="opt" points="1240,158 1252,144"/>
+<polyline class="opt" points="1248,160 1260,146"/>
+<text x="1180" y="136" class="ts" text-anchor="start">D1 YLED1206G (reference LED, same as a display cell)</text>
+<text x="1300" y="176" class="tp" text-anchor="start">O1 → DET10A2 aperture (self-check)</text>
+<polyline class="w" points="980,210 1010,210"/>
+<rect x="1010" y="204" width="40" height="12" class="r"/>
+<polyline class="w" points="1050,210 1570,210 1570,687"/>
+<text x="1010" y="200" class="ts" text-anchor="start">R5 33 Ω</text>
+<polyline class="w" points="980,250 1010,250"/>
+<rect x="1010" y="244" width="40" height="12" class="r"/>
+<polyline class="w" points="1050,250 1480,250 1480,687"/>
+<text x="1010" y="270" class="ts" text-anchor="start">R6 33 Ω</text>
+<text x="1100" y="204" class="ts" text-anchor="start">source-terminated 5 V, high-Z loads only</text>
+<circle cx="660" cy="450" r="8" class="jack"/><circle cx="660" cy="450" r="2.5" class="dot"/>
+<text x="672" y="404" class="t" text-anchor="start">PD IN</text>
+<text x="672" y="418" class="tc" text-anchor="start">C8 ← DET10A2</text>
+<polyline class="w" points="668,450 735,450"/>
+<circle cx="720" cy="450" r="3.2" class="dot"/>
+<rect x="714" y="460" width="12" height="28" class="r"/>
+<polyline class="w" points="720,450 720,460"/>
+<polyline class="w" points="720,488 720,494"/>
+<polyline class="g" points="720,494 720,502"/>
+<line class="g" x1="711" y1="502.0" x2="729" y2="502.0"/>
+<line class="g" x1="714" y1="505.5" x2="726" y2="505.5"/>
+<line class="g" x1="717" y1="509.0" x2="723" y2="509.0"/>
+<rect x="740" y="444" width="30" height="12" class="r"/>
+<polyline class="w" points="770,450 780,450"/>
+<text x="736" y="440" class="ts" text-anchor="start">R26 100 Ω</text>
+<text x="730" y="482" class="ts" text-anchor="start">R10</text>
+<text x="730" y="494" class="ts" text-anchor="start">49.9 Ω</text>
+<polyline class="w" points="780,450 800,450"/>
+<rect x="800" y="420" width="160" height="140" rx="6" class="ic"/>
+<text x="806" y="454" class="ts" text-anchor="start">3 +IN</text>
+<text x="806" y="524" class="ts" text-anchor="start">2 −IN</text>
+<text x="954" y="489" class="ts" text-anchor="end">OUT 6</text>
+<text x="880" y="470" class="th" text-anchor="middle">U2</text>
+<text x="880" y="488" class="t" text-anchor="middle">TLV3501AID</text>
+<text x="880" y="504" class="ts" text-anchor="middle">SOIC-8, +3V3</text>
+<text x="800" y="576" class="ts" text-anchor="start">V+ 7 = +3V3 · V− 4, SHDN 8 → GND</text>
+<text x="800" y="590" class="ts" text-anchor="start">C6 100 nF 7–4 · R27 22 k 6→3 opt.</text>
+<polyline class="w" points="800,520 730,520 730,545"/>
+<rect x="724" y="545" width="12" height="30" class="r"/>
+<polyline class="w" points="730,575 730,625"/>
+<text x="742" y="560" class="ts" text-anchor="start">R3 1 k</text>
+<text x="706" y="556" class="tr3" text-anchor="middle">+3V3</text>
+<polyline class="p3" points="706,560 706,570"/>
+<rect x="700" y="570" width="12" height="28" class="r"/>
+<polyline class="w" points="706,598 706,608"/>
+<rect x="700" y="608" width="12" height="36" class="r"/>
+<polyline class="w" points="706,644 706,652"/>
+<polyline class="g" points="706,652 706,660"/>
+<line class="g" x1="697" y1="660.0" x2="715" y2="660.0"/>
+<line class="g" x1="700" y1="663.5" x2="712" y2="663.5"/>
+<line class="g" x1="703" y1="667.0" x2="709" y2="667.0"/>
+<polyline class="w" points="730,625 716,625"/>
+<polygon points="713,625 721,621 721,629" fill="#9ece6a"/>
+<circle cx="730" cy="625" r="3.2" class="dot"/>
+<polyline class="w" points="730,625 765,625 765,635"/>
+<line class="w" x1="756" y1="635" x2="774" y2="635"/>
+<line class="w" x1="756" y1="641" x2="774" y2="641"/>
+<polyline class="w" points="765,641 765,648"/>
+<polyline class="g" points="765,648 765,656"/>
+<line class="g" x1="756" y1="656.0" x2="774" y2="656.0"/>
+<line class="g" x1="759" y1="659.5" x2="771" y2="659.5"/>
+<line class="g" x1="762" y1="663.0" x2="768" y2="663.0"/>
+<text x="696" y="588" class="ts" text-anchor="end">R2 10k</text>
+<text x="696" y="624" class="ts" text-anchor="end">RV1 2k</text>
+<text x="696" y="637" class="ts" text-anchor="end">25T</text>
+<text x="778" y="644" class="ts" text-anchor="start">C2 100 nF</text>
+<text x="668" y="682" class="tp" text-anchor="start">TP VTH (wiper): 0–550 mV</text>
+<polyline class="w" points="960,485 1040,485"/>
+<circle cx="1000" cy="485" r="3.2" class="dot"/>
+<polyline class="w" points="1040,440 1040,485"/>
+<circle cx="1040" cy="470" r="3.2" class="dot"/>
+<polyline class="w" points="1040,440 1060,440"/>
+<polyline class="w" points="1040,470 1060,470"/>
+<rect x="1060" y="420" width="160" height="140" rx="6" class="ic"/>
+<text x="1066" y="444" class="ts" text-anchor="start">2 1A</text>
+<text x="1066" y="474" class="ts" text-anchor="start">5 2A</text>
+<text x="1066" y="504" class="ts" text-anchor="start">9 3A</text>
+<text x="1066" y="534" class="ts" text-anchor="start">12 4A</text>
+<text x="1214" y="444" class="ts" text-anchor="end">1Y 3</text>
+<text x="1214" y="474" class="ts" text-anchor="end">2Y 6</text>
+<text x="1214" y="504" class="ts" text-anchor="end">3Y 8</text>
+<text x="1214" y="534" class="ts" text-anchor="end">4Y 11</text>
+<text x="1140" y="484" class="th" text-anchor="middle">U3</text>
+<text x="1140" y="502" class="t" text-anchor="middle">AHCT125</text>
+<text x="1140" y="517" class="ts" text-anchor="middle">+5V</text>
+<polyline class="w" points="1060,500 1048,500 1048,530 1060,530"/>
+<polyline class="g" points="1048,530 1048,538"/>
+<line class="g" x1="1039" y1="538.0" x2="1057" y2="538.0"/>
+<line class="g" x1="1042" y1="541.5" x2="1054" y2="541.5"/>
+<line class="g" x1="1045" y1="545.0" x2="1051" y2="545.0"/>
+<text x="1060" y="576" class="ts" text-anchor="start">U3 SN74AHCT125N, DIP-14: edge fan-out</text>
+<text x="1060" y="590" class="ts" text-anchor="start">OE̅ → GND · VCC 14, GND 7 · C7 100 nF</text>
+<polyline class="w" points="1220,440 1240,440"/>
+<rect x="1240" y="434" width="40" height="12" class="r"/>
+<polyline class="w" points="1280,440 1390,440 1390,687"/>
+<text x="1240" y="430" class="ts" text-anchor="start">R8 33 Ω</text>
+<polyline class="w" points="1220,470 1240,470"/>
+<rect x="1240" y="464" width="40" height="12" class="r"/>
+<polyline class="w" points="1280,470 1300,470 1300,687"/>
+<text x="1240" y="492" class="ts" text-anchor="start">R9 33 Ω</text>
+<polyline class="w" points="1000,485 1000,600"/>
+<rect x="994" y="600" width="12" height="30" class="r"/>
+<polyline class="w" points="1000,630 1000,690"/>
+<text x="1010" y="620" class="ts" text-anchor="start">R4 33 Ω</text>
+<text x="1010" y="660" class="ts" text-anchor="start">EXTINT out (3.3 V)</text>
+<rect x="994" y="684" width="12" height="12" fill="#9ece6a"/>
+<polyline class="w" points="1000,696 1000,765 520,765 520,482"/>
+<text x="620" y="758" class="ts" text-anchor="start">W2 EXTINT (twisted with a GND wire), ≤10 cm → BOB J6</text>
+<circle cx="1300" cy="695" r="8" class="jack"/><circle cx="1300" cy="695" r="2.5" class="dot"/>
+<text x="1300" y="720" class="t" text-anchor="middle">EDGE-B</text>
+<text x="1300" y="734" class="tc" text-anchor="middle">C10 →</text>
+<text x="1300" y="747" class="ts" text-anchor="middle">TRIG IN (alt)</text>
+<circle cx="1390" cy="695" r="8" class="jack"/><circle cx="1390" cy="695" r="2.5" class="dot"/>
+<text x="1390" y="720" class="t" text-anchor="middle">EDGE-A</text>
+<text x="1390" y="734" class="tc" text-anchor="middle">C9 →</text>
+<text x="1390" y="747" class="ts" text-anchor="middle">TICC chB</text>
+<circle cx="1480" cy="695" r="8" class="jack"/><circle cx="1480" cy="695" r="2.5" class="dot"/>
+<text x="1480" y="720" class="t" text-anchor="middle">PPS-B</text>
+<text x="1480" y="734" class="tc" text-anchor="middle">C7 →</text>
+<text x="1480" y="747" class="ts" text-anchor="middle">SZ TRIG IN</text>
+<circle cx="1570" cy="695" r="8" class="jack"/><circle cx="1570" cy="695" r="2.5" class="dot"/>
+<text x="1570" y="720" class="t" text-anchor="middle">PPS-A</text>
+<text x="1570" y="734" class="tc" text-anchor="middle">C6 →</text>
+<text x="1570" y="747" class="ts" text-anchor="middle">TICC chA</text>
+<rect x="40" y="800" width="220" height="150" rx="6" class="inst"/>
+<text x="150" y="822" class="th" text-anchor="middle">Time Machines TM3000A</text>
+<text x="150" y="838" class="ts" text-anchor="middle">GPSDO master clock</text>
+<text x="52" y="862" class="ts" text-anchor="start">ANT ← C3 (splitter P1, biases antenna)</text>
+<text x="52" y="880" class="t" text-anchor="start">10 MHz out (SMB) → C11</text>
+<text x="52" y="898" class="ts" text-anchor="start">PPS out (SMB): spare, scope</text>
+<text x="52" y="916" class="ts" text-anchor="start">GbE: NTP/PTP comparison</text>
+<polyline class="coax" points="260,880 300,880"/>
+<text x="264" y="872" class="tc" text-anchor="start">C11</text>
+<rect x="300" y="800" width="280" height="150" rx="6" class="inst"/>
+<text x="440" y="822" class="th" text-anchor="middle">TAPR TICC</text>
+<text x="440" y="838" class="ts" text-anchor="middle">time-interval counter, 60 ps</text>
+<text x="314" y="862" class="t" text-anchor="start">REF 10 MHz ← C11</text>
+<text x="314" y="880" class="t" text-anchor="start">chA ← C6 (PPS-A)</text>
+<text x="314" y="898" class="t" text-anchor="start">chB ← C9 (EDGE-A) or DUT TRIG OUT</text>
+<text x="314" y="916" class="ts" text-anchor="start">USB-2 → PC (timestamps, serial)</text>
+<rect x="620" y="800" width="300" height="150" rx="6" class="inst"/>
+<text x="770" y="822" class="th" text-anchor="middle">StratumZero (device under test)</text>
+<text x="634" y="846" class="t" text-anchor="start">J5 GPS ← C4 (splitter P3)</text>
+<text x="634" y="864" class="t" text-anchor="start">J6 TRIG IN ← C7 (PPS-B) or C10 (EDGE-B)</text>
+<text x="634" y="882" class="ts" text-anchor="start">J7 TRIG OUT → TICC chB (§4.2 step 4)</text>
+<text x="634" y="900" class="ts" text-anchor="start">USB-3 / Wi-Fi → PC (HTTP API)</text>
+<text x="634" y="918" class="tp" text-anchor="start">LED display → O2 DET10A2 · webcam</text>
+<polyline class="opt" points="920,880 960,880"/>
+<polygon points="960,880 951,875 951,885" fill="#bb9af7"/>
+<text x="924" y="872" class="tp" text-anchor="start">O2</text>
+<rect x="960" y="800" width="250" height="150" rx="6" class="inst"/>
+<text x="1085" y="822" class="th" text-anchor="middle">Thorlabs DET10A2</text>
+<text x="1085" y="838" class="ts" text-anchor="middle">Si detector, 1 ns rise, 50 Ω out</text>
+<text x="974" y="862" class="tp" text-anchor="start">aperture ← O1 (D1) or O2 (DUT LED)</text>
+<text x="974" y="880" class="t" text-anchor="start">BNC out → C8 → PD IN</text>
+<text x="974" y="898" class="ts" text-anchor="start">bias battery: check before a session</text>
+<text x="974" y="916" class="ts" text-anchor="start">light-tight tube or blackout cloth</text>
+<rect x="1250" y="800" width="360" height="150" rx="6" class="inst"/>
+<text x="1430" y="822" class="th" text-anchor="middle">PC / logger</text>
+<text x="1264" y="846" class="ts" text-anchor="start">USB-1 BOB: u-center or ubxtool (TIM-TP, TIM-TM2)</text>
+<text x="1264" y="864" class="ts" text-anchor="start">USB-2 TICC: chA/chB timestamps</text>
+<text x="1264" y="882" class="ts" text-anchor="start">USB-3 StratumZero: calibration API, time marks</text>
+<text x="1264" y="900" class="ts" text-anchor="start">Webcam: §5 webcam method</text>
+<text x="1264" y="918" class="ts" text-anchor="start">Also a scope for C10 / E3 / delay checks</text>
+<text x="40" y="985" class="th" text-anchor="start">Legend</text>
+<polyline class="coax" points="40,1003 76,1003"/>
+<text x="84" y="1007" class="ts" text-anchor="start">coax (SMA unless noted)</text>
+<polyline class="w" points="270,1003 306,1003"/>
+<text x="314" y="1007" class="ts" text-anchor="start">signal wire / dead-bug lead</text>
+<polyline class="p5" points="500,1003 536,1003"/>
+<text x="544" y="1007" class="ts" text-anchor="start">+5V</text>
+<polyline class="p3" points="730,1003 766,1003"/>
+<text x="774" y="1007" class="ts" text-anchor="start">+3V3</text>
+<polyline class="g" points="40,1023 76,1023"/>
+<text x="84" y="1027" class="ts" text-anchor="start">GND</text>
+<polyline class="opt" points="270,1023 306,1023"/>
+<text x="314" y="1027" class="ts" text-anchor="start">optical path</text>
+<polyline class="usb" points="500,1023 536,1023"/>
+<text x="544" y="1027" class="ts" text-anchor="start">USB</text>
+<text x="40" y="1060" class="th" text-anchor="start">Cables (measure each coax delay once with the TICC; RG316 ≈ 4.8 ns/m, RG58 ≈ 5.0 ns/m)</text>
+<text x="40" y="1082" class="tc" text-anchor="start">C1</text>
+<text x="102" y="1082" class="t" text-anchor="start">antenna → splitter IN</text>
+<text x="470" y="1082" class="ts" text-anchor="start">LMR-240 / RG58, N or SMA; common to all receivers</text>
+<text x="40" y="1099" class="tc" text-anchor="start">C2-C4</text>
+<text x="102" y="1099" class="t" text-anchor="start">splitter P2/P1/P3 → BOB E1, TM3000A, StratumZero J5</text>
+<text x="470" y="1099" class="ts" text-anchor="start">RG316; length difference is a fixed offset</text>
+<text x="40" y="1116" class="tc" text-anchor="start">C5</text>
+<text x="102" y="1116" class="t" text-anchor="start">BOB E2 PPS → PPS IN</text>
+<text x="470" y="1116" class="ts" text-anchor="start">RG316 SMA–SMA, ≤30 cm (F9T pin drives it)</text>
+<text x="40" y="1133" class="tc" text-anchor="start">C6, C7</text>
+<text x="102" y="1133" class="t" text-anchor="start">PPS-A → TICC chA, PPS-B → StratumZero TRIG IN</text>
+<text x="470" y="1133" class="ts" text-anchor="start">match lengths, or log the difference</text>
+<text x="40" y="1150" class="tc" text-anchor="start">C8</text>
+<text x="102" y="1150" class="t" text-anchor="start">DET10A2 BNC → PD IN</text>
+<text x="470" y="1150" class="ts" text-anchor="start">RG58 BNC–SMA, ≤1 m</text>
+<text x="40" y="1167" class="tc" text-anchor="start">C9, C10</text>
+<text x="102" y="1167" class="t" text-anchor="start">EDGE-A → TICC chB, EDGE-B → TRIG IN (alt) or scope</text>
+<text x="470" y="1167" class="ts" text-anchor="start">same type as C6/C7</text>
+<text x="40" y="1184" class="tc" text-anchor="start">C11</text>
+<text x="102" y="1184" class="t" text-anchor="start">TM3000A 10 MHz → TICC REF</text>
+<text x="470" y="1184" class="ts" text-anchor="start">SMB–SMA, any length</text>
+<text x="40" y="1201" class="tc" text-anchor="start">W1, W2</text>
+<text x="102" y="1201" class="t" text-anchor="start">BOB J7 5V/3V3/GND → dead-bug; EXTINT → BOB J6 (+GND)</text>
+<text x="470" y="1201" class="ts" text-anchor="start">hook-up wire, twisted, ≤10 cm</text>
+<text x="1010" y="985" class="th" text-anchor="start">Build notes</text>
+<text x="1010" y="1007" class="ts" text-anchor="start">1. Decouple each IC with 100 nF (C5-C7) from VCC pin to the plane, leads ≤3 mm.</text>
+<text x="1010" y="1024" class="ts" text-anchor="start">2. Edge jacks: solder the shell to the plane; signal lead ≤10 mm; 33 Ω at the driver pin.</text>
+<text x="1010" y="1041" class="ts" text-anchor="start">3. Tie every OE̅, unused AHCT input and TLV3501 SHDN to GND. Leave unused outputs open.</text>
+<text x="1010" y="1058" class="ts" text-anchor="start">4. 5 V outputs drive high-Z loads only (TICC, TRIG IN, 1 MΩ scope). No 50 Ω loads.</text>
+<text x="1010" y="1075" class="ts" text-anchor="start">5. ZED-F9T I/O is 3.3 V: EXTINT gets the 3.3 V comparator output, never the 5 V side.</text>
+<text x="1010" y="1092" class="ts" text-anchor="start">6. Keep the PD input below 3.3 V; tens to hundreds of mV is expected. R26 limits current.</text>
+<text x="1010" y="1109" class="ts" text-anchor="start">7. Threshold sweep: set VTH with RV1, read it at TP VTH. For an automated sweep,</text>
+<text x="1010" y="1126" class="ts" text-anchor="start">    lift RV1's wiper and drive TP VTH from a programmable supply (R3 + C2 filter it).</text>
+<text x="1010" y="1143" class="ts" text-anchor="start">8. F9T config, saved to flash: TP1 1 Hz, 100 ms, rising, UTC, locked only;</text>
+<text x="1010" y="1160" class="ts" text-anchor="start">    TP2 10 MHz 50 %; survey-in or fixed position; UBX-TIM-TP and TIM-TM2 enabled.</text>
+<text x="1010" y="1177" class="ts" text-anchor="start">9. Self-check: point the DET10A2 at D1; TICC chB − chA = LED + detector + comparator delay.</text>
+</svg>

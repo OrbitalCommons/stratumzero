@@ -8,7 +8,7 @@ Source: https://content.u-blox.com/sites/default/files/documents/ZED-F9T_Integra
 
 Parts: ZED-F9T-00B, ZED-F9T-10B, ZED-F9T-20B
 
-Reference fixture references: U5, J2, L1, D4, Q2, R10, R11, R12, R5, R6
+Reference fixture references: SparkFun breakout U3
 
 Machine-extracted text; consult the original PDF for drawings, symbols and table alignment.
 

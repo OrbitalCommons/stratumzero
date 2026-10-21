@@ -1,4 +1,0 @@
-(fp_lib_table
-  (version 7)
-  (lib (name "RefFix") (type "KiCad") (uri "${KIPRJMOD}/RefFix.pretty") (options "") (descr "Reference fixture project footprints"))
-)

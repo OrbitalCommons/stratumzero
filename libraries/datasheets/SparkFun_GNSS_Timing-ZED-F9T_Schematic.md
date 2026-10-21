@@ -8,7 +8,7 @@ Source: https://cdn.sparkfun.com/assets/6/c/2/5/b/SparkFun_GNSS_Timing-ZED-F9T_S
 
 Parts: ZED-F9T
 
-Reference fixture references: U5
+Reference fixture references: the whole SparkFun breakout
 
 Machine-extracted text; consult the original PDF for drawings, symbols and table alignment.
 

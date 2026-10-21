@@ -150,6 +150,11 @@ Design notes:
   ZED-F9T EXTINT for a TICC-free UTC time mark (8 ns resolution).
   This allows continuous logging of the display edge during holdover (S13.4).
   Add a hysteresis resistor and a threshold test point.
+- **Built form (2026-10-21):** the A1 PPS fan-out and this A2 comparator are built
+  as one dead-bug board next to the SparkFun ZED-F9T breakout, with a trimmer
+  threshold and a test point (automated sweeps drive the test point from a
+  programmable supply). Wiring diagram:
+  [boards/reference-fixture](../boards/reference-fixture/README.md).
 - **Flash LED.**
   - Option 1: copy the DUT LED cell (keeps `δ_LED` matched).
   - Option 2: a brighter pad for short (≤ 2 µs) flashes, e.g. a 3535 green

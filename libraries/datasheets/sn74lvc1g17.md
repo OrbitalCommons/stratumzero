@@ -10,8 +10,6 @@ Parts: SN74LVC1G17DBVR
 
 GPS calibrator references: U7
 
-Reference fixture references: U6, U12, U13, U16
-
 Machine-extracted text; consult the original PDF for drawings, symbols and table alignment.
 
 ## Page 1
