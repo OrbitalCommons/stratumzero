@@ -5,7 +5,7 @@ Header centered, 4x2.54 pitch, 1.32 from top. Module mounted 3 mm above carrier.
 """
 from pathlib import Path
 from KicadModTree import Footprint,FootprintType,Property,Pad,Rectangle,Model,KicadFileHandler
-D=Path(__file__).resolve().parents[2]/'boards/gps-time-calibrator'
+D=Path(__file__).resolve().parents[2]/'boards/stratumzero'
 f=Footprint('HS96L03W2C03_27.3x27.8mm',FootprintType.THT)
 f.setDescription('HS OLED C5248080, 4-pin GND/VCC/SCL/SDA, manual assembly on 3mm spacers; vendor drawing p6')
 f.append(Property(name='Reference',text='DS1',at=[0,15.4],layer='F.SilkS',size=[1,1],thickness=.15))

@@ -602,7 +602,7 @@ sketch: the endpoint fields are assumptions until the firmware schema exists.
 
 ```python
 #!/usr/bin/env python3
-"""ledword.py - capture, decode and analyse the GPS calibrator LED word.
+"""ledword.py - capture, decode and analyse the StratumZero LED word.
 
 usage:
   ledword.py setup   --cam 0 --dut http://calib.local   # locate blobs, gains

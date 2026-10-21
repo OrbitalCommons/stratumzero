@@ -98,7 +98,7 @@ def main():
     base = a.base.rstrip("/")
 
     st, html = req(base, "GET", "/")
-    check(st == 200 and "<title>GPS time calibrator" in html, "GET / serves the web UI")
+    check(st == 200 and "<title>StratumZero" in html, "GET / serves the web UI")
     check("https://" not in html and 'src="http' not in html and "href=\"http" not in html, "web UI has no external resources")
 
     t0 = time.time()

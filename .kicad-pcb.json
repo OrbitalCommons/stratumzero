@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "defaultProject": "gps-time-calibrator",
+  "defaultProject": "stratumzero",
   "qualityProfile": "docs/pcb-playbook/pcb-profile.yaml",
   "projects": [
     {
-      "id": "gps-time-calibrator",
-      "name": "GPS optical time calibrator carrier",
-      "root": "boards/gps-time-calibrator",
+      "id": "stratumzero",
+      "name": "StratumZero carrier",
+      "root": "boards/stratumzero",
       "kicad": {
         "project": "calibrator.kicad_pro",
         "schematic": "calibrator.kicad_sch",

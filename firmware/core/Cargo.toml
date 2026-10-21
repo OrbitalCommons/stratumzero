@@ -1,6 +1,6 @@
 [package]
-name = "gcal-core"
-description = "Target-independent logic for the GPS time calibrator: UBX/NMEA, time model, NTP, FPGA ABI, power sequencing, calibration sessions."
+name = "stratumzero-core"
+description = "Target-independent logic for the StratumZero: UBX/NMEA, time model, NTP, FPGA ABI, power sequencing, calibration sessions."
 version.workspace = true
 edition.workspace = true
 license.workspace = true

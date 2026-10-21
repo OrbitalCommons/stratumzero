@@ -1,4 +1,4 @@
-# GPS time calibrator gateware: iCE40UP5K-SG48
+# StratumZero gateware: iCE40UP5K-SG48
 #
 #   make test      run all self-checking iverilog testbenches
 #   make synth     yosys synth_ice40          -> build/top.json
@@ -24,7 +24,7 @@ VVP      ?= vvp
 VERILATOR ?= verilator
 
 BUILD    := build
-BOARD_PCF ?= ../boards/gps-time-calibrator/docs/integration/calibrator.pcf
+BOARD_PCF ?= ../boards/stratumzero/docs/integration/calibrator.pcf
 TIMING_PCF := constraints/timing.pcf
 SEED     ?= 1
 

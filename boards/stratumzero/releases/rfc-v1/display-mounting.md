@@ -1,6 +1,6 @@
 # OLED display mounting and assembly
 
-For the GPS time calibrator carrier and **HS96L03W2C03 (C5248080)** display. The display faces upward, with its four-pin header edge toward the OCXO and daughterboard. Use a straight **1x4, 2.54 mm (0.1 inch) male header soldered to both PCBs**, without a socket. Four insulating spacers support the display; the solder joints must not carry mounting loads.
+For the StratumZero carrier and **HS96L03W2C03 (C5248080)** display. The display faces upward, with its four-pin header edge toward the OCXO and daughterboard. Use a straight **1x4, 2.54 mm (0.1 inch) male header soldered to both PCBs**, without a socket. Four insulating spacers support the display; the solder joints must not carry mounting loads.
 
 ## Parts for one board
 

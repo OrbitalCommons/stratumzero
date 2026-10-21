@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 from collections import defaultdict
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
-BOARD = ROOT / 'boards/gps-time-calibrator'
+BOARD = ROOT / 'boards/stratumzero'
 # Reviewed assembly-equivalent footprint variants. U12's custom artwork/name
 # differs, but its pad numbers, positions, sizes, shapes and layers are identical.
 # Keep the actual schematic/PCB footprint; normalize only the BOM grouping label.

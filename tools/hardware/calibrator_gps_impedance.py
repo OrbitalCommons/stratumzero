@@ -2,7 +2,7 @@
 """Reproduce JLCPCB coated grounded-coplanar calculations (geometry only, no PCB upload)."""
 import websocket,urllib.request,json,uuid,hashlib
 from pathlib import Path
-D=Path(__file__).resolve().parents[2]/'boards/gps-time-calibrator/docs/rf';uid=uuid.uuid4().hex
+D=Path(__file__).resolve().parents[2]/'boards/stratumzero/docs/rf';uid=uuid.uuid4().hex
 ws=websocket.create_connection('wss://tools.jlc.com/jlcTools/webSocket/'+uid,timeout=25);results=[]
 for copper in [.035,.04064]:
  for gap in [.15,.20]:

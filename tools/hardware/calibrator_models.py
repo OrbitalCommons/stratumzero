@@ -2,7 +2,7 @@
 """Attach installed KiCad STEP models and the audited Hirose mating models."""
 from pathlib import Path
 import pcbnew as p,re,shutil
-R=Path(__file__).resolve().parents[2];D=R/'boards/gps-time-calibrator';b=p.LoadBoard(str(D/'calibrator.kicad_pcb'))
+R=Path(__file__).resolve().parents[2];D=R/'boards/stratumzero';b=p.LoadBoard(str(D/'calibrator.kicad_pcb'))
 for f in b.GetFootprints():
  name=str(f.GetFPID().GetLibItemName());lib=p.FootprintLoad(str(D/'Calibrator.pretty'),name)
  if len(list(lib.Models()))==0:

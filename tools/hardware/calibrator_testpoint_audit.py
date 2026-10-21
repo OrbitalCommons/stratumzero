@@ -7,7 +7,7 @@ import json,hashlib
 from pathlib import Path
 import pcbnew as p
 from shapely.geometry import Point,box,Polygon
-D=Path(__file__).resolve().parents[2]/'boards/gps-time-calibrator'
+D=Path(__file__).resolve().parents[2]/'boards/stratumzero'
 b=p.LoadBoard(str(D/'calibrator.kicad_pcb'));parts=json.loads((D/'docs/circuit.json').read_text());spec=json.loads((D/'docs/testpoints.json').read_text());findings=[]
 xy=lambda v:(p.ToMM(v.x),p.ToMM(v.y))
 def bbox(f):

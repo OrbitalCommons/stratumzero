@@ -1,6 +1,6 @@
 //! Build script:
 //! - ESP-IDF environment for esp-idf-sys (embuild);
-//! - embeds the FPGA bitstream: `$GCAL_BITSTREAM`, else `../../gateware/build/top.bin`
+//! - embeds the FPGA bitstream: `$SZ_BITSTREAM`, else `../../gateware/build/top.bin`
 //!   (the gateware agent's output), else an empty placeholder. The firmware
 //!   reports the placeholder and refuses to leave FPGA_SAFE on real hardware.
 //!   Feature `require-bitstream` turns a missing bitstream into a build error.
@@ -12,8 +12,8 @@ fn main() {
 
     let out = PathBuf::from(std::env::var("OUT_DIR").unwrap());
     let manifest = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
-    let candidates = [std::env::var("GCAL_BITSTREAM").ok().map(PathBuf::from), Some(manifest.join("../../gateware/build/top.bin"))];
-    println!("cargo:rerun-if-env-changed=GCAL_BITSTREAM");
+    let candidates = [std::env::var("SZ_BITSTREAM").ok().map(PathBuf::from), Some(manifest.join("../../gateware/build/top.bin"))];
+    println!("cargo:rerun-if-env-changed=SZ_BITSTREAM");
     println!("cargo:rerun-if-changed=../../gateware/build/top.bin");
     let mut found = None;
     for c in candidates.into_iter().flatten() {
@@ -26,22 +26,22 @@ fn main() {
     match &found {
         Some(p) => {
             std::fs::copy(p, &dst).expect("copy bitstream");
-            println!("cargo:rustc-env=GCAL_BITSTREAM_SOURCE={}", p.display());
+            println!("cargo:rustc-env=SZ_BITSTREAM_SOURCE={}", p.display());
             println!("cargo:warning=embedding FPGA bitstream {} ({} bytes)", p.display(), std::fs::metadata(p).map(|m| m.len()).unwrap_or(0));
         }
         None => {
             if std::env::var("CARGO_FEATURE_REQUIRE_BITSTREAM").is_ok() {
-                panic!("feature require-bitstream: no gateware/build/top.bin and GCAL_BITSTREAM unset");
+                panic!("feature require-bitstream: no gateware/build/top.bin and SZ_BITSTREAM unset");
             }
             std::fs::write(&dst, []).unwrap();
-            println!("cargo:rustc-env=GCAL_BITSTREAM_SOURCE=placeholder (none found)");
+            println!("cargo:rustc-env=SZ_BITSTREAM_SOURCE=placeholder (none found)");
             println!("cargo:warning=no FPGA bitstream found: embedding an empty placeholder");
         }
     }
     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs();
-    println!("cargo:rustc-env=GCAL_BUILD_UNIX={now}");
+    println!("cargo:rustc-env=SZ_BUILD_UNIX={now}");
     let git = std::process::Command::new("git").args(["rev-parse", "--short", "HEAD"]).output().ok().filter(|o| o.status.success()).map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).unwrap_or_else(|| "nogit".into());
-    println!("cargo:rustc-env=GCAL_GIT={git}");
-    println!("cargo:rerun-if-env-changed=GCAL_WIFI_SSID");
-    println!("cargo:rerun-if-env-changed=GCAL_WIFI_PASS");
+    println!("cargo:rustc-env=SZ_GIT={git}");
+    println!("cargo:rerun-if-env-changed=SZ_WIFI_SSID");
+    println!("cargo:rerun-if-env-changed=SZ_WIFI_PASS");
 }

@@ -4,12 +4,12 @@
 //! - `GET /` — the embedded web UI;
 //! - `GET /api/stream[?since=N&events=1]` — Server-Sent Events (time marks,
 //!   optionally all FPGA records), keep-alive comments every 15 s;
-//! - other `/api/*` — [`gcal_core::api::handle`], with long-poll support;
+//! - other `/api/*` — [`stratumzero_core::api::handle`], with long-poll support;
 //! - device-specific endpoints through an [`Extra`] hook (Wi-Fi provisioning,
 //!   reboot).
 
 use crate::{Shared, INDEX_HTML};
-use gcal_core::api::{self, Outcome, Request, Response};
+use stratumzero_core::api::{self, Outcome, Request, Response};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::sync::atomic::{AtomicUsize, Ordering};

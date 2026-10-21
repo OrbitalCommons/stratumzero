@@ -58,7 +58,7 @@ outer layers.
 
 ## Superseded: four-layer JLC04161H-7628 design (2026-09-26)
 
-Calculated 2026-09-26 for the GPS calibrator carrier, not the 1.0 mm daughterboard.
+Calculated 2026-09-26 for the StratumZero carrier, not the 1.0 mm daughterboard.
 
 ### Fabrication stackup
 

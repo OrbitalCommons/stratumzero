@@ -2,14 +2,14 @@
 """Power architecture diagram; detailed sequencing/limits in docs/power-control.md."""
 from pathlib import Path
 from html import escape
-out=Path(__file__).resolve().parents[2]/'boards/gps-time-calibrator/docs/diagrams/power-domains.svg'
+out=Path(__file__).resolve().parents[2]/'boards/stratumzero/docs/diagrams/power-domains.svg'
 s=['<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1040" viewBox="0 0 900 1040">','<rect width="900" height="1040" fill="#1a1b26"/>','<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#7aa2f7"/></marker></defs>']
 def text(x,y,t,size=17,color='#c0caf5'):s.append(f'<text x="{x}" y="{y}" font-family="sans-serif" font-size="{size}" fill="{color}">{escape(t)}</text>')
 def box(x,y,w,h,title,lines,color='#7aa2f7'):
  s.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="#24283b" stroke="{color}" stroke-width="2"/>');text(x+15,y+28,title,19,color)
  for i,l in enumerate(lines):text(x+15,y+55+24*i,l,15)
 def arrow(points):s.append(f'<polyline points="{points}" fill="none" stroke="#7aa2f7" stroke-width="2.5" marker-end="url(#arrow)"/>')
-text(35,40,'GPS calibrator — power and control',27)
+text(35,40,'StratumZero — power and control',27)
 text(35,69,'5 V-only USB-PD sink · firmware must never request higher voltage',16,'#a9b1d6')
 box(300,95,300,80,'USB-C J3',['USB_VBUS (always on)']);arrow('450,175 450,205 230,205 230,230');arrow('450,175 450,205 685,205 685,230')
 box(35,230,400,130,'Always-on controller domain',['Daughterboard → onboard 3.3 V / FPGA rails','U2 → +3V3_LOGIC: OLED, LED buffers and PD I²C pull-ups'],'#9ece6a')

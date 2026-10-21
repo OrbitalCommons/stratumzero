@@ -1,4 +1,4 @@
-# GPS calibrator RFC v1 reference pin constraints. Port names must match NEW HDL.
+# StratumZero RFC v1 reference pin constraints. Port names must match NEW HDL.
 # PCF does not supply clock/CDC constraints or implement safe reset behavior.
 set_io FSPI_CLK 15
 set_io FSPI_MOSI 17

@@ -1,6 +1,6 @@
 //! std services shared by the ESP32-S2 firmware and the host simulator:
 //!
-//! - [`runtime`]: the 10 ms control loop owning the [`gcal_core::hal::Hal`];
+//! - [`runtime`]: the 10 ms control loop owning the [`stratumzero_core::hal::Hal`];
 //! - [`http`]: a small HTTP/1.1 server (thread per connection, bounded) serving
 //!   the embedded web UI, the JSON API, long-polls and Server-Sent Events;
 //! - [`ntp`]: the UDP NTP server.
@@ -11,7 +11,7 @@ pub mod http;
 pub mod ntp;
 pub mod runtime;
 
-use gcal_core::app::App;
+use stratumzero_core::app::App;
 use std::sync::{Condvar, Mutex};
 
 /// Shared application state plus a condition variable signalled whenever

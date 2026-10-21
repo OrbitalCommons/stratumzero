@@ -3,33 +3,6 @@
 version = 4
 
 [[package]]
-name = "gcal-core"
-version = "0.1.0"
-dependencies = [
- "libm",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "gcal-services"
-version = "0.1.0"
-dependencies = [
- "gcal-core",
- "log",
- "serde_json",
-]
-
-[[package]]
-name = "gcal-sim"
-version = "0.1.0"
-dependencies = [
- "gcal-core",
- "gcal-services",
- "log",
-]
-
-[[package]]
 name = "itoa"
 version = "1.0.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -112,6 +85,33 @@ dependencies = [
  "serde",
  "serde_core",
  "zmij",
+]
+
+[[package]]
+name = "stratumzero-core"
+version = "0.1.0"
+dependencies = [
+ "libm",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "stratumzero-services"
+version = "0.1.0"
+dependencies = [
+ "log",
+ "serde_json",
+ "stratumzero-core",
+]
+
+[[package]]
+name = "stratumzero-sim"
+version = "0.1.0"
+dependencies = [
+ "log",
+ "stratumzero-core",
+ "stratumzero-services",
 ]
 
 [[package]]

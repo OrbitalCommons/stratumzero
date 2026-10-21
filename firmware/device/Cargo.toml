@@ -1,15 +1,15 @@
 [package]
-name = "gcal-device"
+name = "stratumzero-device"
 version = "0.1.0"
 edition = "2021"
-description = "ESP32-S2 firmware for the GPS optical time calibrator (ESP-IDF std)"
+description = "ESP32-S2 firmware for the StratumZero (ESP-IDF std)"
 license = "MIT"
 
 # Separate workspace: built with the Xtensa `esp` toolchain and build-std.
 [workspace]
 
 [[bin]]
-name = "gcal-device"
+name = "stratumzero-device"
 harness = false
 
 [features]
@@ -34,8 +34,8 @@ opt-level = "z"
 [dependencies]
 log = "0.4"
 esp-idf-svc = { version = "0.53" }
-gcal-core = { path = "../core" }
-gcal-services = { path = "../services" }
+stratumzero-core = { path = "../core" }
+stratumzero-services = { path = "../services" }
 serde_json = "1"
 
 [build-dependencies]

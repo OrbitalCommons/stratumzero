@@ -1,4 +1,4 @@
-# GPS time calibrator case
+# StratumZero case
 
 Two-colour FDM case for the calibrator carrier. Source:
 `calibrator_case.dsl` (yapCAD DSL, built with the yapCAD Portal plugin). Commands: `SHELL`, `WINDOWS`, `PLATE`, `BOARD`, `PREVIEW`.

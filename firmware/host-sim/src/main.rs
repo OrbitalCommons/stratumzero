@@ -1,18 +1,18 @@
-//! Host simulator: runs the complete application (gcal-core + gcal-services)
+//! Host simulator: runs the complete application (stratumzero-core + stratumzero-services)
 //! on Linux against the simulated board, serving the same web UI, JSON API,
 //! SSE stream and NTP server as the device. Useful for API development, the
 //! smoke test and as a reference for the emulator build.
 //!
 //! ```text
-//! gcal-sim [--http 8080] [--ntp 12300] [--warmup-s 10] [--trigger-ms 2300|0]
+//! stratumzero-sim [--http 8080] [--ntp 12300] [--warmup-s 10] [--trigger-ms 2300|0]
 //!          [--acquire-ms 3000] [--no-loopback] [--ppb 37]
 //! ```
 
-use gcal_core::app::{App, AppConfig};
-use gcal_core::gpstime::{GPS_EPOCH_UNIX_S, NS_PER_S};
-use gcal_core::power;
-use gcal_core::sim::{SimBoard, SimConfig};
-use gcal_services::{http, ntp, runtime, Shared};
+use stratumzero_core::app::{App, AppConfig};
+use stratumzero_core::gpstime::{GPS_EPOCH_UNIX_S, NS_PER_S};
+use stratumzero_core::power;
+use stratumzero_core::sim::{SimBoard, SimConfig};
+use stratumzero_services::{http, ntp, runtime, Shared};
 use std::sync::{Arc, OnceLock};
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
@@ -29,7 +29,7 @@ fn arg<T: std::str::FromStr>(args: &[String], name: &str, default: T) -> T {
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.iter().any(|a| a == "-h" || a == "--help") {
-        println!("gcal-sim [--http 8080] [--ntp 12300] [--warmup-s 10] [--trigger-ms 2300|0] [--acquire-ms 3000] [--no-loopback] [--ppb 37]");
+        println!("stratumzero-sim [--http 8080] [--ntp 12300] [--warmup-s 10] [--trigger-ms 2300|0] [--acquire-ms 3000] [--no-loopback] [--ppb 37]");
         return;
     }
     let http_port: u16 = arg(&args, "--http", 8080);
@@ -54,7 +54,7 @@ fn main() {
     };
     let cfg = AppConfig {
         power: power::Config { ocxo_warmup_ms: warmup_s * 1000, ..Default::default() },
-        fw_version: concat!("gcal-sim ", env!("CARGO_PKG_VERSION")),
+        fw_version: concat!("stratumzero-sim ", env!("CARGO_PKG_VERSION")),
         hw_tag: "host-simulator",
         simulated: true,
         ..Default::default()
@@ -77,7 +77,7 @@ fn main() {
             std::process::exit(1);
         }
     });
-    eprintln!("gcal-sim: web UI http://127.0.0.1:{http_port}/  NTP udp/{ntp_port}  (warmup {warmup_s} s)");
+    eprintln!("stratumzero-sim: web UI http://127.0.0.1:{http_port}/  NTP udp/{ntp_port}  (warmup {warmup_s} s)");
     let mut board = SimBoard::new(sim);
     runtime::run(shared, &mut board, 10, |b, now| b.advance(now));
 }

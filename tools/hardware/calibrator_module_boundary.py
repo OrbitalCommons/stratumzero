@@ -5,7 +5,7 @@ J2 is +25 mm Y and H1 +12.5 mm Y. No copper/footprint placement changes.
 """
 from pathlib import Path
 import pcbnew as p
-D=Path(__file__).resolve().parents[2]/'boards/gps-time-calibrator'
+D=Path(__file__).resolve().parents[2]/'boards/stratumzero'
 b=p.LoadBoard(str(D/'calibrator.kicad_pcb'));fps={f.GetReference():f for f in b.GetFootprints()}
 x,y=(p.ToMM(v) for v in [fps['J1'].GetPosition().x,fps['J1'].GetPosition().y])
 for ref,dy in [('J2',25),('H1',12.5)]:

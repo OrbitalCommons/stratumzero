@@ -1,6 +1,11 @@
-# GPS time calibrator
+# StratumZero
 
-A GNSS-disciplined optical and electrical timing reference. A u-blox MAX-M10S
+**The clock your camera can't argue with.** StratumZero is a GNSS-disciplined
+reference clock you can point a camera at: the most precise *visual* clock we
+know how to build. In NTP terms, stratum 0 is the reference clock everything
+else is measured against; StratumZero is that reference, made visible.
+
+It is a GNSS-disciplined optical and electrical timing reference. A u-blox MAX-M10S
 receiver and a 10 MHz OCXO feed an iCE40UP5K FPGA that timestamps PPS and
 trigger edges and shows the fraction of the current UTC second as a 16-bit
 binary word on 64 front-panel LEDs, so a camera (or any external device) can
@@ -21,8 +26,8 @@ against the module.
 
 | Path | Contents |
 |---|---|
-| [`boards/gps-time-calibrator/`](boards/gps-time-calibrator/README.md) | Carrier board, KiCad 10 (2-layer, 180 × 100 mm). Schematic, PCB, libraries, fab outputs ([status](boards/gps-time-calibrator/fab/STATUS.md)), design reviews, test points, [bring-up/integration guide](boards/gps-time-calibrator/docs/integration/README.md). |
-| [`boards/gps-time-calibrator/case/`](boards/gps-time-calibrator/case/README.md) | Two-colour 3D-printed case (yapCAD DSL source, STL/3MF exports). |
+| [`boards/stratumzero/`](boards/stratumzero/README.md) | StratumZero carrier board (KiCad files keep the historical `calibrator.*` names), KiCad 10 (2-layer, 180 × 100 mm). Schematic, PCB, libraries, fab outputs ([status](boards/stratumzero/fab/STATUS.md)), design reviews, test points, [bring-up/integration guide](boards/stratumzero/docs/integration/README.md). |
+| [`boards/stratumzero/case/`](boards/stratumzero/case/README.md) | Two-colour 3D-printed case (yapCAD DSL source, STL/3MF exports). |
 | [`docs/fpga-spi-abi.md`](docs/fpga-spi-abi.md) | The FPGA ↔ ESP32 SPI register ABI shared by firmware and gateware. |
 | [`firmware/`](firmware/README.md) | Rust firmware for the ESP32-S2: bring-up state machine, FPGA loader, GNSS (UBX) handling, web UI, HTTP API, NTP server, emulator support. |
 | [`gateware/`](gateware/README.md) | Verilog for the iCE40UP5K: 64-bit timebase, PPS/trigger capture FIFO, optical word display, trigger-out scheduler, SPI slave. |
@@ -37,12 +42,12 @@ against the module.
 The board is set up for the
 [kicadmium](https://github.com/meawoppl/agent-portal-plugins/tree/main/kicadmium)
 Agent Portal plugin: [`.kicad-pcb.json`](.kicad-pcb.json) declares the
-`gps-time-calibrator` project and [`AGENTS.md`](AGENTS.md) has the setup.
+`stratumzero` project and [`AGENTS.md`](AGENTS.md) has the setup.
 
 ```sh
 git submodule update --init
-agent-portal plugin open kicadmium        # add ?project=gps-time-calibrator
-kicadmium kct -- lint run boards/gps-time-calibrator/calibrator.kicad_pcb --format json > /tmp/lint.json
+agent-portal plugin open kicadmium        # add ?project=stratumzero
+kicadmium kct -- lint run boards/stratumzero/calibrator.kicad_pcb --format json > /tmp/lint.json
 python3 tools/hardware/calibrator_export.py --published   # fab policy after a workbench publish
 ```
 
@@ -51,7 +56,12 @@ python3 tools/hardware/calibrator_export.py --published   # fab policy after a w
 Split out of [meawoppl/bp-test](https://github.com/meawoppl/bp-test) with
 history preserved for the calibrator paths (including the 24 unpushed commits
 of the `gps-calibrator-drc-fixes` branch, which this repo now carries).
-Tag `gps-calibrator-rfc-v1` marks the earlier RFC snapshot.
+Tag `gps-calibrator-rfc-v1` marks the earlier RFC snapshot. The project was
+renamed from "GPS time calibrator" to StratumZero on 2026-10-20 (GitHub
+redirects `OrbitalCommons/gps-time-calibrator`). Internal identifiers kept on
+purpose: KiCad file names (`calibrator.kicad_*`), `tools/hardware/calibrator_*.py`,
+fab output names, the FPGA ABI `ID` value `0x4743414C` ("GCAL"), and the
+silkscreen on the already-ordered beta boards.
 
 ## Open issues for beta bring-up and the next revision
 
@@ -64,7 +74,7 @@ Tag `gps-calibrator-rfc-v1` marks the earlier RFC snapshot.
   has ~170 KB usable: profile with `GET /api/system` on the beta board and trim
   buffers (`firmware/README.md`).
 - **Back-power paths** at boot (GPIO43 into the unpowered GPS RXD, LED_OE_N
-  pull-up into +3V3_LOGIC): scope at cold boot (`boards/gps-time-calibrator/fab/STATUS.md`).
+  pull-up into +3V3_LOGIC): scope at cold boot (`boards/stratumzero/fab/STATUS.md`).
 - **Holdover display**: the display blanks without PPS; holdover phase
   correction via `PHASE_ADJ` is not implemented yet.
 

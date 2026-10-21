@@ -1,5 +1,5 @@
 //! MAX-M10S startup profile, transcribed from
-//! `boards/gps-time-calibrator/docs/integration/m10-startup-commands.json`
+//! `boards/stratumzero/docs/integration/m10-startup-commands.json`
 //! (copied to `core/data/`). A unit test regenerates every SET and readback
 //! frame from this table and compares byte-for-byte with the JSON, so the two
 //! cannot drift apart silently.

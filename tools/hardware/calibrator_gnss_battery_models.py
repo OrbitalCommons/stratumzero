@@ -13,7 +13,7 @@ from pathlib import Path
 import math, random
 import cadquery as cq
 
-D = Path(__file__).resolve().parents[2] / 'boards/gps-time-calibrator/3dmodels'
+D = Path(__file__).resolve().parents[2] / 'boards/stratumzero/3dmodels'
 GOLD = cq.Color(.83, .69, .22)
 TIN = cq.Color(.58, .59, .61)
 NICKEL = cq.Color(.66, .67, .69)

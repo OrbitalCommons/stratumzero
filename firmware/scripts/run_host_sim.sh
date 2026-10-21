@@ -4,4 +4,4 @@
 set -euo pipefail
 . "$(dirname "$0")/env.sh"
 cd "$FW_DIR"
-cargo run --release -p gcal-sim -- "$@"
+cargo run --release -p stratumzero-sim -- "$@"

@@ -22,7 +22,7 @@ same ESP-IDF v5.5.5, same `esp-idf-svc`/lwIP/Wi-Fi APIs). The device crate is
 built unchanged for `xtensa-esp32s3-espidf` with `--features sim`:
 
 - `sim` replaces only the HAL (`device/src/board.rs`) with
-  `gcal_core::sim::SimBoard`: a register-level model of the gateware (it decodes
+  `stratumzero_core::sim::SimBoard`: a register-level model of the gateware (it decodes
   the exact SPI ABI byte stream, models the FIFO, watchdog, trigger scheduler,
   10 MHz timebase, 2-tick input capture latency and timebase reset on clock
   loss), a UBX-level MAX-M10S (MON-VER, VALSET/ACK/NAK, VALGET, baud changes,
@@ -44,7 +44,7 @@ loader sequence itself is unit-tested against a mock port in `core/src/ice40.rs`
 
 `scripts/emu_smoke.sh`:
 
-1. boots `build/gcal-emu-esp32s3-merged.bin` (bootloader + `partitions_4mb.csv` + app),
+1. boots `build/stratumzero-emu-esp32s3-merged.bin` (bootloader + `partitions_4mb.csv` + app),
 2. the firmware joins the emulator's soft AP `myssid` (WPA3-SAE negotiated), gets
    192.168.4.2 by DHCP,
 3. host `127.0.0.1:18080` → device `:80` and `127.0.0.1:12300/udp` → device `:123`,

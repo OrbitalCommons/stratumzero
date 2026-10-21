@@ -1,7 +1,7 @@
 # Beta bring-up, validation and acceptance test plan
 
-Scope: the beta GPS time calibrator boards (JLCPCB order of 2026-10-14, see
-`boards/gps-time-calibrator/fab/STATUS.md`) with module v1 (ESP32-S2FH4 +
+Scope: the beta StratumZero boards (JLCPCB order of 2026-10-14, see
+`boards/stratumzero/fab/STATUS.md`) with module v1 (ESP32-S2FH4 +
 iCE40UP5K), Y1 AOC97FAJC-10.0000, the OLED, the ML1220 in BT1, and the
 3D-printed case.
 

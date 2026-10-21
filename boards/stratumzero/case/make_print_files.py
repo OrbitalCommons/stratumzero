@@ -2,7 +2,7 @@
 """Write print-ready 3MF/STL files for the calibrator case.
 
 Run in the yapCAD plugin environment after exporting STLs:
-  bin/yapcad tool --cwd REPO -- boards/gps-time-calibrator/case/make_print_files.py
+  bin/yapcad tool --cwd REPO -- boards/stratumzero/case/make_print_files.py
 
 Inputs: case/stl/*.stl (model frame). Outputs in case/export/:
 - calibrator_case_front_shell.3mf: shell (dark) + windows (clear) as ONE
@@ -69,9 +69,9 @@ plate = load('calibrator_case_backplate_dark.stl'); plate.apply_translation([-pl
 
 write_3mf(OUT / 'calibrator_case_front_shell.3mf',
           [(shell, 'shell', '#2B2E36FF', 'dark PETG'), (windows, 'windows', '#73D9FFFF', 'clear PETG')],
-          'GPS calibrator case - shell + clear windows')
+          'StratumZero case - shell + clear windows')
 write_3mf(OUT / 'calibrator_case_backplate.3mf', [(plate, 'back plate', '#43464FFF', 'dark PETG')],
-          'GPS calibrator case - back plate')
+          'StratumZero case - back plate')
 shell.export(OUT / 'calibrator_case_shell_dark_print.stl')
 windows.export(OUT / 'calibrator_case_windows_clear_print.stl')
 plate.export(OUT / 'calibrator_case_backplate_dark_print.stl')

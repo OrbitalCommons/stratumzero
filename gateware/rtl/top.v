@@ -1,5 +1,5 @@
-// GPS time calibrator gateware, iCE40UP5K-SG48.
-// Register ABI: docs/fpga-spi-abi.md v1.0. Pins: boards/gps-time-calibrator/
+// StratumZero gateware, iCE40UP5K-SG48.
+// Register ABI: docs/fpga-spi-abi.md v1.0. Pins: boards/stratumzero/
 // docs/integration/calibrator.pcf (port names below match it).
 //
 // Clock domains

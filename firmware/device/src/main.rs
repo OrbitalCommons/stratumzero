@@ -1,7 +1,7 @@
-//! GPS optical time calibrator firmware, ESP32-S2FH4 + iCE40UP5K module v1.
+//! StratumZero firmware, ESP32-S2FH4 + iCE40UP5K module v1.
 //!
 //! Threads:
-//! - main: BOOT_SAFE pin latch, then the 10 ms control loop (`gcal_services::runtime`)
+//! - main: BOOT_SAFE pin latch, then the 10 ms control loop (`stratumzero_services::runtime`)
 //!   which owns every bus (FPGA SPI, PD/OLED I2C, GPS UART, ADC);
 //! - wifi: STA / fallback AP management;
 //! - http: web UI + JSON API + SSE (bounded worker threads);
@@ -17,9 +17,9 @@ mod wifi;
 use esp_idf_svc::eventloop::EspSystemEventLoop;
 use esp_idf_svc::hal::peripherals::Peripherals;
 use esp_idf_svc::nvs::EspDefaultNvsPartition;
-use gcal_core::app::{App, AppConfig};
-use gcal_core::power;
-use gcal_services::{http, ntp, runtime, Shared};
+use stratumzero_core::app::{App, AppConfig};
+use stratumzero_core::power;
+use stratumzero_services::{http, ntp, runtime, Shared};
 use std::sync::Arc;
 
 /// FPGA image for this application build (see build.rs; may be an empty placeholder).
@@ -41,7 +41,7 @@ fn main() {
     #[cfg(not(feature = "sim"))]
     let mut hw = board::EspBoard::new();
     esp_idf_svc::log::EspLogger::initialize_default();
-    log::info!("gcal firmware {} ({}) bitstream {} bytes from {}", env!("CARGO_PKG_VERSION"), env!("GCAL_GIT"), BITSTREAM.len(), env!("GCAL_BITSTREAM_SOURCE"));
+    log::info!("stratumzero firmware {} ({}) bitstream {} bytes from {}", env!("CARGO_PKG_VERSION"), env!("SZ_GIT"), BITSTREAM.len(), env!("SZ_BITSTREAM_SOURCE"));
     if cfg!(feature = "sim") {
         log::warn!("SIMULATED HARDWARE BUILD: carrier GPIOs are not driven");
     }
@@ -53,7 +53,7 @@ fn main() {
 
     let cfg = AppConfig {
         power: power::Config { ocxo_warmup_ms: if cfg!(feature = "sim") { 10_000 } else { 180_000 }, ..Default::default() },
-        fw_version: concat!("gcal-device ", env!("CARGO_PKG_VERSION"), "+", env!("GCAL_GIT")),
+        fw_version: concat!("stratumzero-device ", env!("CARGO_PKG_VERSION"), "+", env!("SZ_GIT")),
         hw_tag: if cfg!(feature = "sim") { "simulated (emulator)" } else { "gps-calibrator-rfc-v1 / ESP32-S2FH4+iCE40UP5K v1" },
         bitstream: BITSTREAM,
         simulated: cfg!(feature = "sim"),
@@ -107,9 +107,9 @@ fn main() {
 
     #[cfg(feature = "sim")]
     {
-        use gcal_core::gpstime::{GPS_EPOCH_UNIX_S, NS_PER_S};
-        use gcal_core::sim::{SimBoard, SimConfig};
-        let build_unix: i64 = env!("GCAL_BUILD_UNIX").parse().unwrap_or(1_792_000_000);
+        use stratumzero_core::gpstime::{GPS_EPOCH_UNIX_S, NS_PER_S};
+        use stratumzero_core::sim::{SimBoard, SimConfig};
+        let build_unix: i64 = env!("SZ_BUILD_UNIX").parse().unwrap_or(1_792_000_000);
         let sim = SimConfig { gps_ns_at_boot: (build_unix - GPS_EPOCH_UNIX_S + 18) * NS_PER_S, ..Default::default() };
         let mut board = SimBoard::new(sim);
         runtime::run(shared, &mut board, 10, |b, now| b.advance(now));

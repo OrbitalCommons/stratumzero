@@ -4,7 +4,7 @@ Requires pcbnew and shapely. A 0.05 mm margin around the drill is included.
 """
 import json,hashlib
 from pathlib import Path
-D=Path(__file__).resolve().parents[2]/"boards/gps-time-calibrator"
+D=Path(__file__).resolve().parents[2]/"boards/stratumzero"
 findings=[]
 import pcbnew as p
 from shapely.geometry import Polygon,Point

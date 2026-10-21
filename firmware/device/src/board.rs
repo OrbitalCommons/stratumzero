@@ -17,8 +17,8 @@
 use core::ffi::c_void;
 use core::ptr;
 use esp_idf_svc::sys::*;
-use gcal_core::hal::{BusError, Hal};
-use gcal_core::ice40::{self, Ice40Port, LoadError, LoadReport};
+use stratumzero_core::hal::{BusError, Hal};
+use stratumzero_core::ice40::{self, Ice40Port, LoadError, LoadReport};
 use std::sync::atomic::{AtomicU32, Ordering};
 
 pub const PIN_OLED_SDA: i32 = 1;
@@ -220,7 +220,7 @@ impl EspBoard {
         }
 
         // HUSB238 status bus (always-on VBUS-divider pull-ups)
-        let pd = I2cBus::new(0, PIN_PD_SDA, PIN_PD_SCL, &[gcal_core::pd::I2C_ADDR]).map_err(|e| log::error!("PD I2C init: {e:?}")).ok();
+        let pd = I2cBus::new(0, PIN_PD_SDA, PIN_PD_SCL, &[stratumzero_core::pd::I2C_ADDR]).map_err(|e| log::error!("PD I2C init: {e:?}")).ok();
 
         // ADC1_CH2 for the eFuse current mirror (~0..0.6 V): 2.5 dB attenuation
         let mut adc: adc_oneshot_unit_handle_t = ptr::null_mut();
@@ -331,7 +331,7 @@ impl Hal for EspBoard {
     }
 
     fn pd_read(&mut self, reg: u8) -> Result<u8, BusError> {
-        let dev = self.pd.as_ref().and_then(|b| b.dev(gcal_core::pd::I2C_ADDR)).ok_or(BusError(ESP_ERR_INVALID_STATE))?;
+        let dev = self.pd.as_ref().and_then(|b| b.dev(stratumzero_core::pd::I2C_ADDR)).ok_or(BusError(ESP_ERR_INVALID_STATE))?;
         let mut v = [0u8; 1];
         err(unsafe { i2c_master_transmit_receive(dev, &reg, 1, v.as_mut_ptr(), 1, I2C_TIMEOUT_MS) })?;
         Ok(v[0])
@@ -470,7 +470,7 @@ impl Hal for EspBoard {
     fn display_bus_enable(&mut self, on: bool) -> Result<(), BusError> {
         if on {
             if self.disp.is_none() {
-                self.disp = Some(I2cBus::new(1, PIN_OLED_SDA, PIN_OLED_SCL, &[gcal_core::oled::ADDR, gcal_core::display::DAC_ADDR])?);
+                self.disp = Some(I2cBus::new(1, PIN_OLED_SDA, PIN_OLED_SCL, &[stratumzero_core::oled::ADDR, stratumzero_core::display::DAC_ADDR])?);
             }
         } else {
             if let Some(b) = self.disp.take() {

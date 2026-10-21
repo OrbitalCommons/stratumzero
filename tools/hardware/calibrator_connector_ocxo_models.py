@@ -2,7 +2,7 @@
 """Normalize downloaded HRO CAD and construct drawing-derived AOC97 10 MHz model."""
 from pathlib import Path
 import cadquery as cq
-D=Path(__file__).resolve().parents[2]/'boards/gps-time-calibrator/3dmodels'
+D=Path(__file__).resolve().parents[2]/'boards/stratumzero/3dmodels'
 # Original has X 0..8.94 and insertion axis -Z. Pegs become (+/-2.89,+2.6)
 # in model axes, corresponding to footprint (+/-2.89,-2.6).
 u=cq.importers.importStep(str(D/'vendor/HRO_TYPE-C-31-M-12_original.step'))

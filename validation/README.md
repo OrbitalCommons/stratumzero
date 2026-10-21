@@ -1,4 +1,4 @@
-# GPS time calibrator: validation, test and calibration plan
+# StratumZero: validation, test and calibration plan
 
 The plan for beta bring-up and timing validation of the GPS optical time
 calibrator: MAX-M10S GNSS, AOC97 10 MHz OCXO, iCE40 timestamping, a 4 × 16 LED

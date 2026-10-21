@@ -670,36 +670,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "gcal-core"
-version = "0.1.0"
-dependencies = [
- "libm",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "gcal-device"
-version = "0.1.0"
-dependencies = [
- "embuild",
- "esp-idf-svc",
- "gcal-core",
- "gcal-services",
- "log",
- "serde_json",
-]
-
-[[package]]
-name = "gcal-services"
-version = "0.1.0"
-dependencies = [
- "gcal-core",
- "log",
- "serde_json",
-]
-
-[[package]]
 name = "getrandom"
 version = "0.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1242,6 +1212,36 @@ name = "stable_deref_trait"
 version = "1.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6ce2be8dc25455e1f91df71bfa12ad37d7af1092ae736f3a6cd0e37bc7810596"
+
+[[package]]
+name = "stratumzero-core"
+version = "0.1.0"
+dependencies = [
+ "libm",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "stratumzero-device"
+version = "0.1.0"
+dependencies = [
+ "embuild",
+ "esp-idf-svc",
+ "log",
+ "serde_json",
+ "stratumzero-core",
+ "stratumzero-services",
+]
+
+[[package]]
+name = "stratumzero-services"
+version = "0.1.0"
+dependencies = [
+ "log",
+ "serde_json",
+ "stratumzero-core",
+]
 
 [[package]]
 name = "strum"

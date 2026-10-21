@@ -6,7 +6,7 @@ if '--rebuild-unrouted' not in sys.argv:
 
 from pathlib import Path
 import pcbnew as p,json,math
-R=Path(__file__).resolve().parents[2];D=R/'boards/gps-time-calibrator';b=p.LoadBoard(str(D/'calibrator.kicad_pcb'));fp={f.GetReference():f for f in b.GetFootprints()};mm=p.FromMM;v=lambda x,y:p.VECTOR2I(mm(x),mm(y));xy=lambda a:(p.ToMM(a.x),p.ToMM(a.y))
+R=Path(__file__).resolve().parents[2];D=R/'boards/stratumzero';b=p.LoadBoard(str(D/'calibrator.kicad_pcb'));fp={f.GetReference():f for f in b.GetFootprints()};mm=p.FromMM;v=lambda x,y:p.VECTOR2I(mm(x),mm(y));xy=lambda a:(p.ToMM(a.x),p.ToMM(a.y))
 def pad(r,n):return next(a for a in fp[r].Pads() if a.GetNumber()==str(n))
 def pos(r,n):return xy(pad(r,n).GetPosition())
 def route(n,pts,layer=p.F_Cu,width=.25):

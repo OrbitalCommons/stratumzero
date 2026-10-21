@@ -2,7 +2,7 @@
 """Checked, repeatable calibrator fabrication and assembly export."""
 from pathlib import Path
 import csv, subprocess, tempfile, zipfile, shutil, hashlib, json
-R=Path(__file__).resolve().parents[2];D=R/'boards/gps-time-calibrator';F=D/'fab';P=D/'calibrator.kicad_pcb';S=D/'calibrator.kicad_sch'
+R=Path(__file__).resolve().parents[2];D=R/'boards/stratumzero';F=D/'fab';P=D/'calibrator.kicad_pcb';S=D/'calibrator.kicad_sch'
 def run(*args): subprocess.run(list(map(str,args)),check=True)
 # Publish native outputs through the plugin, then apply this carrier's assembly policy.
 # --published finalizes an already published, source-matching build without rerunning it.
@@ -14,7 +14,7 @@ def plugin_base():
  return f'http://127.0.0.1:{m.group(1)}/api/build/'
 base=plugin_base() if '--published' not in sys.argv else None
 def api(endpoint, post=False):
- req=urllib.request.Request(base+endpoint+'?project=gps-time-calibrator',method='POST' if post else 'GET')
+ req=urllib.request.Request(base+endpoint+'?project=stratumzero',method='POST' if post else 'GET')
  with urllib.request.urlopen(req,timeout=60) as response:return json.load(response)
 if '--published' not in sys.argv:
  api('run',True)

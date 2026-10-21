@@ -1,4 +1,4 @@
-# GPS calibrator integration and bring-up
+# StratumZero integration and bring-up
 
 Hardware baseline: **`gps-calibrator-rfc-v1` / `1222536`**, 2026-09-27.
 Use the ordered **ESP32-S2FH4 + iCE40UP5K-SG48 module v1**, not an ESP32-C3.

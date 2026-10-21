@@ -2,7 +2,7 @@
 //! wakes HTTP long-polls / SSE streams when data changes.
 
 use crate::Shared;
-use gcal_core::hal::Hal;
+use stratumzero_core::hal::Hal;
 use std::sync::Arc;
 use std::time::Duration;
 

@@ -2,7 +2,7 @@
 """Single-sheet, visibly wired calibrator schematic from the audited circuit contract."""
 from pathlib import Path
 import json,uuid,re,math
-R=Path(__file__).resolve().parents[2];D=R/'boards/gps-time-calibrator';parts=json.loads((D/'docs/circuit.json').read_text())
+R=Path(__file__).resolve().parents[2];D=R/'boards/stratumzero';parts=json.loads((D/'docs/circuit.json').read_text())
 uid=lambda s:str(uuid.uuid5(uuid.NAMESPACE_URL,'bp-calibrator-a/'+s));q=lambda s:json.dumps(str(s),ensure_ascii=False);items=[];symbols={};pins={};count=0
 E=lambda size=1.27,justify='':f'(effects (font (size {size} {size})) '+(f'(justify {justify})' if justify else '')+')'
 def prop(k,val,x,y,hide=False):return f'(property {q(k)} {q(val)} (at {x} {y} 0) {E()}'+(' (hide yes)' if hide else '')+')'
@@ -506,7 +506,7 @@ def normalize_wires():
 normalize_wires()
 def save():
  lib=''.join(s.replace('(symbol "'+n+'"','(symbol "Calibrator:'+n+'"',1) for n,s in symbols.items())
- (D/'calibrator.kicad_sch').write_text(f'(kicad_sch (version 20250114) (generator "eeschema") (uuid "{uid("root")}") (paper "A1") (title_block (title "GPS optical time calibrator / module v1 carrier") (rev "A draft") (company "bp-test")) (lib_symbols '+lib+') '+''.join(items)+')\n')
+ (D/'calibrator.kicad_sch').write_text(f'(kicad_sch (version 20250114) (generator "eeschema") (uuid "{uid("root")}") (paper "A1") (title_block (title "StratumZero / module v1 carrier") (rev "A draft") (company "bp-test")) (lib_symbols '+lib+') '+''.join(items)+')\n')
  (D/'Calibrator.kicad_sym').write_text('(kicad_symbol_lib (version 20250114) (generator "kicad_symbol_editor") '+''.join(symbols.values())+')\n')
 save()
 # Footprint positions, nets and tracks stay unchanged; only hierarchy paths flatten.

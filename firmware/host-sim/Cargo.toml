@@ -1,10 +1,10 @@
 [package]
-name = "gcal-sim"
+name = "stratumzero-sim"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 [dependencies]
-gcal-core = { path = "../core" }
-gcal-services = { path = "../services" }
+stratumzero-core = { path = "../core" }
+stratumzero-services = { path = "../services" }
 log = { workspace = true }

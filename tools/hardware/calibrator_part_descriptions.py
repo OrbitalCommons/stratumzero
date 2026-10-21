@@ -14,7 +14,7 @@ import sys
 
 import pcbnew
 
-BOARD = "boards/gps-time-calibrator/calibrator.kicad_pcb"
+BOARD = "boards/stratumzero/calibrator.kicad_pcb"
 
 FIXED = {
     # Connectors, module interface and mechanics

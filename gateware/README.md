@@ -1,4 +1,4 @@
-# GPS time calibrator gateware (iCE40UP5K-SG48)
+# StratumZero gateware (iCE40UP5K-SG48)
 
 Verilog for the calibrator FPGA: a free-running 64-bit OCXO timebase, PPS and
 trigger timestamping into an event FIFO, the 16-bit optical time word, a
@@ -9,7 +9,7 @@ tick-scheduled trigger output, and the SPI register interface to the ESP32-S2.
 - **Deviations and clarifications:** [`ABI-NOTES.md`](ABI-NOTES.md). Read
   this before writing firmware. In short, `TICK_HZ` is **10 MHz**: the UP5K
   PLL cannot be used while GPS_PPS sits on ball 35.
-- **Pins:** [`../boards/gps-time-calibrator/docs/integration/calibrator.pcf`](../boards/gps-time-calibrator/docs/integration/calibrator.pcf),
+- **Pins:** [`../boards/stratumzero/docs/integration/calibrator.pcf`](../boards/stratumzero/docs/integration/calibrator.pcf),
   used unmodified. Clock constraints are in `constraints/timing.pcf`.
 
 ```
@@ -190,7 +190,7 @@ There is no configuration flash on module v1. The ESP application embeds
 `build/top.bin` and configures the FPGA's volatile SRAM on every boot, using the
 Affogato `ice40` component (`fpga_loader_load_from_rom`). See the
 integration notes in
-[`affogato.md`](../boards/gps-time-calibrator/docs/integration/affogato.md).
+[`affogato.md`](../boards/stratumzero/docs/integration/affogato.md).
 
 1. Keep switched loads off. LED_OE_N is pulled high by R140 while the FPGA is
    unconfigured.

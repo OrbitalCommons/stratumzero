@@ -4,7 +4,7 @@
   "audit_version": "quality/v2-nearest-decoupler",
   "source": "calibrator.kicad_pcb",
   "profile": {
-    "path": "boards/gps-time-calibrator/pcb-profile.yaml",
+    "path": "boards/stratumzero/pcb-profile.yaml",
     "name": "meawoppl-default+gps-time-calibrator",
     "sha256": "360097f712ac5dae13245160567855b68c5ee286a6692cc708bf453c050fafc5"
   },
@@ -16,7 +16,7 @@
         "command": [
           "kct",
           "check",
-          "/home/meawoppl/repos/bp-test/boards/gps-time-calibrator/calibrator.kicad_pcb",
+          "/home/meawoppl/repos/bp-test/boards/stratumzero/calibrator.kicad_pcb",
           "--format",
           "json",
           "--drc-only",
@@ -25,14 +25,14 @@
         ],
         "code": 2,
         "parsed": true,
-        "stderr": "t/boards/gps-time-calibrator/output/net_class_map.json\n  /home/meawoppl/repos/bp-test/boards/output/calibrator.net_class_map.json\n  /home/meawoppl/repos/bp-test/boards/output/net_class_map.json\nPass one explicitly with --net-class-map, or place it at one of the paths above, to validate length-match skew.\nWARNING: path_ampacity is INACTIVE without --current-paths and will silently pass. No sidecar was found at any of:\n  /home/meawoppl/repos/bp-test/boards/gps-time-calibrator/calibrator.current_paths.json\n  /home/meawoppl/repos/bp-test/boards/gps-time-calibrator/current_paths.json\n  /home/meawoppl/repos/bp-test/boards/gps-time-calibrator/output/calibrator.current_paths.json\n  /home/meawoppl/repos/bp-test/boards/gps-time-calibrator/output/current_paths.json\n  /home/meawoppl/repos/bp-test/boards/output/calibrator.current_paths.json\n  /home/meawoppl/repos/bp-test/boards/output/current_paths.json\nPass one explicitly with --current-paths, or place it at one of the paths above, to validate declared branch current paths.\n[INFO] design rules: jlcpcb 2-layer profile (explicit --mfr fab-capability check; project minima from calibrator.kicad_pro not applied -- omit --mfr to check against them)\n"
+        "stderr": "t/boards/stratumzero/output/net_class_map.json\n  /home/meawoppl/repos/bp-test/boards/output/calibrator.net_class_map.json\n  /home/meawoppl/repos/bp-test/boards/output/net_class_map.json\nPass one explicitly with --net-class-map, or place it at one of the paths above, to validate length-match skew.\nWARNING: path_ampacity is INACTIVE without --current-paths and will silently pass. No sidecar was found at any of:\n  /home/meawoppl/repos/bp-test/boards/stratumzero/calibrator.current_paths.json\n  /home/meawoppl/repos/bp-test/boards/stratumzero/current_paths.json\n  /home/meawoppl/repos/bp-test/boards/stratumzero/output/calibrator.current_paths.json\n  /home/meawoppl/repos/bp-test/boards/stratumzero/output/current_paths.json\n  /home/meawoppl/repos/bp-test/boards/output/calibrator.current_paths.json\n  /home/meawoppl/repos/bp-test/boards/output/current_paths.json\nPass one explicitly with --current-paths, or place it at one of the paths above, to validate declared branch current paths.\n[INFO] design rules: jlcpcb 2-layer profile (explicit --mfr fab-capability check; project minima from calibrator.kicad_pro not applied -- omit --mfr to check against them)\n"
       },
       {
         "command": [
           "kct",
           "-q",
           "detect-mistakes",
-          "/home/meawoppl/repos/bp-test/boards/gps-time-calibrator/calibrator.kicad_pcb",
+          "/home/meawoppl/repos/bp-test/boards/stratumzero/calibrator.kicad_pcb",
           "--format",
           "json"
         ],

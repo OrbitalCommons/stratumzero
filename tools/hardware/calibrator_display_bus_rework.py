@@ -8,13 +8,13 @@ if '--apply' not in sys.argv:raise SystemExit('Historical baseline-only reroute.
 base='bd7a337'; root=pathlib.Path(__file__).resolve().parents[2]
 import os
 os.chdir(root)
-d=pathlib.Path('boards/gps-time-calibrator');t=pathlib.Path('tmp/calibrator-display-bus');t.mkdir(parents=True,exist_ok=True)
+d=pathlib.Path('boards/stratumzero');t=pathlib.Path('tmp/calibrator-display-bus');t.mkdir(parents=True,exist_ok=True)
 baseline=subprocess.check_output(['git','show',base+':'+str(d/'calibrator.kicad_pcb')])
 assert (d/'calibrator.kicad_pcb').read_bytes()==baseline, 'Refusing to overwrite newer PCB edits'
 for name in ['calibrator.kicad_pcb','calibrator.kicad_pro','calibrator.kicad_dru','docs/circuit.json','docs/display-map.json']:
  dest={'docs/circuit.json':'circuit-start.json','docs/display-map.json':'display-start.json'}.get(name,name.replace('calibrator.','start.'))
  (t/dest).write_bytes(subprocess.check_output(['git','show',base+':'+str(d/name)]))
-D=pathlib.Path('boards/gps-time-calibrator');T=pathlib.Path('tmp/calibrator-display-bus');b=p.LoadBoard(str(T/'start.kicad_pcb'));parts=json.loads((T/'circuit-start.json').read_text());display=json.loads((T/'display-start.json').read_text());mm=p.FromMM
+D=pathlib.Path('boards/stratumzero');T=pathlib.Path('tmp/calibrator-display-bus');b=p.LoadBoard(str(T/'start.kicad_pcb'));parts=json.loads((T/'circuit-start.json').read_text());display=json.loads((T/'display-start.json').read_text());mm=p.FromMM
 fps={f.GetReference():f for f in b.GetFootprints()};xy=lambda v:(p.ToMM(v.x),p.ToMM(v.y))
 def pad(r,n):return next(q for q in fps[r].Pads() if q.GetNumber()==str(n))
 def pt(r,n):return xy(pad(r,n).GetPosition())

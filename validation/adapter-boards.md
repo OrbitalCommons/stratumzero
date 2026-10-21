@@ -5,7 +5,7 @@ the DUT's specific levels or timing make generic parts unsuitable.
 
 **Part numbers.**
 - LCSC numbers marked **(proj)** are taken from this project's own JLCPCB BOM
-  (`boards/gps-time-calibrator/fab/jlcpcb/BOM_calibrator.csv`). They were already
+  (`boards/stratumzero/fab/jlcpcb/BOM_calibrator.csv`). They were already
   used and assembled on the DUT, so their footprints and libraries exist in
   `Calibrator.pretty` / `Calibrator.kicad_sym`.
 - Everything else is marked **(select)** and needs a part number and stock check
@@ -282,7 +282,7 @@ SMA shells (`docs/testpoints.md`).
   - A 2-layer PCB at the carrier outline, located on the four corner holes H2
     (24, 14), H3 (196, 14), H4 (24, 106), H5 (196, 106) with M3 standoffs.
   - P75-class spring probes at the TP coordinates in
-    `boards/gps-time-calibrator/docs/testpoints.csv`, generated directly from
+    `boards/stratumzero/docs/testpoints.csv`, generated directly from
     that file.
   - A ground spring onto each SMA flange.
   - A 2 × 13 header to a logic analyser or scope breakout.

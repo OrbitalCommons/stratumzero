@@ -2,11 +2,11 @@
 """Reproduce the two-layer JLCPCB coated grounded-coplanar sweep (geometry only, no PCB upload).
 
 Assumes 1.6 mm two-layer FR4: ~1.53 mm dielectric, Er 4.5, 35 um copper. Writes
-boards/gps-time-calibrator/docs/rf/gps-feed-jlc-2layer.json. Requires websocket-client.
+boards/stratumzero/docs/rf/gps-feed-jlc-2layer.json. Requires websocket-client.
 """
 import websocket,urllib.request,json,uuid,hashlib
 from pathlib import Path
-D=Path(__file__).resolve().parents[2]/'boards/gps-time-calibrator/docs/rf';uid=uuid.uuid4().hex
+D=Path(__file__).resolve().parents[2]/'boards/stratumzero/docs/rf';uid=uuid.uuid4().hex
 ws=websocket.create_connection('wss://tools.jlc.com/jlcTools/webSocket/'+uid,timeout=25)
 def z(H,Er,W,gap,T=.035):
     p={'dCalculateMode':3,'H1':H/.0254,'Er1':Er,'W1':W/.0254,'W2':W/.0254-.5,'G1':40,'D1':gap/.0254,'T1':T/.0254,'C1':1.2,'C2':.6,'CEr':3.8,'isLinkComputingMode':False,'W2LinkW1Incr':.5,'ZoTol':.5}

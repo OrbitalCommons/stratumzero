@@ -1,7 +1,7 @@
 module calibrator_case
 
-# Two-colour 3D-printed case for the GPS time calibrator carrier
-# (boards/gps-time-calibrator, 180 x 100 mm, 1.6 mm two-layer).
+# Two-colour 3D-printed case for the StratumZero carrier
+# (boards/stratumzero, 180 x 100 mm, 1.6 mm two-layer).
 #
 # Frame: board coordinates with Y flipped (X = KiCad x, Y = -KiCad y), so the
 # top view matches KiCad. Z = 0 is the board top surface; the board occupies

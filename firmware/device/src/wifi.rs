@@ -1,6 +1,6 @@
 //! Wi-Fi: station mode with credentials from NVS (or build-time defaults
-//! `GCAL_WIFI_SSID` / `GCAL_WIFI_PASS`), falling back to an access point
-//! `GCAL-xxxxxx` (WPA2, password `GCAL_AP_PASS` or "calibrator") that serves
+//! `SZ_WIFI_SSID` / `SZ_WIFI_PASS`), falling back to an access point
+//! `StratumZero-xxxxxx` (WPA2, password `SZ_AP_PASS` or "stratumzero") that serves
 //! the same UI. Provisioning: `POST /api/wifi {"ssid":..,"password":..}`
 //! stores credentials and reboots; `POST /api/wifi {"clear":true}` forgets them.
 //!
@@ -13,12 +13,12 @@ use esp_idf_svc::hal::modem::Modem;
 use esp_idf_svc::nvs::{EspDefaultNvsPartition, EspNvs, NvsDefault};
 use esp_idf_svc::sys::{esp_restart, esp_wifi_set_max_tx_power};
 use esp_idf_svc::wifi::{AccessPointConfiguration, AuthMethod, BlockingWifi, ClientConfiguration, Configuration, EspWifi};
-use gcal_core::api::Response;
-use gcal_services::Shared;
+use stratumzero_core::api::Response;
+use stratumzero_services::Shared;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-pub const NVS_NS: &str = "gcal";
+pub const NVS_NS: &str = "stratumzero";
 /// 0.25 dBm units: 11 dBm before PD authorisation, 19.5 dBm after.
 pub const TX_POWER_LOW: i8 = 44;
 pub const TX_POWER_FULL: i8 = 78;
@@ -39,7 +39,7 @@ fn creds(nvs: &Option<Nvs>) -> Option<(String, String)> {
             }
         }
     }
-    option_env!("GCAL_WIFI_SSID").filter(|s| !s.is_empty()).map(|s| (s.to_string(), option_env!("GCAL_WIFI_PASS").unwrap_or("").to_string()))
+    option_env!("SZ_WIFI_SSID").filter(|s| !s.is_empty()).map(|s| (s.to_string(), option_env!("SZ_WIFI_PASS").unwrap_or("").to_string()))
 }
 
 fn mac_suffix() -> String {
@@ -120,8 +120,8 @@ pub fn run(mut wifi: Wifi, nvs: Option<Nvs>, shared: Arc<Shared>) {
             log::warn!("station mode failed; starting fallback AP");
         }
         // fallback access point
-        let ssid = format!("GCAL-{}", mac_suffix());
-        let pass = option_env!("GCAL_AP_PASS").unwrap_or("calibrator");
+        let ssid = format!("StratumZero-{}", mac_suffix());
+        let pass = option_env!("SZ_AP_PASS").unwrap_or("stratumzero");
         let ap = AccessPointConfiguration { ssid: ssid.as_str().try_into().unwrap_or_default(), password: pass.try_into().unwrap_or_default(), auth_method: AuthMethod::WPA2Personal, channel: 6, max_connections: 4, ..Default::default() };
         if wifi.set_configuration(&Configuration::AccessPoint(ap)).is_ok() && wifi.start().is_ok() {
             set_tx_power(TX_POWER_LOW);
@@ -143,7 +143,7 @@ pub fn run(mut wifi: Wifi, nvs: Option<Nvs>, shared: Arc<Shared>) {
 }
 
 /// `/api/wifi` and `/api/system/reboot` handler for the HTTP server.
-pub fn api(nvs: Option<Nvs>, shared: Arc<Shared>) -> gcal_services::http::Extra {
+pub fn api(nvs: Option<Nvs>, shared: Arc<Shared>) -> stratumzero_services::http::Extra {
     Arc::new(move |method: &str, path: &str, body: &[u8]| -> Option<Response> {
         let json = |status: u16, v: serde_json::Value| Some(Response { status, content_type: "application/json", body: v.to_string() });
         match (method, path) {
@@ -183,8 +183,8 @@ pub fn api(nvs: Option<Nvs>, shared: Arc<Shared>) -> gcal_services::http::Extra 
                         "heap_free": free,
                         "heap_min_free": min,
                         "heap_largest_block": largest,
-                        "ntp_requests": gcal_services::ntp::REQUESTS.load(std::sync::atomic::Ordering::Relaxed),
-                        "ntp_replies": gcal_services::ntp::REPLIES.load(std::sync::atomic::Ordering::Relaxed),
+                        "ntp_requests": stratumzero_services::ntp::REQUESTS.load(std::sync::atomic::Ordering::Relaxed),
+                        "ntp_replies": stratumzero_services::ntp::REPLIES.load(std::sync::atomic::Ordering::Relaxed),
                         "idf": "v5.5.5",
                         "chip": option_env!("MCU").unwrap_or("esp32s2"),
                         "simulated_board": cfg!(feature = "sim"),

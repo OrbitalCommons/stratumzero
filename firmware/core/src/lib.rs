@@ -1,6 +1,6 @@
-//! # gcal-core
+//! # stratumzero-core
 //!
-//! Target-independent logic for the GPS optical time calibrator firmware.
+//! Target-independent logic for the StratumZero firmware.
 //! `no_std` + `alloc`; no hardware access except through [`hal::Hal`] and
 //! [`fpga::SpiTransport`]. Everything here is unit-tested on the host.
 //!

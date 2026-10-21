@@ -1,4 +1,4 @@
-# GPS time calibrator RFC v1 — 2026-09-27
+# StratumZero RFC v1 — 2026-09-27
 
 **Review snapshot only. NOT ORDERED; ordering is on hold.**
 

@@ -8,7 +8,7 @@ if '--rebuild-unrouted' not in sys.argv:
 
 from pathlib import Path
 import pcbnew as p, json,csv,uuid,re,shutil,math
-R=Path(__file__).resolve().parents[2]; D=R/'boards/gps-time-calibrator'; M=R/'third_party/gumstick/current-df40-connectors'
+R=Path(__file__).resolve().parents[2]; D=R/'boards/stratumzero'; M=R/'third_party/gumstick/current-df40-connectors'
 for d in ['Calibrator.pretty','docs','3dmodels','fab/checks']: (D/d).mkdir(parents=True,exist_ok=True)
 uid=lambda s:str(uuid.uuid5(uuid.NAMESPACE_URL,'bp-calibrator-a/'+s))
 q=lambda s:json.dumps(str(s))

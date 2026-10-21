@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Cross-compile the ESP32-S2 firmware and write flashable images to build/.
-# Does NOT flash. Bitstream: $GCAL_BITSTREAM or ../gateware/build/top.bin,
+# Does NOT flash. Bitstream: $SZ_BITSTREAM or ../gateware/build/top.bin,
 # else an empty placeholder (pass --require-bitstream to fail instead).
 set -euo pipefail
 . "$(dirname "$0")/env.sh"
@@ -9,13 +9,13 @@ feat=()
 cd "$FW_DIR/device"
 MCU=esp32s2 cargo build --release --target xtensa-esp32s2-espidf "${feat[@]}"
 out=target/xtensa-esp32s2-espidf/release
-mkdir -p "$GCAL_BUILD_DIR"
+mkdir -p "$SZ_BUILD_DIR"
 # app image (for OTA / espflash write-bin at the ota_0 offset) and a merged full-flash image
 espflash save-image --chip esp32s2 --flash-size 4mb --partition-table partitions_4mb.csv \
-  --bootloader "$out/bootloader.bin" "$out/gcal-device" "$GCAL_BUILD_DIR/gcal-esp32s2-app.bin"
+  --bootloader "$out/bootloader.bin" "$out/stratumzero-device" "$SZ_BUILD_DIR/stratumzero-esp32s2-app.bin"
 espflash save-image --chip esp32s2 --merge --flash-size 4mb --partition-table partitions_4mb.csv \
-  --bootloader "$out/bootloader.bin" "$out/gcal-device" "$GCAL_BUILD_DIR/gcal-esp32s2-merged.bin"
-cp "$out/gcal-device" "$GCAL_BUILD_DIR/gcal-esp32s2.elf"
-ls -la "$GCAL_BUILD_DIR"
+  --bootloader "$out/bootloader.bin" "$out/stratumzero-device" "$SZ_BUILD_DIR/stratumzero-esp32s2-merged.bin"
+cp "$out/stratumzero-device" "$SZ_BUILD_DIR/stratumzero-esp32s2.elf"
+ls -la "$SZ_BUILD_DIR"
 echo "Flash (NOT run by this script):"
-echo "  espflash flash --chip esp32s2 --flash-size 4mb --partition-table device/partitions_4mb.csv --bootloader device/$out/bootloader.bin device/$out/gcal-device --monitor"
+echo "  espflash flash --chip esp32s2 --flash-size 4mb --partition-table device/partitions_4mb.csv --bootloader device/$out/bootloader.bin device/$out/stratumzero-device --monitor"

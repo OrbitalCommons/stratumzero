@@ -1,4 +1,4 @@
-# GPS optical time calibrator carrier — revision A, routed prototype
+# StratumZero carrier — revision A, routed prototype
 
 180 × 100 mm carrier for the **ordered module v1**, using the programming carrier's exact mating contacts and pad numbering. The ordered daughterboard and programmer files are unchanged. Connector-first routing is complete with clean native ERC, DRC and schematic parity. See `docs/routing-review.md` and `fab/STATUS.md` for validation scope and prototype bring-up checks.
 

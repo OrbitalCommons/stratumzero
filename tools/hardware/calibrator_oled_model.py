@@ -2,7 +2,7 @@
 """Illustrative HS OLED envelope, native KiCad axes; 3mm carrier standoff."""
 from pathlib import Path
 import cadquery as cq
-D=Path(__file__).resolve().parents[2]/'boards/gps-time-calibrator/3dmodels'
+D=Path(__file__).resolve().parents[2]/'boards/stratumzero/3dmodels'
 a=cq.Assembly(name='HS96L03W2C03_envelope')
 pcb=cq.Workplane('XY').box(27.3,27.8,1.2).translate((0,0,3.6))
 for x in [-11.65,11.65]:

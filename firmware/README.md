@@ -1,6 +1,6 @@
-# GPS time calibrator firmware (Rust, ESP32-S2)
+# StratumZero firmware (Rust, ESP32-S2)
 
-Firmware for the GPS optical time calibrator carrier (`boards/gps-time-calibrator`,
+Firmware for the StratumZero carrier (`boards/stratumzero`,
 RFC v1) with the **ESP32-S2FH4 + iCE40UP5K-SG48 module v1**. It sequences the
 power domains, configures the iCE40 from flash, configures the MAX-M10S, disciplines
 time from PPS + OCXO ticks, timestamps trigger edges, drives the optical display and
@@ -38,7 +38,7 @@ against software models of the board; see [Bring-up risks](#beta-bring-up-checkl
   (see [budget](#memory-and-flash-budget)). Timing-critical work is in the FPGA,
   so FreeRTOS latency never sets a timestamp.
 
-The timing logic itself is `no_std` (`gcal-core` builds for bare-metal targets),
+The timing logic itself is `no_std` (`stratumzero-core` builds for bare-metal targets),
 so a later move to `esp-hal` would reuse it unchanged.
 
 ### Workspace
@@ -46,7 +46,7 @@ so a later move to `esp-hal` would reuse it unchanged.
 ```
 firmware/
 ├── Cargo.toml            host workspace: core, services, host-sim
-├── core/                 gcal-core: no_std + alloc, all logic, 82 host tests
+├── core/                 stratumzero-core: no_std + alloc, all logic, 82 host tests
 │   ├── data/m10-startup-commands.json   copy of the board's receiver profile (test oracle)
 │   └── src/
 │       ├── ubx.rs        UBX framing/parser (UBX+NMEA interleaved), NAV-PVT, NAV-TIMEGPS,
@@ -70,10 +70,10 @@ firmware/
 │       ├── app.rs        orchestrator (one `poll()` per 10 ms)
 │       ├── api.rs        JSON API (transport independent)
 │       └── sim/          board / receiver / gateware models used by tests, host-sim, emulator
-├── services/             gcal-services (std): runtime loop, HTTP/SSE/long-poll server,
+├── services/             stratumzero-services (std): runtime loop, HTTP/SSE/long-poll server,
 │   └── assets/index.html  NTP server, embedded single-page UI (no external resources)
-├── host-sim/             gcal-sim: the full app on Linux against the simulated board
-├── device/               gcal-device: ESP32-S2 binary (separate workspace: esp toolchain,
+├── host-sim/             stratumzero-sim: the full app on Linux against the simulated board
+├── device/               stratumzero-device: ESP32-S2 binary (separate workspace: esp toolchain,
 │   ├── src/board.rs       build-std); raw ESP-IDF drivers for every carrier pin
 │   ├── src/wifi.rs        STA + fallback AP + provisioning
 │   ├── build.rs           embeds ../../gateware/build/top.bin (or a placeholder)
@@ -175,7 +175,7 @@ CRC-32 is reported. On the device the runtime SPI device (mode 0, 1 MHz, CS
 GPIO10) is removed, a mode-3 10 MHz half-duplex device with manual CS is used for
 configuration, then the runtime device is re-added.
 
-The bitstream is embedded by `device/build.rs` from `$GCAL_BITSTREAM`, else
+The bitstream is embedded by `device/build.rs` from `$SZ_BITSTREAM`, else
 `../gateware/build/top.bin` (currently found: 104,090 bytes), else an empty
 placeholder (FPGA_SAFE then faults on hardware with `fpga_load`; the simulator
 accepts it). `--features require-bitstream` makes a missing image a build error.
@@ -195,14 +195,14 @@ build into `~/.espressif` (~4 minutes on this host).
 |---|---|---|
 | Host tests | `scripts/test_host.sh` (`cargo test --workspace`) | **82 passed** |
 | Lint | `cargo clippy --workspace --all-targets` | 0 warnings |
-| no_std check | `cargo build -p gcal-core --target thumbv7em-none-eabihf` | builds |
+| no_std check | `cargo build -p stratumzero-core --target thumbv7em-none-eabihf` | builds |
 | Host simulator + smoke | `scripts/host_smoke.sh` | **30/30 checks** |
 | ESP32-S2 firmware | `scripts/build_device.sh` | builds; app image 1,305,344 B (66 % of a 1.875 MB OTA slot) |
 | Emulator image + smoke | `scripts/emu_build.sh && scripts/emu_smoke.sh` | **27/27 checks** in esp-emu |
 
-`scripts/build_device.sh` writes `build/gcal-esp32s2-app.bin` (app only),
-`build/gcal-esp32s2-merged.bin` (bootloader + partition table + app at their
-offsets) and `build/gcal-esp32s2.elf`. Manual equivalent:
+`scripts/build_device.sh` writes `build/stratumzero-esp32s2-app.bin` (app only),
+`build/stratumzero-esp32s2-merged.bin` (bootloader + partition table + app at their
+offsets) and `build/stratumzero-esp32s2.elf`. Manual equivalent:
 
 ```bash
 . firmware/scripts/env.sh && cd firmware/device
@@ -219,15 +219,15 @@ cd firmware/device
 # full flash via the ESP32-S2 USB (enter download mode on the programmer):
 espflash flash --chip esp32s2 --flash-size 4mb --partition-table partitions_4mb.csv \
   --bootloader target/xtensa-esp32s2-espidf/release/bootloader.bin \
-  target/xtensa-esp32s2-espidf/release/gcal-device --monitor
+  target/xtensa-esp32s2-espidf/release/stratumzero-device --monitor
 # or the merged image with esptool:
-esptool.py --chip esp32s2 write_flash 0x0 ../build/gcal-esp32s2-merged.bin
+esptool.py --chip esp32s2 write_flash 0x0 ../build/stratumzero-esp32s2-merged.bin
 ```
 
-Wi-Fi credentials: build-time defaults `GCAL_WIFI_SSID`/`GCAL_WIFI_PASS`
+Wi-Fi credentials: build-time defaults `SZ_WIFI_SSID`/`SZ_WIFI_PASS`
 (environment at build), or provision at runtime (below). Without credentials, or
-if the station fails 3×, the device starts AP `GCAL-xxxxxx` (WPA2, password
-`calibrator` or `$GCAL_AP_PASS` at build) at 192.168.71.1.
+if the station fails 3×, the device starts AP `StratumZero-xxxxxx` (WPA2, password
+`stratumzero` or `$SZ_AP_PASS` at build) at 192.168.71.1.
 
 ## Emulation
 

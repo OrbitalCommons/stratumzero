@@ -2,7 +2,7 @@
 """Drawing-derived HUSB238 DFN-10 envelope; run with tmp/models/venv/bin/python."""
 from pathlib import Path
 import cadquery as cq
-D=Path(__file__).resolve().parents[2]/'boards/gps-time-calibrator/3dmodels'
+D=Path(__file__).resolve().parents[2]/'boards/stratumzero/3dmodels'
 a=cq.Assembly(name='HUSB238_DFN10_drawing_derived')
 a.add(cq.Workplane('XY').box(3,3,.7).translate((0,0,.4)),name='body',color=cq.Color(.08,.08,.09))
 for x in [-1.3,1.3]:

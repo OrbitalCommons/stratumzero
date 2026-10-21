@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Measure connected ESD-to-module USB paths, not total branched net copper."""
 from pathlib import Path
-D=Path(__file__).resolve().parents[2]/"boards/gps-time-calibrator"
+D=Path(__file__).resolve().parents[2]/"boards/stratumzero"
 import pcbnew as p,collections,heapq,math,json
 b=p.LoadBoard(str(D/'calibrator.kicad_pcb'));xy=lambda v:(round(p.ToMM(v.x),6),round(p.ToMM(v.y),6));out={}
 for net,ep,cp in [('USB_D+',6,7),('USB_D-',4,8)]:

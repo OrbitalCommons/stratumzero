@@ -5,7 +5,7 @@ from pathlib import Path
 from shapely.geometry import Point,box
 from shapely.ops import unary_union
 from shapely.prepared import prep
-D=Path(__file__).resolve().parents[2]/'boards/gps-time-calibrator';b=p.LoadBoard(str(D/'calibrator.kicad_pcb'));out=D/'docs/pin1-markers.json'
+D=Path(__file__).resolve().parents[2]/'boards/stratumzero';b=p.LoadBoard(str(D/'calibrator.kicad_pcb'));out=D/'docs/pin1-markers.json'
 old=json.loads(out.read_text()) if out.exists() else []
 uuids={s['uuid'] for s in old}
 for g in list(b.GetDrawings()):

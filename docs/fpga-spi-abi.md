@@ -7,7 +7,7 @@ firmware (`firmware/`). Both sides implement exactly this. Any change bumps
 ## Physical link
 
 - ESP32-S2 is the SPI master, the FPGA a slave. Pins are in
-  `boards/gps-time-calibrator/docs/integration/calibrator.pcf` (`FSPI_CLK` 15,
+  `boards/stratumzero/docs/integration/calibrator.pcf` (`FSPI_CLK` 15,
   `FSPI_MOSI` 17, `FSPI_MISO` 14, `FSPI_CS` 16 on the SG48 package).
 - SPI mode 0 (CPOL=0, CPHA=0), MSB first, up to 10 MHz.
 - CS low frames one transaction. Bytes in a transaction are contiguous; the

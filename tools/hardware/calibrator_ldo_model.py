@@ -5,7 +5,7 @@ Run using tmp/models/venv/bin/python.
 """
 from pathlib import Path
 import cadquery as cq
-D=Path(__file__).resolve().parents[2]/'boards/gps-time-calibrator/3dmodels'
+D=Path(__file__).resolve().parents[2]/'boards/stratumzero/3dmodels'
 a=cq.Assembly(name='DCQ_SOT223_6_drawing_derived')
 a.add(cq.Workplane('XY').box(3.5,6.5,1.55).translate((0,0,.925)),name='body',color=cq.Color(.08,.08,.09))
 for n,y in enumerate([2.54,1.27,0,-1.27,-2.54],1):

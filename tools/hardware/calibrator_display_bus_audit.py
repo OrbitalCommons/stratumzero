@@ -3,7 +3,7 @@
 import json, math, hashlib
 from pathlib import Path
 import pcbnew as p
-D=Path(__file__).resolve().parents[2]/'boards/gps-time-calibrator'
+D=Path(__file__).resolve().parents[2]/'boards/stratumzero'
 b=p.LoadBoard(str(D/'calibrator.kicad_pcb'))
 m=p.LoadBoard(str(D.parents[1]/'third_party/gumstick/current-df40-connectors/module.kicad_pcb'))
 def pad(board,ref,num):
