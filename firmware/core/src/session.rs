@@ -75,6 +75,8 @@ pub struct Sessions {
 pub enum SessionError {
     AlreadyActive,
     NotActive,
+    /// The event buffer (`max_events` records) could not be reserved.
+    NoMemory,
 }
 
 impl Sessions {
@@ -86,10 +88,18 @@ impl Sessions {
         if self.active.is_some() {
             return Err(SessionError::AlreadyActive);
         }
+        let max_events = max_events.unwrap_or(self.cap).min(self.cap);
+        // Reserve the whole buffer now, fallibly: growing by doubling mid-capture needed
+        // old + new buffers at once, and an allocation failure there aborts the firmware.
+        // Free the previous session's records first; its summary is the API's job.
+        self.last = None;
+        let mut events = Vec::new();
+        if events.try_reserve_exact(max_events).is_err() {
+            return Err(SessionError::NoMemory);
+        }
         let id = self.next_id;
         self.next_id += 1;
-        let max_events = max_events.unwrap_or(self.cap).min(self.cap);
-        self.active = Some(Session { id, name, edges, max_events, started_us: now_us, stopped_us: None, start_generation: generation, calibrated, discontinuities: 0, fifo_overflow: false, truncated: false, meta: String::new(), events: Vec::new() });
+        self.active = Some(Session { id, name, edges, max_events, started_us: now_us, stopped_us: None, start_generation: generation, calibrated, discontinuities: 0, fifo_overflow: false, truncated: false, meta: String::new(), events });
         Ok(id)
     }
 

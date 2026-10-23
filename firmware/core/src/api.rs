@@ -57,11 +57,19 @@ fn param_u64(query: &str, key: &str) -> Option<u64> {
     param(query, key).and_then(|v| v.parse().ok())
 }
 
+/// Per-request page sizes. Responses are built in RAM on a ~25 KB-free heap, so
+/// clients page with `since=` / `offset=` cursors instead of asking for everything.
+pub const TIMEMARKS_DEFAULT: usize = 16;
+pub const TIMEMARKS_MAX: usize = 32;
+pub const EVENTS_DEFAULT: usize = 32;
+pub const EVENTS_MAX: usize = 48;
+pub const SESSION_PAGE_DEFAULT: usize = 32;
+pub const SESSION_PAGE_MAX: usize = 48;
 pub const MAX_WAIT_MS: u64 = 25_000;
 
 pub fn handle(app: &mut App, now_us: u64, req: &Request, allow_wait: bool) -> Outcome {
     let r = match (req.method, req.path) {
-        ("GET", "/api/status") => Response::json(200, &status(app, now_us)),
+        ("GET", "/api/status") => Response { status: 200, content_type: "application/json", body: status(app, now_us) },
         ("GET", "/api/time") => Response::json(200, &time(app, now_us)),
         ("GET", "/api/gps") => Response::json(200, &gps(app, now_us)),
         ("GET", "/api/gps/raw") => Response::json(200, &gps_raw(app, req.query)),
@@ -71,30 +79,33 @@ pub fn handle(app: &mut App, now_us: u64, req: &Request, allow_wait: bool) -> Ou
         }
         ("GET", "/api/timemarks") => {
             let since = param_u64(req.query, "since").unwrap_or(0);
-            let limit = param_u64(req.query, "limit").unwrap_or(100).min(500) as usize;
-            let items = app.timemarks.since(since, limit);
-            if items.is_empty() && allow_wait {
+            let limit = param_u64(req.query, "limit").unwrap_or(TIMEMARKS_DEFAULT as u64).min(TIMEMARKS_MAX as u64) as usize;
+            if app.timemarks.iter_since(since).next().is_none() && allow_wait {
                 if let Some(w) = param_u64(req.query, "wait") {
                     if w > 0 {
                         return Outcome::Wait { wait_ms: (w * 1000).min(MAX_WAIT_MS) };
                     }
                 }
             }
-            let marks: Vec<Value> = items.iter().map(|(s, m)| timemark_json(app, *s, m)).collect();
-            Response::json(200, &json!({ "next": app.timemarks.next_seq(), "first": app.timemarks.first_seq(), "evicted": app.timemarks.evicted, "join": app.joiner.stats, "timemarks": marks }))
+            let mut o = JsonOut::new(512 + limit * 448);
+            o.field("next", &app.timemarks.next_seq()).field("first", &app.timemarks.first_seq()).field("evicted", &app.timemarks.evicted).field("join", &app.joiner.stats);
+            o.array("timemarks", app.timemarks.iter_since(since).take(limit).map(|(s, m)| timemark_json(app, *s, m)));
+            Response { status: 200, content_type: "application/json", body: o.finish() }
         }
         ("GET", "/api/events") => {
             let since = param_u64(req.query, "since").unwrap_or(0);
-            let limit = param_u64(req.query, "limit").unwrap_or(100).min(500) as usize;
+            let limit = param_u64(req.query, "limit").unwrap_or(EVENTS_DEFAULT as u64).min(EVENTS_MAX as u64) as usize;
             let kind = param(req.query, "type");
-            let items: Vec<(u64, FpgaEvent)> = app.events.since(since, usize::MAX).into_iter().filter(|(_, e)| kind.is_none_or(|k| kind_name(e.kind) == k)).take(limit).collect();
-            if items.is_empty() && allow_wait {
+            let matching = || app.events.iter_since(since).filter(move |(_, e)| kind.is_none_or(|k| kind_name(e.kind) == k));
+            if matching().next().is_none() && allow_wait {
                 if let Some(w) = param_u64(req.query, "wait").filter(|w| *w > 0) {
                     return Outcome::Wait { wait_ms: (w * 1000).min(MAX_WAIT_MS) };
                 }
             }
-            let evs: Vec<Value> = items.iter().map(|(s, e)| event_json(app, Some(*s), e)).collect();
-            Response::json(200, &json!({ "next": app.events.next_seq(), "first": app.events.first_seq(), "evicted": app.events.evicted, "fifo_overflows": app.fpga.overflows, "events": evs }))
+            let mut o = JsonOut::new(512 + limit * 320);
+            o.field("next", &app.events.next_seq()).field("first", &app.events.first_seq()).field("evicted", &app.events.evicted).field("fifo_overflows", &app.fpga.overflows);
+            o.array("events", matching().take(limit).map(|(s, e)| event_json(app, Some(*s), e)));
+            Response { status: 200, content_type: "application/json", body: o.finish() }
         }
         ("GET", "/api/trigger/out") => Response::json(200, &trig_out_json(app)),
         ("POST", "/api/trigger/out") | ("DELETE", "/api/trigger/out") => trigger_out(app, now_us, req),
@@ -119,7 +130,11 @@ pub fn handle(app: &mut App, now_us: u64, req: &Request, allow_wait: bool) -> Ou
                 None => app.sessions.active.as_ref().or(app.sessions.last.as_ref()),
             };
             match s {
-                Some(s) => Response::json(200, &session_json(app, s)),
+                Some(s) => {
+                    let offset = param_u64(req.query, "offset").unwrap_or(0) as usize;
+                    let limit = param_u64(req.query, "limit").unwrap_or(SESSION_PAGE_DEFAULT as u64).min(SESSION_PAGE_MAX as u64) as usize;
+                    Response { status: 200, content_type: "application/json", body: session_json(app, s, offset, limit) }
+                }
                 None => Response::err(404, "no session"),
             }
         }
@@ -181,79 +196,164 @@ fn state_name(s: State) -> String {
     serde_json::to_value(s).ok().and_then(|v| v.as_str().map(String::from)).unwrap_or_default()
 }
 
-pub fn status(app: &App, now_us: u64) -> Value {
+/// Incremental JSON object writer: sections are serialized straight into one
+/// pre-sized buffer, so peak heap is that buffer plus one small value, instead of a
+/// whole `serde_json::Value` tree plus a doubling output string (which ran the
+/// ESP32-S2 out of memory under /api/status polling).
+struct JsonOut {
+    b: Vec<u8>,
+    first: Vec<bool>,
+}
+
+/// Append `v` as JSON (`null` if it fails to serialize). `serde_json::to_writer`
+/// needs std::io, which this no_std crate does not have.
+fn put<T: serde::Serialize + ?Sized>(b: &mut Vec<u8>, v: &T) {
+    match serde_json::to_vec(v) {
+        Ok(x) => b.extend_from_slice(&x),
+        Err(_) => b.extend_from_slice(b"null"),
+    }
+}
+
+impl JsonOut {
+    fn new(cap: usize) -> Self {
+        let mut b = Vec::with_capacity(cap);
+        b.push(b'{');
+        JsonOut { b, first: alloc::vec![true] }
+    }
+    fn key(&mut self, k: &str) {
+        let first = self.first.last_mut().expect("open object");
+        if !*first {
+            self.b.push(b',');
+        }
+        *first = false;
+        put(&mut self.b, k);
+        self.b.push(b':');
+    }
+    fn field<T: serde::Serialize + ?Sized>(&mut self, k: &str, v: &T) -> &mut Self {
+        self.key(k);
+        put(&mut self.b, v);
+        self
+    }
+    fn open(&mut self, k: &str) -> &mut Self {
+        self.key(k);
+        self.b.push(b'{');
+        self.first.push(true);
+        self
+    }
+    /// `"k":[v0,v1,...]`, serializing one element at a time.
+    fn array<T: serde::Serialize>(&mut self, k: &str, items: impl Iterator<Item = T>) -> &mut Self {
+        self.key(k);
+        self.b.push(b'[');
+        for (n, v) in items.enumerate() {
+            if n > 0 {
+                self.b.push(b',');
+            }
+            put(&mut self.b, &v);
+        }
+        self.b.push(b']');
+        self
+    }
+    fn close(&mut self) -> &mut Self {
+        self.b.push(b'}');
+        self.first.pop();
+        self
+    }
+    fn finish(mut self) -> String {
+        while !self.first.is_empty() {
+            self.close();
+        }
+        // serde_json only emits UTF-8
+        String::from_utf8(self.b).unwrap_or_default()
+    }
+}
+
+/// GET /api/status body.
+pub fn status(app: &App, now_us: u64) -> String {
     let tn = app.time_now(now_us);
-    json!({
-        "firmware": app.cfg.fw_version,
-        "hardware": app.cfg.hw_tag,
-        "bench": app.cfg.bench,
-        "simulated": app.cfg.simulated,
-        "uptime_s": app.uptime_s(now_us),
-        "state": state_name(app.seq.state),
-        "fault": app.seq.fault,
-        "blocked": app.seq.blocked,
-        "calibrated": app.seq.state == State::Run,
-        "transitions": app.seq.history.iter().rev().take(12).collect::<Vec<_>>(),
-        "power": {
-            "pd": app.pd_status,
-            "pd_readable": app.pd_readable,
-            "pd_authorized": app.pd_q.authorized(),
-            "pd_errors": app.pd_errors,
-            "switched_current_a": app.current_a,
-            "switched_current_mv": app.current_mv,
-            "switched_current_peak_a": app.current_peak_a,
-            "enables": app.outputs,
-            "unmeasured": "VBUS, rails and module current are not measured by firmware (TP1-TP6)",
-            "warmup_elapsed_s": app.seq.warmup_started_ms.map(|t| (now_us / 1000).saturating_sub(t) as f64 / 1e3),
-        },
-        "fpga": {
-            "ready": app.fpga.ready,
-            "load": app.fpga.load,
-            "info": app.fpga.info,
-            "verify_error": app.fpga.verify_error,
-            "comm_ok": app.fpga.comm_ok,
-            "comm_errors": app.fpga.comm_errors,
-            "status": app.fpga.status,
-            "control": app.fpga.control,
-            "records": app.fpga.records,
-            "fifo_overflows": app.fpga.overflows,
-            "pps": app.fpga.pps,
-            "trig_count": app.fpga.trig_count,
-            "phase_inc": app.fpga.phase_inc,
-            "display_word": format!("0x{:04x}", app.fpga.display_word),
-            "bitstream_bytes": app.cfg.bitstream.len(),
-            "bitstream_crc32": format!("{:08x}", crate::ice40::crc32(app.cfg.bitstream)),
-        },
-        "gps": {
-            "configured": app.gps.conf.done(),
-            "config_phase": app.gps.conf.phase,
-            "config_failure": app.gps.conf.failure,
-            "baud": app.gps.uart_baud,
-            "mon_ver": app.gps.conf.mon_ver,
-            "fix_type": app.gps.pvt.map(|p| p.fix_type),
-            "num_sv": app.gps.pvt.map(|p| p.num_sv),
-            "time_valid": app.gps.pvt.map(|p| p.date_time_valid() && p.fully_resolved()),
-            "last_rx_age_s": if app.gps.last_rx_us == 0 { None } else { Some(now_us.saturating_sub(app.gps.last_rx_us) as f64 / 1e6) },
-            "frames": app.gps.frames,
-            "parser": app.gps.parser.stats,
-        },
-        "time": {
-            "lock": tn.map(|t| t.lock),
-            "utc": tn.and_then(|t| t.utc).map(gpstime::format_rfc3339),
-            "uncertainty_ns": tn.map(|t| t.uncertainty_ns),
-            "leap_seconds": app.leap.current,
-            "leap_pending": app.leap.pending,
-            "model": app.tm.stats(),
-            "qualified": app.tm.qualified(),
-            "mono_map_residual_us": app.mono.residual_us,
-        },
-        "display": display_json(app),
-        "trigger": { "in": app.trig_in, "out": trig_out_json(app), "esp_isr_count": app.trig_isr.0 },
-        "pps_isr": { "count": app.pps_isr.0, "last_us": app.pps_isr.1 },
-        "session": app.sessions.active.as_ref().map(|s| json!({"id": s.id, "name": s.name, "events": s.events.len()})),
-        "network": app.net_line,
-        "loop": { "count": app.loops, "max_us": app.max_loop_us },
-    })
+    let mut o = JsonOut::new(5 * 1024);
+    o.field("firmware", app.cfg.fw_version)
+        .field("hardware", app.cfg.hw_tag)
+        .field("bench", &app.cfg.bench)
+        .field("simulated", &app.cfg.simulated)
+        .field("uptime_s", &app.uptime_s(now_us))
+        .field("state", &state_name(app.seq.state))
+        .field("fault", &app.seq.fault)
+        .field("blocked", &app.seq.blocked)
+        .field("calibrated", &(app.seq.state == State::Run));
+    o.key("transitions");
+    o.b.push(b'[');
+    for (n, t) in app.seq.history.iter().rev().take(12).enumerate() {
+        if n > 0 {
+            o.b.push(b',');
+        }
+        put(&mut o.b, t);
+    }
+    o.b.push(b']');
+
+    o.open("power")
+        .field("pd", &app.pd_status)
+        .field("pd_readable", &app.pd_readable)
+        .field("pd_authorized", &app.pd_q.authorized())
+        .field("pd_errors", &app.pd_errors)
+        .field("switched_current_a", &app.current_a)
+        .field("switched_current_mv", &app.current_mv)
+        .field("switched_current_peak_a", &app.current_peak_a)
+        .field("enables", &app.outputs)
+        .field("unmeasured", "VBUS, rails and module current are not measured by firmware (TP1-TP6)")
+        .field("warmup_elapsed_s", &app.seq.warmup_started_ms.map(|t| (now_us / 1000).saturating_sub(t) as f64 / 1e3))
+        .close();
+
+    o.open("fpga")
+        .field("ready", &app.fpga.ready)
+        .field("load", &app.fpga.load)
+        .field("info", &app.fpga.info)
+        .field("verify_error", &app.fpga.verify_error)
+        .field("comm_ok", &app.fpga.comm_ok)
+        .field("comm_errors", &app.fpga.comm_errors)
+        .field("status", &app.fpga.status)
+        .field("control", &app.fpga.control)
+        .field("records", &app.fpga.records)
+        .field("fifo_overflows", &app.fpga.overflows)
+        .field("pps", &app.fpga.pps)
+        .field("trig_count", &app.fpga.trig_count)
+        .field("phase_inc", &app.fpga.phase_inc)
+        .field("display_word", &format!("0x{:04x}", app.fpga.display_word))
+        .field("bitstream_bytes", &app.cfg.bitstream.len())
+        .field("bitstream_crc32", &format!("{:08x}", crate::ice40::crc32(app.cfg.bitstream)))
+        .close();
+
+    o.open("gps")
+        .field("configured", &app.gps.conf.done())
+        .field("config_phase", &app.gps.conf.phase)
+        .field("config_failure", &app.gps.conf.failure)
+        .field("baud", &app.gps.uart_baud)
+        .field("mon_ver", &app.gps.conf.mon_ver)
+        .field("fix_type", &app.gps.pvt.map(|p| p.fix_type))
+        .field("num_sv", &app.gps.pvt.map(|p| p.num_sv))
+        .field("time_valid", &app.gps.pvt.map(|p| p.date_time_valid() && p.fully_resolved()))
+        .field("last_rx_age_s", &if app.gps.last_rx_us == 0 { None } else { Some(now_us.saturating_sub(app.gps.last_rx_us) as f64 / 1e6) })
+        .field("frames", &app.gps.frames)
+        .field("parser", &app.gps.parser.stats)
+        .close();
+
+    o.open("time")
+        .field("lock", &tn.map(|t| t.lock))
+        .field("utc", &tn.and_then(|t| t.utc).map(gpstime::format_rfc3339))
+        .field("uncertainty_ns", &tn.map(|t| t.uncertainty_ns))
+        .field("leap_seconds", &app.leap.current)
+        .field("leap_pending", &app.leap.pending)
+        .field("model", &app.tm.stats())
+        .field("qualified", &app.tm.qualified())
+        .field("mono_map_residual_us", &app.mono.residual_us)
+        .close();
+
+    o.field("display", &display_json(app));
+    o.open("trigger").field("in", &app.trig_in).field("out", &trig_out_json(app)).field("esp_isr_count", &app.trig_isr.0).close();
+    o.open("pps_isr").field("count", &app.pps_isr.0).field("last_us", &app.pps_isr.1).close();
+    o.field("session", &app.sessions.active.as_ref().map(|s| json!({"id": s.id, "name": s.name, "events": s.events.len()})));
+    o.field("network", &app.net_line);
+    o.open("loop").field("count", &app.loops).field("max_us", &app.max_loop_us).close();
+    o.finish()
 }
 
 pub fn time(app: &App, now_us: u64) -> Value {
@@ -519,12 +619,38 @@ fn trigger_out(app: &mut App, now_us: u64, req: &Request) -> Response {
     )
 }
 
-pub fn session_json(app: &App, s: &Session) -> Value {
-    let evs: Vec<Value> = s
-        .events
-        .iter()
-        .enumerate()
-        .map(|(i, e)| {
+/// Session document with one page of its events (`offset`, at most `limit`), written
+/// incrementally. A full 300-event session as one `Value` tree was ~100 KB.
+pub fn session_json(app: &App, s: &Session, offset: usize, limit: usize) -> String {
+    let page = s.events.iter().enumerate().skip(offset).take(limit);
+    let shown = s.events.len().saturating_sub(offset).min(limit);
+    let mut o = JsonOut::new(1024 + shown * 320);
+    o.field("id", &s.id)
+        .field("name", &s.name)
+        .field("edges", &s.edges)
+        .field("active", &s.stopped_us.is_none())
+        .field("started_uptime_s", &(s.started_us as f64 / 1e6))
+        .field("stopped_uptime_s", &s.stopped_us.map(|t| t as f64 / 1e6))
+        .field("calibrated", &s.calibrated)
+        .field("complete", &s.complete())
+        .field("discontinuities", &s.discontinuities)
+        .field("fifo_overflow", &s.fifo_overflow)
+        .field("truncated", &s.truncated)
+        .field("pending_refinement", &s.pending())
+        .field("meta", &serde_json::from_str::<Value>(&s.meta).unwrap_or(Value::Null))
+        .field("firmware", app.cfg.fw_version)
+        .field("fpga_build", &app.fpga.info.map(|i| format!("{:08x}", i.build_id)))
+        .field("fpga_abi", &app.fpga.info.map(|i| format!("{:08x}", i.abi_version)))
+        .field("bitstream_crc32", &format!("{:08x}", crate::ice40::crc32(app.cfg.bitstream)))
+        .field("dac_code", &app.display.dac_code)
+        .field("led_vdd", &app.display.led_vdd())
+        .field("tick_hz", &app.tm.nominal_hz())
+        .field("count", &s.events.len())
+        .field("offset", &offset)
+        .field("next_offset", &((offset + shown < s.events.len()).then_some(offset + shown)));
+    o.array(
+        "events",
+        page.map(|(i, e)| {
             json!({
                 "index": i,
                 "edge": if e.kind == EventKind::TrigRise { "rising" } else { "falling" },
@@ -537,32 +663,9 @@ pub fn session_json(app: &App, s: &Session) -> Value {
                 "method": e.method,
                 "final": e.final_time,
             })
-        })
-        .collect();
-    json!({
-        "id": s.id,
-        "name": s.name,
-        "edges": s.edges,
-        "active": s.stopped_us.is_none(),
-        "started_uptime_s": s.started_us as f64 / 1e6,
-        "stopped_uptime_s": s.stopped_us.map(|t| t as f64 / 1e6),
-        "calibrated": s.calibrated,
-        "complete": s.complete(),
-        "discontinuities": s.discontinuities,
-        "fifo_overflow": s.fifo_overflow,
-        "truncated": s.truncated,
-        "pending_refinement": s.pending(),
-        "meta": serde_json::from_str::<Value>(&s.meta).unwrap_or(Value::Null),
-        "firmware": app.cfg.fw_version,
-        "fpga_build": app.fpga.info.map(|i| format!("{:08x}", i.build_id)),
-        "fpga_abi": app.fpga.info.map(|i| format!("{:08x}", i.abi_version)),
-        "bitstream_crc32": format!("{:08x}", crate::ice40::crc32(app.cfg.bitstream)),
-        "dac_code": app.display.dac_code,
-        "led_vdd": app.display.led_vdd(),
-        "tick_hz": app.tm.nominal_hz(),
-        "count": s.events.len(),
-        "events": evs,
-    })
+        }),
+    );
+    o.finish()
 }
 
 fn post_session(app: &mut App, now_us: u64, req: &Request) -> Response {
@@ -603,13 +706,16 @@ fn post_session(app: &mut App, now_us: u64, req: &Request) -> Response {
                     }
                     Response::json(201, &json!({ "id": id, "calibrated": calibrated, "max_events": app.sessions.active.as_ref().map(|s| s.max_events) }))
                 }
+                Err(e @ crate::session::SessionError::NoMemory) => Response::json(503, &json!({ "error": e, "hint": "lower max_events" })),
                 Err(e) => Response::json(409, &json!({ "error": e })),
             }
         }
         Some("stop") => match app.sessions.stop(now_us) {
             Ok(_) => {
-                let s = app.sessions.last.clone().unwrap();
-                Response::json(200, &session_json(app, &s))
+                // borrow, don't clone (a full session is ~20 KB of records); first page only,
+                // GET /api/calibration/session?offset=N for the rest
+                let s = app.sessions.last.as_ref().expect("stop() just stored it");
+                Response { status: 200, content_type: "application/json", body: session_json(app, s, 0, SESSION_PAGE_DEFAULT) }
             }
             Err(e) => Response::json(409, &json!({ "error": e })),
         },
@@ -802,6 +908,17 @@ mod tests {
         assert!(evs.iter().any(|e| e["edge"] == "falling"));
         assert!(evs.iter().all(|e| e["utc"].as_str().is_some()));
         assert_eq!(v["calibrated"], true);
+        // paging: the stop response is page 1; GET walks the rest with offset/next_offset
+        let count = v["count"].as_u64().unwrap() as usize;
+        assert_eq!(v["offset"], 0);
+        let (s, p) = call(&mut app, board.now_us(), "GET", "/api/calibration/session?offset=1&limit=2", "");
+        assert_eq!(s, 200);
+        assert_eq!(p["events"].as_array().unwrap().len(), 2.min(count - 1));
+        assert_eq!(p["events"][0]["index"], 1);
+        assert_eq!(p["next_offset"], if count > 3 { serde_json::json!(3) } else { serde_json::Value::Null });
+        assert_eq!(p["count"], count);
+        let (_, p) = call(&mut app, board.now_us(), "GET", &alloc::format!("/api/calibration/session?offset={count}"), "");
+        assert!(p["events"].as_array().unwrap().is_empty() && p["next_offset"].is_null());
         let (s, _) = call(&mut app, board.now_us(), "POST", "/api/calibration/session", r#"{"action":"stop"}"#);
         assert_eq!(s, 409);
     }

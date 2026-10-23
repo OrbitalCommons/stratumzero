@@ -208,6 +208,7 @@ pub fn api(nvs: Option<Nvs>, shared: Arc<Shared>) -> stratumzero_services::http:
                         "simulated_board": cfg!(feature = "sim"),
                         "reset_reason": reset_reason_name(reset),
                         "display_i2c": display_i2c_json(),
+                        "buffers": buffers_json(&shared),
                         "cpu_mhz": mhz,
                     }),
                 )
@@ -268,4 +269,18 @@ fn display_i2c_json() -> serde_json::Value {
 #[cfg(feature = "sim")]
 fn display_i2c_json() -> serde_json::Value {
     serde_json::Value::Null
+}
+
+/// Fixed heap reserved by the app's rings, so the budget is visible on hardware.
+fn buffers_json(shared: &Shared) -> serde_json::Value {
+    let app = shared.lock();
+    let ring = |cap: usize, bytes: usize, len: usize| serde_json::json!({ "cap": cap, "len": len, "bytes": bytes });
+    serde_json::json!({
+        "events": ring(app.events.capacity(), app.events.reserved_bytes(), app.events.len()),
+        "timemarks": ring(app.timemarks.capacity(), app.timemarks.reserved_bytes(), app.timemarks.len()),
+        "gps_raw": ring(app.gps.raw.capacity(), app.gps.raw.reserved_bytes(), app.gps.raw.len()),
+        "log": ring(app.log.capacity(), app.log.reserved_bytes(), app.log.len()),
+        "session_cap": app.sessions.cap,
+        "session_reserved_bytes": app.sessions.active.as_ref().map(|s| s.events.capacity() * core::mem::size_of::<stratumzero_core::events::FpgaEvent>()).unwrap_or(0),
+    })
 }

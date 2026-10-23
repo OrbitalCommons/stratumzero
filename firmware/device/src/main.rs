@@ -21,6 +21,7 @@ use esp_idf_svc::hal::peripherals::Peripherals;
 use esp_idf_svc::nvs::EspDefaultNvsPartition;
 use stratumzero_core::app::{App, AppConfig};
 use stratumzero_core::power;
+use stratumzero_core::timemodel;
 use stratumzero_services::{http, ntp, runtime, Shared};
 use std::sync::Arc;
 
@@ -78,16 +79,21 @@ fn main() {
             overcurrent_a: if cfg!(feature = "bench") { 1.0 } else { power::Config::default().overcurrent_a },
             ..Default::default()
         },
+        // The bench timebase (FPGA HFOSC, spec +-10 %) measured +594 ppm on the first
+        // carrier; the 100 ppm interval tolerance meant for the OCXO rejected every PPS.
+        time: if cfg!(feature = "bench") { timemodel::Config { tol_ppm: 20_000.0, ..Default::default() } } else { Default::default() },
         bench: cfg!(feature = "bench"),
         pd_min_ma: if cfg!(feature = "bench") { 1500 } else { 3000 },
         fw_version: concat!("stratumzero-device ", env!("CARGO_PKG_VERSION"), "+", env!("SZ_GIT")),
         hw_tag: if cfg!(feature = "sim") { "simulated (emulator)" } else { "gps-calibrator-rfc-v1 / ESP32-S2FH4+iCE40UP5K v1" },
         bitstream: BITSTREAM,
         simulated: cfg!(feature = "sim"),
-        // sized for 320 KB SRAM without PSRAM (see README memory budget)
-        events_cap: 192,
-        timemarks_cap: 96,
-        session_cap: 300,
+        // Sized for 320 KB SRAM without PSRAM; rings are allocated in full at boot (see
+        // /api/system "buffers"). The carrier idles at ~25 KB free heap, so these were
+        // cut from 192 / 96 / 300 once PPS was seen filling them (README memory budget).
+        events_cap: 96,
+        timemarks_cap: 64,
+        session_cap: 128,
         raw_cap: 12,
         ..Default::default()
     };

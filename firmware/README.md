@@ -356,7 +356,8 @@ with `CFG-TP-ANT_CABLEDELAY`/`CFG-TP-USER_DELAY_TP1` as read), `nmea`, `parser`,
 ### GET /api/timemarks?since=N&limit=M&wait=S
 
 TIM-TM2 messages joined with FPGA rising-edge records. `wait` (s, ≤ 25) long-polls
-until a mark with `seq >= since` exists.
+until a mark with `seq >= since` exists. `limit` defaults to 16, max 32 per request:
+page with `since=<next>` (responses are built in RAM on a ~25 KB-free heap).
 
 ```bash
 curl -s "http://DEV/api/timemarks?since=0&limit=5"
@@ -381,7 +382,8 @@ at a time on the device.
 
 ### GET /api/events?since=N&limit=M&type=T&wait=S
 
-All FPGA FIFO records (PPS, trigger in, trigger out).
+All FPGA FIFO records (PPS, trigger in, trigger out). `limit` defaults to 32, max 48;
+page with `since=<next>`.
 `type` ∈ `pps|trig_rise|trig_fall|trig_out`. Response
 `{next, first, evicted, fifo_overflows, events[]}`; each event:
 `seq, type, fpga_seq (24-bit per type; gaps = FIFO losses), flags, overflow_before, tick, pps_count, gps_ns, utc, uncertainty_ns, method (interpolated|extrapolated|holdover), final, time_status (interpolated|provisional|relative), drained_us`.
@@ -431,7 +433,7 @@ Fields: `mode` (`time|pattern|walk|blank`), `pattern` (int or hex string),
 are not blanked (a blank around the write was a visible flicker on every step). Time mode lights only in RUN; patterns from
 OCXO_WARMING on.
 
-### POST /api/calibration/session, GET /api/calibration/session[?id=N]
+### POST /api/calibration/session, GET /api/calibration/session[?id=N&offset=K&limit=L]
 
 ```bash
 curl -s -XPOST http://DEV/api/calibration/session -d '{"action":"start","label":"C920 @120fps","edges":"rising","camera":"C920","exposure_us":100}'
@@ -440,13 +442,23 @@ curl -s -XPOST http://DEV/api/calibration/session -d '{"action":"stop"}' > sessi
 ```
 
 `start` fields: `name` or `label`, `edges` (`rising|falling|both`), `max_events`
-(≤ 300 on the device); all other fields are stored verbatim as `meta` (≤ 1 KiB).
-Response 201 `{id, calibrated, max_events}`; 409 if one is active.
+(≤ 128 on the device; the buffer is reserved in full at start); all other fields are
+stored verbatim as `meta` (≤ 1 KiB). Response 201 `{id, calibrated, max_events}`;
+409 if one is active; 503 `no_memory` if the buffer cannot be reserved (lower
+`max_events`). Starting a session frees the previous one's records.
 `stop`/GET return `{id, name, edges, active, started_uptime_s, stopped_uptime_s,
 calibrated (RUN for the whole session), complete, discontinuities, fifo_overflow,
 truncated, pending_refinement, meta, firmware, fpga_build, fpga_abi,
-bitstream_crc32, dac_code, led_vdd, tick_hz, count, events[{index, edge, fpga_seq,
-tick, gps_ns, utc, unix_ns, uncertainty_ns, method, final}]}`. Events that were
+bitstream_crc32, dac_code, led_vdd, tick_hz, count, offset, next_offset,
+events[{index, edge, fpga_seq, tick, gps_ns, utc, unix_ns, uncertainty_ns, method,
+final}]}`. `events` is one page: `stop` returns events 0..32. GET with `offset`
+(default 0) and `limit` (default 32, max 48), then follow `next_offset` until it is
+`null`:
+
+```bash
+o=0; while [ "$o" != null ]; do curl -s "http://DEV/api/calibration/session?offset=$o" > page_$o.json; o=$(jq .next_offset page_$o.json); done
+```
+ Events that were
 extrapolated when captured become `final` (interpolated) after the next PPS; GET
 the session again a second after stopping to collect the refined values.
 

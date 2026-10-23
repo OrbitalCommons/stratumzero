@@ -159,22 +159,42 @@ fn read_request(r: &mut BufReader<&TcpStream>, defer_body: impl Fn(&str, &str) -
     Ok(Some((Parsed { method: method.to_string(), path: path.to_string(), query: query.to_string(), body }, len)))
 }
 
+/// Serve one connection, then close it gracefully: shut down our side and wait briefly
+/// for the client's FIN, so the TIME_WAIT state (and its PCB) lands on the client, not
+/// on the 320 KB device. A server-side close left one PCB per request for up to 2 min.
 fn handle_conn(shared: &Shared, cfg: &Config, mut stream: TcpStream) -> std::io::Result<()> {
+    let r = handle_req(shared, cfg, &mut stream);
+    let _ = stream.flush();
+    if stream.shutdown(std::net::Shutdown::Write).is_ok() {
+        let _ = stream.set_read_timeout(Some(Duration::from_millis(500)));
+        let mut sink = [0u8; 64];
+        let deadline = Instant::now() + Duration::from_millis(500);
+        while Instant::now() < deadline {
+            match stream.read(&mut sink) {
+                Ok(0) | Err(_) => break,
+                Ok(_) => {}
+            }
+        }
+    }
+    r
+}
+
+fn handle_req(shared: &Shared, cfg: &Config, stream: &mut TcpStream) -> std::io::Result<()> {
     let is_upload = |m: &str, p: &str| cfg.upload.is_some() && m == "POST" && p == UPLOAD_PATH;
     let req = {
-        let mut r = BufReader::with_capacity(1024, &stream);
+        let mut r = BufReader::with_capacity(1024, &*stream);
         let Some((req, len)) = read_request(&mut r, is_upload)? else { return Ok(()) };
         if is_upload(&req.method, &req.path) {
             let upload = cfg.upload.as_ref().expect("checked by is_upload");
             let mut body = (&mut r).take(len as u64);
             let resp = upload(len, &mut body);
             drop(r);
-            return write_response(&mut stream, &resp);
+            return write_response(stream, &resp);
         }
         req
     };
     if req.method == "TOO_LARGE" {
-        return write_response(&mut stream, &Response { status: 413, content_type: "text/plain", body: "too large\n".into() });
+        return write_response(stream, &Response { status: 413, content_type: "text/plain", body: "too large\n".into() });
     }
     if req.method == "OPTIONS" {
         let head = "HTTP/1.1 204 No Content\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Methods: GET, POST, DELETE, OPTIONS\r\nAccess-Control-Allow-Headers: Content-Type\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
@@ -182,15 +202,15 @@ fn handle_conn(shared: &Shared, cfg: &Config, mut stream: TcpStream) -> std::io:
     }
     match (req.method.as_str(), req.path.as_str()) {
         ("GET", "/") | ("GET", "/index.html") => {
-            return write_response(&mut stream, &Response { status: 200, content_type: "text/html; charset=utf-8", body: INDEX_HTML.into() });
+            return write_response(stream, &Response { status: 200, content_type: "text/html; charset=utf-8", body: INDEX_HTML.into() });
         }
-        ("GET", "/favicon.ico") => return write_response(&mut stream, &Response { status: 204, content_type: "text/plain", body: String::new() }),
+        ("GET", "/favicon.ico") => return write_response(stream, &Response { status: 204, content_type: "text/plain", body: String::new() }),
         ("GET", "/api/stream") => return sse(shared, cfg, stream, &req.query),
         _ => {}
     }
     if let Some(extra) = &cfg.extra {
         if let Some(r) = extra(&req.method, &req.path, &req.body) {
-            return write_response(&mut stream, &r);
+            return write_response(stream, &r);
         }
     }
     let deadline_start = Instant::now();
@@ -203,7 +223,7 @@ fn handle_conn(shared: &Shared, cfg: &Config, mut stream: TcpStream) -> std::io:
             (o, app.data_seq)
         };
         match outcome {
-            Outcome::Done(r) => return write_response(&mut stream, &r),
+            Outcome::Done(r) => return write_response(stream, &r),
             Outcome::Wait { wait_ms } => {
                 // wait for new data, then answer (possibly empty) without waiting again
                 let deadline = deadline_start + Duration::from_millis(wait_ms);
@@ -226,10 +246,10 @@ fn handle_conn(shared: &Shared, cfg: &Config, mut stream: TcpStream) -> std::io:
     }
 }
 
-fn sse(shared: &Shared, cfg: &Config, mut stream: TcpStream, query: &str) -> std::io::Result<()> {
+fn sse(shared: &Shared, cfg: &Config, stream: &mut TcpStream, query: &str) -> std::io::Result<()> {
     if STREAMS.fetch_add(1, Ordering::SeqCst) >= cfg.max_streams {
         STREAMS.fetch_sub(1, Ordering::SeqCst);
-        return write_response(&mut stream, &Response { status: 503, content_type: "text/plain", body: "too many streams\n".into() });
+        return write_response(stream, &Response { status: 503, content_type: "text/plain", body: "too many streams\n".into() });
     }
     let _g = Guard(&STREAMS);
     let head = "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-store\r\nAccess-Control-Allow-Origin: *\r\nConnection: close\r\n\r\n";

@@ -14,8 +14,33 @@ pub struct SeqRing<T> {
 }
 
 impl<T: Clone> SeqRing<T> {
+    /// The whole capacity is allocated here, once: pushes never reallocate, so
+    /// steady-state memory is fixed at boot (growth by doubling needed old + new
+    /// buffers at once and was the largest single heap spike on the ESP32-S2).
     pub fn new(cap: usize) -> Self {
-        SeqRing { items: VecDeque::with_capacity(cap.min(64)), cap: cap.max(1), next: 1, evicted: 0 }
+        let cap = cap.max(1);
+        SeqRing { items: VecDeque::with_capacity(cap), cap, next: 1, evicted: 0 }
+    }
+
+    /// Configured capacity (entries).
+    pub fn capacity(&self) -> usize {
+        self.cap
+    }
+
+    /// Bytes reserved for entries (excluding any heap owned by `T`).
+    pub fn reserved_bytes(&self) -> usize {
+        self.items.capacity() * core::mem::size_of::<(u64, T)>()
+    }
+
+    /// Borrowing iterator, oldest first (no clone).
+    pub fn iter(&self) -> impl DoubleEndedIterator<Item = &(u64, T)> {
+        self.items.iter()
+    }
+
+    /// Borrowing iterator over entries with seq >= `since` (no clone).
+    pub fn iter_since(&self, since: u64) -> impl Iterator<Item = &(u64, T)> {
+        let start = self.items.partition_point(|(s, _)| *s < since);
+        self.items.iter().skip(start)
     }
 
     /// Append and return the assigned sequence number (starting at 1).
@@ -70,6 +95,21 @@ impl<T: Clone> SeqRing<T> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn preallocated_and_borrowing() {
+        let mut r = SeqRing::new(5);
+        let cap0 = r.reserved_bytes();
+        assert!(cap0 >= 5 * core::mem::size_of::<(u64, u32)>());
+        for i in 0..20u32 {
+            r.push(i);
+        }
+        assert_eq!(r.reserved_bytes(), cap0, "pushes never reallocate");
+        let borrowed: Vec<u32> = r.iter_since(18).map(|(_, v)| *v).collect();
+        let cloned: Vec<u32> = r.since(18, usize::MAX).into_iter().map(|(_, v)| v).collect();
+        assert_eq!(borrowed, cloned);
+        assert_eq!(r.iter().next_back().map(|(_, v)| *v), Some(19));
+    }
 
     #[test]
     fn cursor_semantics() {

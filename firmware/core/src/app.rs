@@ -983,7 +983,8 @@ impl App {
         let fix = self.gps.pvt.map(|p| format!("GPS {}D {}sv", p.fix_type, p.num_sv)).unwrap_or_else(|| "GPS --".into());
         let ocxo = if self.fpga.status.ocxo_ok { if st == State::OcxoWarming { "WARM" } else { "OCXO" } } else { "----" };
         fb.text(0, 3, &format!("{fix} {ocxo}"));
-        if let Some((_, e)) = self.events.since(0, usize::MAX).into_iter().rev().find(|(_, e)| e.kind == EventKind::TrigRise) {
+        // borrow, don't clone: this runs every 500 ms and the ring holds ~100 records
+        if let Some((_, e)) = self.events.iter().rev().find(|(_, e)| e.kind == EventKind::TrigRise) {
             let frac = e.gps_ns.map(|g| format!("+{:.6}s", g.rem_euclid(NS_PER_S) as f64 / 1e9)).unwrap_or_else(|| "rel".into());
             fb.text(0, 4, &format!("IN #{} {}", e.fpga_seq, frac));
         }
