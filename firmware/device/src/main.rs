@@ -107,7 +107,7 @@ fn main() {
         let extra = wifi::api(nvs.clone(), shared.clone());
         let upload = ota::upload(shared.clone());
         spawn("http", 6 * 1024, move || {
-            let cfg = http::Config { port: 80, max_connections: 3, max_streams: 1, thread_stack: 12 * 1024, extra: Some(extra), upload: Some(upload) };
+            let cfg = http::Config { port: 80, max_connections: 2, max_streams: 1, thread_stack: 12 * 1024, extra: Some(extra), upload: Some(upload) };
             if let Err(e) = http::serve(s, cfg) {
                 log::error!("http: {e}");
             }

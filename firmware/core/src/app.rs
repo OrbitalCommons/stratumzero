@@ -206,6 +206,12 @@ pub struct App {
     pub sessions: Sessions,
     pub display: DisplaySettings,
     pub dac_applied: Option<u16>,
+    /// Failed DAC writes since boot; each blanks the LEDs for one loop.
+    pub dac_errors: u32,
+    /// (code, attempts) of the requested code that keeps failing; retries stop at 3.
+    dac_failing: Option<(u16, u8)>,
+    dac_retry_at_us: u64,
+    oled_retry_ms: u64,
     pub oled_ready: bool,
     pub oled_contrast_applied: Option<u8>,
     pub oled_on_applied: Option<bool>,
@@ -270,6 +276,10 @@ impl App {
             sessions: Sessions::new(cfg.session_cap),
             display: DisplaySettings::default(),
             dac_applied: None,
+            dac_errors: 0,
+            dac_failing: None,
+            dac_retry_at_us: 0,
+            oled_retry_ms: 0,
             oled_ready: false,
             oled_contrast_applied: None,
             oled_on_applied: None,
@@ -846,11 +856,27 @@ impl App {
         }
         self.outputs = o;
         // brightness change: blank, write DAC, restore (README: change with /OE high)
-        if o.display_bus && self.dac_applied != Some(self.display.dac_code) {
+        // A failing DAC is retried 3 times, 500 ms apart, then left alone until a new
+        // code is requested: retrying every loop blanked the LEDs at 100 Hz (flicker).
+        let code = self.display.dac_code;
+        let gave_up = self.dac_failing.is_some_and(|(c, n)| c == code && n >= 3);
+        if o.display_bus && self.dac_applied != Some(code) && !gave_up && now_us >= self.dac_retry_at_us {
             let blank = Control { display_enable: false, ..self.fpga.control };
             self.write_control(hal, blank);
-            if hal.display_i2c_write(display::DAC_ADDR, &display::mcp4725_fast_write(self.display.dac_code)).is_ok() {
-                self.dac_applied = Some(self.display.dac_code);
+            if hal.display_i2c_write(display::DAC_ADDR, &display::mcp4725_fast_write(code)).is_ok() {
+                self.dac_applied = Some(code);
+                self.dac_failing = None;
+            } else {
+                self.dac_errors += 1;
+                let n = match self.dac_failing {
+                    Some((c, n)) if c == code => n + 1,
+                    _ => 1,
+                };
+                self.dac_failing = Some((code, n));
+                self.dac_retry_at_us = now_us + 500_000;
+                if n >= 3 {
+                    self.log_line(now_us, &format!("DAC write failed 3x for code {code}; brightness left at {:?}", self.dac_applied));
+                }
             }
         }
         // pending trigger-output programming: after every other CONTROL write
@@ -891,6 +917,12 @@ impl App {
             return;
         }
         if !self.oled_ready {
+            // Absent or unanswering OLED (it is fitted by hand): retry the init every 5 s,
+            // not every 10 ms loop. Every failed transfer costs heap in the IDF I2C error path.
+            if now_ms < self.oled_retry_ms {
+                return;
+            }
+            self.oled_retry_ms = now_ms + 5_000;
             // module power-up delay is covered by the LOAD_ON settle time
             let mut ok = hal.display_i2c_write(oled::ADDR, &oled::command(&oled::INIT)).is_ok();
             let fb = Framebuffer::default();

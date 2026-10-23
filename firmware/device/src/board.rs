@@ -49,6 +49,10 @@ const UART_RX_BUF: i32 = 8192;
 const I2C_TIMEOUT_MS: i32 = 20;
 
 static PPS_COUNT: AtomicU32 = AtomicU32::new(0);
+/// Display bus (OLED + DAC) failures, last error code, and bus resets (GET /api/system).
+pub static DISP_I2C_ERRORS: AtomicU32 = AtomicU32::new(0);
+pub static DISP_I2C_LAST_ERR: AtomicU32 = AtomicU32::new(0);
+pub static DISP_I2C_LAST_ADDR: AtomicU32 = AtomicU32::new(0);
 static PPS_LAST_LO: AtomicU32 = AtomicU32::new(0);
 static TRIG_COUNT: AtomicU32 = AtomicU32::new(0);
 static TRIG_LAST_LO: AtomicU32 = AtomicU32::new(0);
@@ -483,8 +487,17 @@ impl Hal for EspBoard {
     }
 
     fn display_i2c_write(&mut self, addr: u8, data: &[u8]) -> Result<(), BusError> {
-        let dev = self.disp.as_ref().and_then(|b| b.dev(addr)).ok_or(BusError(ESP_ERR_INVALID_STATE))?;
-        err(unsafe { i2c_master_transmit(dev, data.as_ptr(), data.len(), I2C_TIMEOUT_MS) })
+        let bus = self.disp.as_ref().ok_or(BusError(ESP_ERR_INVALID_STATE))?;
+        let dev = bus.dev(addr).ok_or(BusError(ESP_ERR_INVALID_STATE))?;
+        // ~90 us/byte at 100 kHz: a 129-byte OLED page needs ~12 ms, too close to a flat 20 ms
+        let timeout = I2C_TIMEOUT_MS + (data.len() as i32) / 8;
+        let r = err(unsafe { i2c_master_transmit(dev, data.as_ptr(), data.len(), timeout) });
+        if let Err(BusError(code)) = r {
+            DISP_I2C_ERRORS.fetch_add(1, Ordering::Relaxed);
+            DISP_I2C_LAST_ERR.store(code as u32, Ordering::Relaxed);
+            DISP_I2C_LAST_ADDR.store(addr as u32, Ordering::Relaxed);
+        }
+        r
     }
 
     fn pps_isr(&self) -> (u32, u64) {

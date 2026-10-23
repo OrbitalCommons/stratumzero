@@ -368,6 +368,7 @@ fn display_json(app: &App) -> Value {
         "pattern": format!("0x{:04x}", d.pattern),
         "dac_code": d.dac_code,
         "dac_applied": app.dac_applied,
+        "dac_errors": app.dac_errors,
         "led_vdd": d.led_vdd(),
         "brightness_pct": display::dac_to_percent(d.dac_code),
         "oled": d.oled_on,

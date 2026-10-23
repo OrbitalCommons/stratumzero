@@ -207,6 +207,7 @@ pub fn api(nvs: Option<Nvs>, shared: Arc<Shared>) -> stratumzero_services::http:
                         "chip": option_env!("MCU").unwrap_or("esp32s2"),
                         "simulated_board": cfg!(feature = "sim"),
                         "reset_reason": reset_reason_name(reset),
+                        "display_i2c": display_i2c_json(),
                         "cpu_mhz": mhz,
                     }),
                 )
@@ -224,10 +225,18 @@ pub fn api(nvs: Option<Nvs>, shared: Arc<Shared>) -> stratumzero_services::http:
 /// then restart.
 pub(crate) fn reboot_later(shared: Arc<Shared>) {
     shared.lock().requests.shutdown = true;
-    std::thread::spawn(|| {
+    // Small stack: the default 8 KB pthread stack often has no contiguous heap left
+    // (spawn failure here used to panic right after a successful OTA write).
+    let delayed = std::thread::Builder::new().name("reboot".into()).stack_size(2048).spawn(|| {
         std::thread::sleep(Duration::from_millis(800));
         unsafe { esp_restart() };
     });
+    if delayed.is_err() {
+        // no thread: give the shutdown sequence the same 800 ms here, then restart
+        // (the HTTP response for this request is lost)
+        std::thread::sleep(Duration::from_millis(800));
+        unsafe { esp_restart() };
+    }
 }
 
 /// `esp_reset_reason()` as the ESP-IDF enum name, lower case.
@@ -247,4 +256,16 @@ fn reset_reason_name(r: esp_idf_svc::sys::esp_reset_reason_t) -> &'static str {
         esp_reset_reason_t_ESP_RST_SDIO => "sdio",
         _ => "unknown",
     }
+}
+
+#[cfg(not(feature = "sim"))]
+fn display_i2c_json() -> serde_json::Value {
+    use crate::board::{DISP_I2C_ERRORS, DISP_I2C_LAST_ADDR, DISP_I2C_LAST_ERR};
+    use std::sync::atomic::Ordering::Relaxed;
+    serde_json::json!({ "errors": DISP_I2C_ERRORS.load(Relaxed), "last_err": DISP_I2C_LAST_ERR.load(Relaxed), "last_addr": DISP_I2C_LAST_ADDR.load(Relaxed) })
+}
+
+#[cfg(feature = "sim")]
+fn display_i2c_json() -> serde_json::Value {
+    serde_json::Value::Null
 }
