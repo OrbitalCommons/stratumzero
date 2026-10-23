@@ -13,6 +13,7 @@
 #[cfg(not(feature = "sim"))]
 mod board;
 mod coredump;
+mod ota;
 mod wifi;
 
 use esp_idf_svc::eventloop::EspSystemEventLoop;
@@ -62,6 +63,9 @@ fn main() {
     if cfg!(feature = "sim") {
         log::warn!("SIMULATED HARDWARE BUILD: carrier GPIOs are not driven");
     }
+    if cfg!(feature = "bench") {
+        log::warn!("BENCH BUILD: HFOSC timebase (no OCXO), PD >= 1.5 A accepted, 1.0 A limit; not a time reference");
+    }
 
     let peripherals = Peripherals::take().expect("peripherals");
     let sysloop = EspSystemEventLoop::take().expect("event loop");
@@ -69,7 +73,13 @@ fn main() {
     let nvs = wifi::open_nvs(nvs_part.clone());
 
     let cfg = AppConfig {
-        power: power::Config { ocxo_warmup_ms: if cfg!(feature = "sim") { 10_000 } else { 180_000 }, ..Default::default() },
+        power: power::Config {
+            ocxo_warmup_ms: if cfg!(feature = "sim") { 10_000 } else if cfg!(feature = "bench") { 2_000 } else { 180_000 },
+            overcurrent_a: if cfg!(feature = "bench") { 1.0 } else { power::Config::default().overcurrent_a },
+            ..Default::default()
+        },
+        bench: cfg!(feature = "bench"),
+        pd_min_ma: if cfg!(feature = "bench") { 1500 } else { 3000 },
         fw_version: concat!("stratumzero-device ", env!("CARGO_PKG_VERSION"), "+", env!("SZ_GIT")),
         hw_tag: if cfg!(feature = "sim") { "simulated (emulator)" } else { "gps-calibrator-rfc-v1 / ESP32-S2FH4+iCE40UP5K v1" },
         bitstream: BITSTREAM,
@@ -95,8 +105,9 @@ fn main() {
     {
         let s = shared.clone();
         let extra = wifi::api(nvs.clone(), shared.clone());
+        let upload = ota::upload(shared.clone());
         spawn("http", 6 * 1024, move || {
-            let cfg = http::Config { port: 80, max_connections: 3, max_streams: 1, thread_stack: 12 * 1024, extra: Some(extra) };
+            let cfg = http::Config { port: 80, max_connections: 3, max_streams: 1, thread_stack: 12 * 1024, extra: Some(extra), upload: Some(upload) };
             if let Err(e) = http::serve(s, cfg) {
                 log::error!("http: {e}");
             }

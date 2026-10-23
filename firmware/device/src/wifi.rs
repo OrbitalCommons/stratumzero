@@ -110,6 +110,7 @@ pub fn run(mut wifi: Wifi, nvs: Option<Nvs>, shared: Arc<Shared>) {
             if ok {
                 let ip = wifi.wifi().sta_netif().get_ip_info().map(|i| i.ip.to_string()).unwrap_or_default();
                 set_line(format!("IP {ip}"));
+                crate::ota::mark_valid();
                 loop {
                     std::thread::sleep(Duration::from_secs(2));
                     if !wifi.is_connected().unwrap_or(false) {
@@ -132,6 +133,7 @@ pub fn run(mut wifi: Wifi, nvs: Option<Nvs>, shared: Arc<Shared>) {
             let _ = wifi.wait_netif_up();
             let ip = wifi.wifi().ap_netif().get_ip_info().map(|i| i.ip.to_string()).unwrap_or_default();
             set_line(format!("AP {ssid} {ip}"));
+            crate::ota::mark_valid();
             loop {
                 std::thread::sleep(Duration::from_secs(60));
                 // periodically retry the station if credentials exist
@@ -161,6 +163,7 @@ pub fn api(nvs: Option<Nvs>, shared: Arc<Shared>) -> stratumzero_services::http:
                 let size = crate::coredump::size();
                 json(200, serde_json::json!({ "present": size.is_some(), "size": size, "chunk": crate::coredump::CHUNK }))
             }
+            ("GET", "/api/ota") => Some(crate::ota::info()),
             ("DELETE", "/api/coredump") => json(200, serde_json::json!({ "erased": crate::coredump::erase() })),
             ("GET", "/api/wifi") => {
                 let c = creds(&nvs);
@@ -219,7 +222,7 @@ pub fn api(nvs: Option<Nvs>, shared: Arc<Shared>) -> stratumzero_services::http:
 
 /// Shutdown sequence first (blank, disarm, UART hi-Z, GPS/OCXO/load off),
 /// then restart.
-fn reboot_later(shared: Arc<Shared>) {
+pub(crate) fn reboot_later(shared: Arc<Shared>) {
     shared.lock().requests.shutdown = true;
     std::thread::spawn(|| {
         std::thread::sleep(Duration::from_millis(800));

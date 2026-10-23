@@ -48,6 +48,11 @@ pub struct AppConfig {
     pub session_cap: usize,
     pub raw_cap: usize,
     pub nominal_tick_hz: u32,
+    /// Bench build: relaxed power policy for a partially populated board. Reported
+    /// in /api/status so a bench image is never mistaken for a time reference.
+    pub bench: bool,
+    /// Minimum PD 5 V contract current to authorise power (3000 = the 5 V/3 A rule).
+    pub pd_min_ma: u16,
 }
 
 impl Default for AppConfig {
@@ -65,6 +70,8 @@ impl Default for AppConfig {
             session_cap: 512,
             raw_cap: 24,
             nominal_tick_hz: 10_000_000,
+            bench: false,
+            pd_min_ma: 3000,
         }
     }
 }
@@ -356,7 +363,7 @@ impl App {
             match (read(hal), read(hal)) {
                 (Some(a), Some(b)) => {
                     self.pd_readable = true;
-                    self.pd_q.feed(now_ms, a, b);
+                    self.pd_q.feed_min(now_ms, a, b, self.cfg.pd_min_ma);
                     self.pd_status = Some(PdStatus::decode(a));
                 }
                 _ => {
@@ -935,7 +942,7 @@ impl App {
             (State::TimeAcquire, None) => fb.text(0, 0, "ACQUIRING"),
             _ => fb.text(0, 0, "NO VALID TIME"),
         }
-        fb.text(0, 2, &format!("{:?}", st).to_uppercase());
+        fb.text(0, 2, &format!("{}{:?}", if self.cfg.bench { "BENCH " } else { "" }, st).to_uppercase());
         if let Some(f) = self.seq.fault {
             fb.text(0, 2, &format!("FAULT {f:?}"));
             fb.invert_row(2);

@@ -1,6 +1,7 @@
 //! Build script:
 //! - ESP-IDF environment for esp-idf-sys (embuild);
 //! - embeds the FPGA bitstream: `$SZ_BITSTREAM`, else `../../gateware/build/top.bin`
+//!   (`build-bench/top.bin`, the INTERNAL_TICK image, with feature `bench`)
 //!   (the gateware agent's output), else an empty placeholder. The firmware
 //!   reports the placeholder and refuses to leave FPGA_SAFE on real hardware.
 //!   Feature `require-bitstream` turns a missing bitstream into a build error.
@@ -12,9 +13,10 @@ fn main() {
 
     let out = PathBuf::from(std::env::var("OUT_DIR").unwrap());
     let manifest = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
-    let candidates = [std::env::var("SZ_BITSTREAM").ok().map(PathBuf::from), Some(manifest.join("../../gateware/build/top.bin"))];
+    let gw = if std::env::var("CARGO_FEATURE_BENCH").is_ok() { "../../gateware/build-bench/top.bin" } else { "../../gateware/build/top.bin" };
+    let candidates = [std::env::var("SZ_BITSTREAM").ok().map(PathBuf::from), Some(manifest.join(gw))];
     println!("cargo:rerun-if-env-changed=SZ_BITSTREAM");
-    println!("cargo:rerun-if-changed=../../gateware/build/top.bin");
+    println!("cargo:rerun-if-changed={gw}");
     let mut found = None;
     for c in candidates.into_iter().flatten() {
         if c.is_file() {
@@ -31,7 +33,7 @@ fn main() {
         }
         None => {
             if std::env::var("CARGO_FEATURE_REQUIRE_BITSTREAM").is_ok() {
-                panic!("feature require-bitstream: no gateware/build/top.bin and SZ_BITSTREAM unset");
+                panic!("feature require-bitstream: no {gw} and SZ_BITSTREAM unset");
             }
             std::fs::write(&dst, []).unwrap();
             println!("cargo:rustc-env=SZ_BITSTREAM_SOURCE=placeholder (none found)");

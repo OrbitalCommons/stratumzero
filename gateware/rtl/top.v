@@ -15,7 +15,11 @@
 module top #(
     parameter [31:0]  BUILD_ID      = 32'h0000_0000,  // set with yosys chparam
     parameter integer USE_PLL       = 0,
-    parameter [31:0]  TICK_HZ       = (USE_PLL != 0) ? 32'd80_000_000 : 32'd10_000_000,
+    // Bench only: INTERNAL_TICK=1 runs the timebase from clk_ctrl (HFOSC/2, +-10 %)
+    // instead of the OCXO, for boards with no oscillator fitted. Not a time reference.
+    parameter integer INTERNAL_TICK = 0,
+    parameter [31:0]  TICK_HZ       = (INTERNAL_TICK != 0) ? 32'd24_000_000 :
+                                      (USE_PLL != 0) ? 32'd80_000_000 : 32'd10_000_000,
     parameter integer CTRL_HZ       = 24_000_000,   // HFOSC 48 MHz / 2
     parameter integer WDT_CYCLES    = 2 * CTRL_HZ,     // 2 s
     parameter integer OCXO_WIN_BITS = 16,
@@ -23,7 +27,7 @@ module top #(
     parameter integer FIFO_AW       = 9,               // 512 records
     parameter [31:0]  PPS_RECENT_TICKS = (TICK_HZ / 2) * 3,
     parameter integer HOLD_LSB      = 8,
-    parameter integer WALK_SHIFT    = (USE_PLL != 0) ? 24 : 21  // ~0.2 s per column
+    parameter integer WALK_SHIFT    = (USE_PLL != 0) ? 24 : (INTERNAL_TICK != 0) ? 22 : 21  // ~0.2 s per column
 ) (
     input  wire        FSPI_CLK,
     input  wire        FSPI_MOSI,
@@ -62,16 +66,21 @@ module top #(
                 .REFERENCECLK(clk_ocxo), .PLLOUTGLOBAL(clk_tick),
                 .RESETB(1'b1), .BYPASS(1'b0), .LOCK(pll_lock)
             );
+        end else if (INTERNAL_TICK != 0) begin : g_internal
+            assign clk_tick = clk_ctrl;
+            assign pll_lock = 1'b1;
         end else begin : g_nopll
             assign clk_tick = clk_ocxo;
             assign pll_lock = 1'b1;
         end
     endgenerate
 
-    // OCXO / 8 for the control-domain frequency monitor (no reset: it only
-    // has to toggle while the OCXO runs).
+    // Timebase source / 8 for the control-domain frequency monitor (no reset:
+    // it only has to toggle while the source runs). With INTERNAL_TICK the
+    // monitor watches clk_ctrl itself, so it always reads in range.
+    wire clk_mon = (INTERNAL_TICK != 0) ? clk_ctrl : clk_ocxo;
     reg [2:0] ocxo_div = 3'd0;
-    always @(posedge clk_ocxo) ocxo_div <= ocxo_div + 3'd1;
+    always @(posedge clk_mon) ocxo_div <= ocxo_div + 3'd1;
 
     // ------------------------------------------------------------------
     // Inputs: PPS and trigger sampled by the IO-cell input register
@@ -119,7 +128,7 @@ module top #(
 
     ctrl #(
         .BUILD_ID(BUILD_ID), .TICK_HZ(TICK_HZ), .CTRL_HZ(CTRL_HZ),
-        .WDT_CYCLES(WDT_CYCLES), .OCXO_HZ(10_000_000),
+        .WDT_CYCLES(WDT_CYCLES), .OCXO_HZ((INTERNAL_TICK != 0) ? CTRL_HZ : 10_000_000),
         .OCXO_WIN_BITS(OCXO_WIN_BITS), .LOCK_CYCLES(LOCK_CYCLES),
         .USE_PLL(USE_PLL), .FIFO_AW(FIFO_AW)
     ) u_ctrl (

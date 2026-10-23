@@ -71,7 +71,7 @@ fn main() {
     });
     let s = shared.clone();
     std::thread::spawn(move || {
-        let cfg = http::Config { port: http_port, max_connections: 16, max_streams: 4, thread_stack: 256 * 1024, extra: None };
+        let cfg = http::Config { port: http_port, max_connections: 16, max_streams: 4, thread_stack: 256 * 1024, extra: None, upload: None };
         if let Err(e) = http::serve(s, cfg) {
             eprintln!("HTTP server failed: {e}");
             std::process::exit(1);

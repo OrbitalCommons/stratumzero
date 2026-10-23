@@ -6,7 +6,8 @@
 //!   optionally all FPGA records), keep-alive comments every 15 s;
 //! - other `/api/*` — [`stratumzero_core::api::handle`], with long-poll support;
 //! - device-specific endpoints through an [`Extra`] hook (Wi-Fi provisioning,
-//!   reboot).
+//!   reboot);
+//! - `POST /api/ota` streamed to an [`Upload`] hook (no 8 KiB limit, never buffered).
 
 use crate::{Shared, INDEX_HTML};
 use stratumzero_core::api::{self, Outcome, Request, Response};
@@ -19,6 +20,12 @@ use std::time::{Duration, Instant};
 /// Device-specific handler: `(method, path, body) -> Some(response)` if handled.
 pub type Extra = Arc<dyn Fn(&str, &str, &[u8]) -> Option<Response> + Send + Sync>;
 
+/// Streaming body handler for `POST /api/ota`: `(content_length, body) -> response`.
+/// The body reader yields exactly `content_length` bytes.
+pub type Upload = Arc<dyn Fn(usize, &mut dyn Read) -> Response + Send + Sync>;
+
+pub const UPLOAD_PATH: &str = "/api/ota";
+
 #[derive(Clone)]
 pub struct Config {
     pub port: u16,
@@ -26,11 +33,12 @@ pub struct Config {
     pub max_streams: usize,
     pub thread_stack: usize,
     pub extra: Option<Extra>,
+    pub upload: Option<Upload>,
 }
 
 impl Default for Config {
     fn default() -> Self {
-        Config { port: 80, max_connections: 4, max_streams: 2, thread_stack: 16 * 1024, extra: None }
+        Config { port: 80, max_connections: 4, max_streams: 2, thread_stack: 16 * 1024, extra: None, upload: None }
     }
 }
 
@@ -109,8 +117,9 @@ struct Parsed {
     body: Vec<u8>,
 }
 
-fn read_request(stream: &TcpStream) -> std::io::Result<Option<Parsed>> {
-    let mut r = BufReader::with_capacity(1024, stream);
+/// Parse the request line and headers. With `defer_body` the body is left in `r`
+/// and only its length is returned (streamed uploads); otherwise it is read (<= 8 KiB).
+fn read_request(r: &mut BufReader<&TcpStream>, defer_body: impl Fn(&str, &str) -> bool) -> std::io::Result<Option<(Parsed, usize)>> {
     let mut line = String::new();
     if r.read_line(&mut line)? == 0 {
         return Ok(None);
@@ -139,16 +148,31 @@ fn read_request(stream: &TcpStream) -> std::io::Result<Option<Parsed>> {
             }
         }
     }
+    if defer_body(method, path) {
+        return Ok(Some((Parsed { method: method.to_string(), path: path.to_string(), query: query.to_string(), body: Vec::new() }, len)));
+    }
     if len > 8192 {
-        return Ok(Some(Parsed { method: "TOO_LARGE".into(), path: path.into(), query: query.into(), body: Vec::new() }));
+        return Ok(Some((Parsed { method: "TOO_LARGE".into(), path: path.into(), query: query.into(), body: Vec::new() }, len)));
     }
     let mut body = vec![0u8; len];
     r.read_exact(&mut body)?;
-    Ok(Some(Parsed { method: method.to_string(), path: path.to_string(), query: query.to_string(), body }))
+    Ok(Some((Parsed { method: method.to_string(), path: path.to_string(), query: query.to_string(), body }, len)))
 }
 
 fn handle_conn(shared: &Shared, cfg: &Config, mut stream: TcpStream) -> std::io::Result<()> {
-    let Some(req) = read_request(&stream)? else { return Ok(()) };
+    let is_upload = |m: &str, p: &str| cfg.upload.is_some() && m == "POST" && p == UPLOAD_PATH;
+    let req = {
+        let mut r = BufReader::with_capacity(1024, &stream);
+        let Some((req, len)) = read_request(&mut r, is_upload)? else { return Ok(()) };
+        if is_upload(&req.method, &req.path) {
+            let upload = cfg.upload.as_ref().expect("checked by is_upload");
+            let mut body = (&mut r).take(len as u64);
+            let resp = upload(len, &mut body);
+            drop(r);
+            return write_response(&mut stream, &resp);
+        }
+        req
+    };
     if req.method == "TOO_LARGE" {
         return write_response(&mut stream, &Response { status: 413, content_type: "text/plain", body: "too large\n".into() });
     }

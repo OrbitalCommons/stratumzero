@@ -186,6 +186,7 @@ pub fn status(app: &App, now_us: u64) -> Value {
     json!({
         "firmware": app.cfg.fw_version,
         "hardware": app.cfg.hw_tag,
+        "bench": app.cfg.bench,
         "simulated": app.cfg.simulated,
         "uptime_s": app.uptime_s(now_us),
         "state": state_name(app.seq.state),

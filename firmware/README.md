@@ -224,7 +224,18 @@ esptool.py --chip esp32s2 -p /dev/cu.usbmodem* --before no_reset --after no_rese
 # Then SW1=RUN, tap RESET.
 ```
 
-After that no buttons are needed. Pulse RTS low with DTR high on the app's
+Once the board runs an OTA-capable build, update it over Wi-Fi and skip USB entirely:
+
+```bash
+scripts/build_device.sh --require-bitstream    # SZ_FEATURES=bench for a board without the OCXO
+scripts/ota.sh 192.168.1.159                   # streams build/stratumzero-esp32s2-app.bin, waits for the reboot
+```
+
+The upload must be the app image (not the merged one) and contain this firmware's
+marker string. The new image boots pending-verify and confirms itself once the
+network is up; otherwise the bootloader rolls back to the previous slot.
+
+Over USB, no buttons are needed after the first flash. Pulse RTS low with DTR high on the app's
 console and the firmware reboots into the ROM bootloader. The port re-enumerates,
 often under a new name. Then write the app only (`nvs` at 0x9000 is untouched)
 and hard-reset back into it:
@@ -448,6 +459,7 @@ the session again a second after stopping to collect the refined values.
 | `GET /api/oled` | ASCII render of the OLED frame (text/plain) |
 | `GET /api/wifi`, `POST /api/wifi {"ssid":"..","password":".."}`, `POST /api/wifi {"clear":true}` | provisioning (device only; reboots after the shutdown sequence) |
 | `GET /api/system` | heap free/min/largest block, NTP counters, chip, CPU MHz, last reset reason (device only) |
+| `GET /api/ota`, `POST /api/ota` (raw app image body) | OTA: running/boot/last-invalid slots; stream `build/stratumzero-esp32s2-app.bin` into the inactive slot, verify, reboot (device only; `scripts/ota.sh HOST`) |
 | `GET /api/coredump`, `GET /api/coredump/<n>`, `DELETE /api/coredump` | last panic's ELF core dump: presence/size, 2 KB chunk n as hex, erase (device only; decode with `esp-coredump info_corefile --core-format raw`) |
 | `POST /api/system/reboot` | ordered shutdown, then restart (device only) |
 
@@ -532,10 +544,10 @@ heap numbers are not representative.
 9. **qErr** is not applied; **PHASE_ADJ** holdover correction not implemented
    (display blanks instead).
 10. **Memory headroom** is an estimate (see budget).
-11. **OTA** endpoints are not implemented yet; the partition table and
-    `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE` are in place, and
-    `esp_ota_mark_app_valid_cancel_rollback()` still has to be called after the
-    FPGA ABI check once OTA lands.
+11. **OTA** (`POST /api/ota`, `scripts/ota.sh`) marks the new image valid
+    once the network is up, not after the FPGA ABI check. A build that boots
+    and joins Wi-Fi but then misbehaves is therefore kept; only one that never
+    reaches the network is rolled back.
 12. **Wi-Fi power**: TX power is 19.5 dBm from boot, with no PD gating (an
     11 dBm pre-PD cap made the station unreachable on PD-less fixtures);
     measure the ~310 mA TX peaks against the USB budget (S12.5). Modem power

@@ -73,6 +73,15 @@ impl PdStatus {
         self.attached && self.raw.status0 == 0x1A
     }
 
+    /// A PD 5 V contract of at least `min_ma`. `min_ma >= 3000` is exactly `is_5v_3a`.
+    pub fn is_5v_at_least(&self, min_ma: u16) -> bool {
+        if min_ma >= 3000 {
+            self.is_5v_3a()
+        } else {
+            self.attached && self.voltage_code == 1 && self.current_ma >= min_ma
+        }
+    }
+
     /// Any contract above 5 V is a hard fault (should be impossible: VSET=5 V).
     pub fn over_voltage(&self) -> bool {
         self.voltage_code > 1
@@ -115,8 +124,13 @@ impl PdQualifier {
 
     /// Feed a sample that was read twice (`a`, `b`) to reject races.
     pub fn feed(&mut self, now_ms: u64, a: PdRaw, b: PdRaw) -> bool {
+        self.feed_min(now_ms, a, b, 3000)
+    }
+
+    /// `feed` with a lower contract floor (bench builds only; see `AppConfig::pd_min_ma`).
+    pub fn feed_min(&mut self, now_ms: u64, a: PdRaw, b: PdRaw, min_ma: u16) -> bool {
         let st = PdStatus::decode(a);
-        let ok = a == b && st.is_5v_3a() && !st.response_error();
+        let ok = a == b && st.is_5v_at_least(min_ma) && !st.response_error();
         if !ok || self.last.is_some_and(|l| l != a) {
             self.good = 0;
             self.last = if ok { Some(a) } else { None };
@@ -175,6 +189,7 @@ mod tests {
         assert_eq!(s.budget_ma(), 3000);
         let low = PdStatus::decode(PdRaw { status0: 0x14, ..GOOD });
         assert!(!low.is_5v_3a());
+        assert!(low.is_5v_at_least(1500) && !low.is_5v_at_least(1750) && !low.is_5v_at_least(3000));
         assert_eq!(low.budget_ma(), 1500);
         let hv = PdStatus::decode(PdRaw { status0: 0x2A, ..GOOD });
         assert!(hv.over_voltage());

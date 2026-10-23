@@ -2,10 +2,13 @@
 # Cross-compile the ESP32-S2 firmware and write flashable images to build/.
 # Does NOT flash. Bitstream: $SZ_BITSTREAM or ../gateware/build/top.bin,
 # else an empty placeholder (pass --require-bitstream to fail instead).
+# SZ_FEATURES adds cargo features (SZ_FEATURES=bench embeds gateware/build-bench/top.bin).
 set -euo pipefail
 . "$(dirname "$0")/env.sh"
 feat=()
 [ "${1:-}" = "--require-bitstream" ] && feat=(--features require-bitstream)
+# extra cargo features, e.g. SZ_FEATURES=bench for a partially populated board
+[ -n "${SZ_FEATURES:-}" ] && feat+=(--features "$SZ_FEATURES")
 cd "$FW_DIR/device"
 MCU=esp32s2 cargo build --release --target xtensa-esp32s2-espidf "${feat[@]}"
 out=target/xtensa-esp32s2-espidf/release

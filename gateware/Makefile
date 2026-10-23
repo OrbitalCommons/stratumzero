@@ -7,6 +7,7 @@
 #   make bin       icepack                     -> build/top.bin   (default)
 #   make lint      verilator --lint-only
 #   make clean
+#   make BUILD=build-bench INTERNAL_TICK=1   bench image, no OCXO -> build-bench/top.bin
 #
 # BUILD_ID defaults to the git short hash (8 hex digits = 32 bits); override
 # with e.g. `make BUILD_ID=0x1234abcd`. Tools are taken from PATH, with the
@@ -27,6 +28,8 @@ BUILD    := build
 BOARD_PCF ?= ../boards/stratumzero/docs/integration/calibrator.pcf
 TIMING_PCF := constraints/timing.pcf
 SEED     ?= 1
+# Bench: 1 = timebase from HFOSC/2 (24 MHz) for boards without the OCXO. Use BUILD=build-bench.
+INTERNAL_TICK ?= 0
 
 BUILD_ID ?= 0x$(shell git rev-parse --short=8 HEAD 2>/dev/null || echo 00000000)
 BUILD_ID_HEX = $(patsubst 0x%,%,$(BUILD_ID))
@@ -45,7 +48,7 @@ $(BUILD):
 
 $(BUILD)/top.json: $(RTL) | $(BUILD)
 	$(YOSYS) -q -l $(BUILD)/yosys.log -p "read_verilog $(RTL); \
-		chparam -set BUILD_ID 32'h$(BUILD_ID_HEX) top; \
+		chparam -set BUILD_ID 32'h$(BUILD_ID_HEX) -set INTERNAL_TICK $(INTERNAL_TICK) top; \
 		synth_ice40 -top top -json $@"
 	@echo "BUILD_ID = 0x$(BUILD_ID_HEX)" > $(BUILD)/build_id.txt
 
