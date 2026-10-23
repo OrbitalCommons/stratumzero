@@ -88,7 +88,7 @@ firmware/
 | Thread | Stack | Job |
 |---|---|---|
 | main | 16 KB | BOOT_SAFE pin latch, then the 10 ms control loop: owns every bus (FPGA SPI, PD + OLED I2C, GPS UART, ADC) |
-| wifi | 8 KB | STA from NVS/build defaults, fallback AP, reconnect, TX-power policy |
+| wifi | 8 KB | STA from NVS/build defaults, fallback AP, reconnect, full TX power |
 | http | 6 KB + ≤3 × 12 KB workers | UI, JSON API, long-poll, one SSE stream |
 | ntp | 6 KB | UDP/123 |
 
@@ -212,17 +212,38 @@ MCU=esp32s2 cargo build --release --target xtensa-esp32s2-espidf
 ### Flashing (documented, never run by these scripts)
 
 The carrier has no BOOT/RESET buttons: first flash on the programming carrier.
-Console is native USB CDC (UART0 pins are the GPS link).
+Console is native USB CDC (UART0 pins are the GPS link). Use `esptool`, not
+`espflash`: espflash raises DTR/RTS on every connect, its stub times out on the
+S2's USB-OTG ROM, and the ROM then stops answering until a manual reset.
 
 ```bash
-cd firmware/device
-# full flash via the ESP32-S2 USB (enter download mode on the programmer):
-espflash flash --chip esp32s2 --flash-size 4mb --partition-table partitions_4mb.csv \
-  --bootloader target/xtensa-esp32s2-espidf/release/bootloader.bin \
-  target/xtensa-esp32s2-espidf/release/stratumzero-device --monitor
-# or the merged image with esptool:
-esptool.py --chip esp32s2 write_flash 0x0 ../build/stratumzero-esp32s2-merged.bin
+cd firmware/build
+# First flash: SW1=BOOT, tap RESET. Full image (erases NVS, so Wi-Fi credentials too):
+esptool.py --chip esp32s2 -p /dev/cu.usbmodem* --before no_reset --after no_reset \
+  write_flash 0x0 stratumzero-esp32s2-merged.bin
+# Then SW1=RUN, tap RESET.
 ```
+
+After that no buttons are needed. Pulse RTS low with DTR high on the app's
+console and the firmware reboots into the ROM bootloader. The port re-enumerates,
+often under a new name. Then write the app only (`nvs` at 0x9000 is untouched)
+and hard-reset back into it:
+
+```bash
+python3 -c 'import serial,sys,time; p=serial.Serial(sys.argv[1]); p.dtr=0; p.rts=1; time.sleep(.1); p.dtr=1; p.rts=0; time.sleep(.1)' /dev/cu.usbmodem*
+sleep 3
+esptool.py --chip esp32s2 -p /dev/cu.usbmodem* --before no_reset --after hard_reset \
+  write_flash 0x10000 stratumzero-esp32s2-app.bin
+```
+
+Opening the console port on macOS asserts DTR/RTS, which the firmware takes as
+a reset request. Read the console with DTR/RTS held low (pyserial: set
+`dtr = rts = False` before `open()`); even then the first open can reboot it.
+
+The app re-applies the S2 ROM USB descriptor patch first thing in `main()`.
+Without it, `rom_usb_curr_desc` keeps pointing into the 2nd-stage bootloader's
+DRAM, which the app reclaims as heap. Enumeration then reads garbage, and the
+ROM USB ISR faults (`LoadProhibited` in `usb_dc_ep_write`).
 
 Wi-Fi credentials: build-time defaults `SZ_WIFI_SSID`/`SZ_WIFI_PASS`
 (environment at build), or provision at runtime (below). Without credentials, or
@@ -426,7 +447,8 @@ the session again a second after stopping to collect the refined values.
 | `GET /api/log` | last log lines and state transitions |
 | `GET /api/oled` | ASCII render of the OLED frame (text/plain) |
 | `GET /api/wifi`, `POST /api/wifi {"ssid":"..","password":".."}`, `POST /api/wifi {"clear":true}` | provisioning (device only; reboots after the shutdown sequence) |
-| `GET /api/system` | heap free/min/largest block, NTP counters, chip (device only) |
+| `GET /api/system` | heap free/min/largest block, NTP counters, chip, CPU MHz, last reset reason (device only) |
+| `GET /api/coredump`, `GET /api/coredump/<n>`, `DELETE /api/coredump` | last panic's ELF core dump: presence/size, 2 KB chunk n as hex, erase (device only; decode with `esp-coredump info_corefile --core-format raw`) |
 | `POST /api/system/reboot` | ordered shutdown, then restart (device only) |
 
 ## NTP
@@ -514,7 +536,9 @@ heap numbers are not representative.
     `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE` are in place, and
     `esp_ota_mark_app_valid_cancel_rollback()` still has to be called after the
     FPGA ABI check once OTA lands.
-12. **Wi-Fi power**: TX power is capped at 11 dBm until the PD contract is
-    authorised, then 19.5 dBm; measure peaks against the USB budget (S12.5).
+12. **Wi-Fi power**: TX power is 19.5 dBm from boot, with no PD gating (an
+    11 dBm pre-PD cap made the station unreachable on PD-less fixtures);
+    measure the ~310 mA TX peaks against the USB budget (S12.5). Modem power
+    save is off (`WIFI_PS_NONE`), so the radio idles awake at roughly 70-80 mA.
 13. `BUILD_ID` from the current gateware is `0x00000000`; set it at synthesis so
     records identify the image (the firmware also reports the bitstream CRC-32).

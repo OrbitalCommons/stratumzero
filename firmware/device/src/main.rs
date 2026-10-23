@@ -12,6 +12,7 @@
 
 #[cfg(not(feature = "sim"))]
 mod board;
+mod coredump;
 mod wifi;
 
 use esp_idf_svc::eventloop::EspSystemEventLoop;
@@ -35,8 +36,24 @@ fn spawn(name: &str, stack: usize, f: impl FnOnce() + Send + 'static) {
     }
 }
 
+#[cfg(esp32s2)]
+extern "C" {
+    fn rom_usb_cdc_set_descriptor_patch();
+}
+
 fn main() {
     esp_idf_svc::sys::link_patches();
+    // USB console descriptors. The 2nd-stage bootloader points the ROM's
+    // `rom_usb_curr_desc` at a descriptor table in its own DRAM, which the app
+    // then reclaims as heap; esp_usb_console_init never re-points it. Once heap
+    // use reaches that region, enumeration reads garbage and the ROM USB ISR
+    // faults (LoadProhibited in usb_dc_ep_write). Re-point it at the app's copy.
+    // Upstream: espressif/esp-idf#18841, fixed on master by 6081ffba84 (not in v5.5.5);
+    // drop this once ESP_IDF_VERSION includes it.
+    #[cfg(esp32s2)]
+    unsafe {
+        rom_usb_cdc_set_descriptor_patch();
+    }
     // BOOT_SAFE first: enables low, FPGA in reset, GPS TX and display bus hi-Z.
     #[cfg(not(feature = "sim"))]
     let mut hw = board::EspBoard::new();

@@ -15,3 +15,6 @@ CONFIG_LOG_DEFAULT_LEVEL_INFO=y
 CONFIG_COMPILER_OPTIMIZATION_SIZE=y
 # Rust std: no need for the IDF HTTP server component
 CONFIG_ESP_HTTPS_SERVER_ENABLE=n
+# Panics leave an ELF core dump in the coredump partition (read via GET /api/coredump)
+CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH=y
+CONFIG_ESP_COREDUMP_DATA_FORMAT_ELF=y

@@ -44,4 +44,5 @@ fn main() {
     println!("cargo:rustc-env=SZ_GIT={git}");
     println!("cargo:rerun-if-env-changed=SZ_WIFI_SSID");
     println!("cargo:rerun-if-env-changed=SZ_WIFI_PASS");
+    println!("cargo:rerun-if-env-changed=SZ_WIFI_DELAY_S");
 }

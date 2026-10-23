@@ -5,13 +5,16 @@
 //! stores credentials and reboots; `POST /api/wifi {"clear":true}` forgets them.
 //!
 //! Power budget: the radio runs from raw VBUS, outside the eFuse monitor.
-//! Until the PD 5V/3A contract is authorised the TX power is capped
-//! (README step 3: no unrestricted Wi-Fi load before budget authorisation).
+//! TX power is full (19.5 dBm) from boot: a ~310 mA TX peak fits default USB
+//! power while the switched loads are still off, and an 11 dBm cap left the
+//! station unreachable whenever no PD contract was authorised. Modem power
+//! save is off: the board is always plugged in, and DTIM sleep added 30-120 ms
+//! of jitter to every packet (NTP included).
 
 use esp_idf_svc::eventloop::EspSystemEventLoop;
 use esp_idf_svc::hal::modem::Modem;
 use esp_idf_svc::nvs::{EspDefaultNvsPartition, EspNvs, NvsDefault};
-use esp_idf_svc::sys::{esp_restart, esp_wifi_set_max_tx_power};
+use esp_idf_svc::sys::{esp_restart, esp_wifi_set_max_tx_power, esp_wifi_set_ps, wifi_ps_type_t_WIFI_PS_NONE};
 use esp_idf_svc::wifi::{AccessPointConfiguration, AuthMethod, BlockingWifi, ClientConfiguration, Configuration, EspWifi};
 use stratumzero_core::api::Response;
 use stratumzero_services::Shared;
@@ -19,9 +22,8 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 pub const NVS_NS: &str = "stratumzero";
-/// 0.25 dBm units: 11 dBm before PD authorisation, 19.5 dBm after.
-pub const TX_POWER_LOW: i8 = 44;
-pub const TX_POWER_FULL: i8 = 78;
+/// 0.25 dBm units: 19.5 dBm, the ESP32-S2 maximum.
+pub const TX_POWER: i8 = 78;
 
 pub type Nvs = Arc<Mutex<EspNvs<NvsDefault>>>;
 
@@ -50,9 +52,11 @@ fn mac_suffix() -> String {
     format!("{:02X}{:02X}{:02X}", mac[3], mac[4], mac[5])
 }
 
-fn set_tx_power(p: i8) {
+/// Full TX power, radio always awake. Call after every `wifi.start()`.
+fn radio_full_power() {
     unsafe {
-        esp_wifi_set_max_tx_power(p);
+        esp_wifi_set_max_tx_power(TX_POWER);
+        esp_wifi_set_ps(wifi_ps_type_t_WIFI_PS_NONE);
     }
 }
 
@@ -76,7 +80,11 @@ pub fn run(mut wifi: Wifi, nvs: Option<Nvs>, shared: Arc<Shared>) {
         log::info!("network: {s}");
         shared.lock().net_line = s;
     };
-    let mut full_power = false;
+    // Bench diagnostic: `SZ_WIFI_DELAY_S` at build holds the radio off after boot.
+    if let Some(d) = option_env!("SZ_WIFI_DELAY_S").and_then(|s| s.parse::<u64>().ok()).filter(|&d| d > 0) {
+        set_line(format!("radio held off {d} s (SZ_WIFI_DELAY_S)"));
+        std::thread::sleep(Duration::from_secs(d));
+    }
     'outer: loop {
         if let Some((ssid, pass)) = creds(&nvs) {
             let conf = ClientConfiguration {
@@ -87,7 +95,7 @@ pub fn run(mut wifi: Wifi, nvs: Option<Nvs>, shared: Arc<Shared>) {
             };
             set_line(format!("STA {ssid} connecting"));
             let ok = wifi.set_configuration(&Configuration::Client(conf)).is_ok() && wifi.start().is_ok() && {
-                set_tx_power(TX_POWER_LOW);
+                radio_full_power();
                 let mut ok = false;
                 for attempt in 1..=3 {
                     if wifi.connect().is_ok() && wifi.wait_netif_up().is_ok() {
@@ -104,10 +112,6 @@ pub fn run(mut wifi: Wifi, nvs: Option<Nvs>, shared: Arc<Shared>) {
                 set_line(format!("IP {ip}"));
                 loop {
                     std::thread::sleep(Duration::from_secs(2));
-                    if !full_power && shared.lock().pd_q.authorized() {
-                        set_tx_power(TX_POWER_FULL);
-                        full_power = true;
-                    }
                     if !wifi.is_connected().unwrap_or(false) {
                         set_line(format!("STA {ssid} lost, reconnecting"));
                         let _ = wifi.disconnect();
@@ -124,7 +128,7 @@ pub fn run(mut wifi: Wifi, nvs: Option<Nvs>, shared: Arc<Shared>) {
         let pass = option_env!("SZ_AP_PASS").unwrap_or("stratumzero");
         let ap = AccessPointConfiguration { ssid: ssid.as_str().try_into().unwrap_or_default(), password: pass.try_into().unwrap_or_default(), auth_method: AuthMethod::WPA2Personal, channel: 6, max_connections: 4, ..Default::default() };
         if wifi.set_configuration(&Configuration::AccessPoint(ap)).is_ok() && wifi.start().is_ok() {
-            set_tx_power(TX_POWER_LOW);
+            radio_full_power();
             let _ = wifi.wait_netif_up();
             let ip = wifi.wifi().ap_netif().get_ip_info().map(|i| i.ip.to_string()).unwrap_or_default();
             set_line(format!("AP {ssid} {ip}"));
@@ -142,11 +146,22 @@ pub fn run(mut wifi: Wifi, nvs: Option<Nvs>, shared: Arc<Shared>) {
     }
 }
 
-/// `/api/wifi` and `/api/system/reboot` handler for the HTTP server.
+/// `/api/wifi`, `/api/system`, `/api/coredump` and `/api/system/reboot` handler for the HTTP server.
 pub fn api(nvs: Option<Nvs>, shared: Arc<Shared>) -> stratumzero_services::http::Extra {
     Arc::new(move |method: &str, path: &str, body: &[u8]| -> Option<Response> {
         let json = |status: u16, v: serde_json::Value| Some(Response { status, content_type: "application/json", body: v.to_string() });
+        if let Some(n) = path.strip_prefix("/api/coredump/").filter(|_| method == "GET") {
+            return match n.parse().ok().and_then(crate::coredump::chunk) {
+                Some(hex) => Some(Response { status: 200, content_type: "text/plain", body: hex }),
+                None => json(404, serde_json::json!({"error": "no such chunk"})),
+            };
+        }
         match (method, path) {
+            ("GET", "/api/coredump") => {
+                let size = crate::coredump::size();
+                json(200, serde_json::json!({ "present": size.is_some(), "size": size, "chunk": crate::coredump::CHUNK }))
+            }
+            ("DELETE", "/api/coredump") => json(200, serde_json::json!({ "erased": crate::coredump::erase() })),
             ("GET", "/api/wifi") => {
                 let c = creds(&nvs);
                 json(200, serde_json::json!({ "configured": c.is_some(), "ssid": c.map(|c| c.0) }))
@@ -173,9 +188,9 @@ pub fn api(nvs: Option<Nvs>, shared: Arc<Shared>) -> stratumzero_services::http:
                 json(202, serde_json::json!({"ok": true, "rebooting": true}))
             }
             ("GET", "/api/system") => {
-                let (free, min, largest) = unsafe {
+                let (free, min, largest, reset, mhz) = unsafe {
                     use esp_idf_svc::sys::*;
-                    (esp_get_free_heap_size(), esp_get_minimum_free_heap_size(), heap_caps_get_largest_free_block(MALLOC_CAP_8BIT))
+                    (esp_get_free_heap_size(), esp_get_minimum_free_heap_size(), heap_caps_get_largest_free_block(MALLOC_CAP_8BIT), esp_reset_reason(), ets_get_cpu_frequency())
                 };
                 json(
                     200,
@@ -188,6 +203,8 @@ pub fn api(nvs: Option<Nvs>, shared: Arc<Shared>) -> stratumzero_services::http:
                         "idf": "v5.5.5",
                         "chip": option_env!("MCU").unwrap_or("esp32s2"),
                         "simulated_board": cfg!(feature = "sim"),
+                        "reset_reason": reset_reason_name(reset),
+                        "cpu_mhz": mhz,
                     }),
                 )
             }
@@ -208,4 +225,23 @@ fn reboot_later(shared: Arc<Shared>) {
         std::thread::sleep(Duration::from_millis(800));
         unsafe { esp_restart() };
     });
+}
+
+/// `esp_reset_reason()` as the ESP-IDF enum name, lower case.
+fn reset_reason_name(r: esp_idf_svc::sys::esp_reset_reason_t) -> &'static str {
+    use esp_idf_svc::sys::*;
+    #[allow(non_upper_case_globals)]
+    match r {
+        esp_reset_reason_t_ESP_RST_POWERON => "poweron",
+        esp_reset_reason_t_ESP_RST_EXT => "ext",
+        esp_reset_reason_t_ESP_RST_SW => "sw",
+        esp_reset_reason_t_ESP_RST_PANIC => "panic",
+        esp_reset_reason_t_ESP_RST_INT_WDT => "int_wdt",
+        esp_reset_reason_t_ESP_RST_TASK_WDT => "task_wdt",
+        esp_reset_reason_t_ESP_RST_WDT => "wdt",
+        esp_reset_reason_t_ESP_RST_DEEPSLEEP => "deepsleep",
+        esp_reset_reason_t_ESP_RST_BROWNOUT => "brownout",
+        esp_reset_reason_t_ESP_RST_SDIO => "sdio",
+        _ => "unknown",
+    }
 }

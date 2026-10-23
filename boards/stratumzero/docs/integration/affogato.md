@@ -111,7 +111,7 @@ slots; it is a starting reference, not this module's required capacity.
 | phy_init | 0xF000 | 0x1000 | PHY init reservation |
 | ota_0 | 0x10000 | 0x1E0000 | App + embedded matching FPGA image |
 | ota_1 | 0x1F0000 | 0x1E0000 | App + embedded matching FPGA image |
-| Unallocated | 0x3D0000 | 0x30000 | Reserve, not an existing filesystem |
+| coredump | 0x3D0000 | 0x30000 | Last panic's ELF core dump (`GET /api/coredump`) |
 
 This table is a **proposal**, not flashed or enabled by this documentation.
 Validate with ESP-IDF's partition generator and image-size check. Do not move

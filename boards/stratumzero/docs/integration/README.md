@@ -210,8 +210,9 @@ loads on expiry.
    should be off. Firmware cannot stop ROM/UART behavior before app entry:
    scope GPS_RX and GPS supply during cold boot/reset to check for back-power.
 3. **Controller services.** Initialize PD and OLED buses independently, start
-   calibrated ADC, read source status, show `SAFE / WAIT POWER` on OLED. Do
-   not start unrestricted Wi-Fi load before budget authorization.
+   calibrated ADC, read source status, show `SAFE / WAIT POWER` on OLED.
+   Wi-Fi runs at full TX power (19.5 dBm, ~310 mA peaks) from here on; this
+   fits default USB power because the switched loads are still off.
 4. **FPGA_SAFE.** Load the matching bitstream while switched power is off.
    Require CDONE and a successful SPI ID/ABI/self-test read. HDL must have an
    always-on internal-clock control/watchdog domain so SPI and safe outputs
