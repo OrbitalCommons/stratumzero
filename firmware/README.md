@@ -427,8 +427,8 @@ Fields: `mode` (`time|pattern|walk|blank`), `pattern` (int or hex string),
 `brightness_pct` (0–100, linear in LED_VDD) **or** `dac_code` (0–4095, 0 brightest)
 **or** `led_vdd` (2.89–4.67 V), `oled` (bool), `oled_contrast` (0–255),
 `pps_align` (bool). Response adds `dac_applied`, `led_vdd`, `fpga_display_enabled`,
-`calibrated_display`, `label`. Brightness changes blank the LEDs (CONTROL
-display_enable=0) around the DAC write. Time mode lights only in RUN; patterns from
+`calibrated_display`, `label`. Brightness changes are a single DAC fast write; the LEDs
+are not blanked (a blank around the write was a visible flicker on every step). Time mode lights only in RUN; patterns from
 OCXO_WARMING on.
 
 ### POST /api/calibration/session, GET /api/calibration/session[?id=N]

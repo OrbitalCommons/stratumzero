@@ -855,14 +855,15 @@ impl App {
             hal.fpga_hold_reset();
         }
         self.outputs = o;
-        // brightness change: blank, write DAC, restore (README: change with /OE high)
+        // Brightness change: one MCP4725 fast write. The LEDs are not blanked around it:
+        // the write is a single monotonic step (no intermediate codes) and LED_VDD slews
+        // through ~800 uF of bulk capacitance, whereas a ~1 ms blank of all 64 LEDs was a
+        // visible flicker on every step.
         // A failing DAC is retried 3 times, 500 ms apart, then left alone until a new
         // code is requested: retrying every loop blanked the LEDs at 100 Hz (flicker).
         let code = self.display.dac_code;
         let gave_up = self.dac_failing.is_some_and(|(c, n)| c == code && n >= 3);
         if o.display_bus && self.dac_applied != Some(code) && !gave_up && now_us >= self.dac_retry_at_us {
-            let blank = Control { display_enable: false, ..self.fpga.control };
-            self.write_control(hal, blank);
             if hal.display_i2c_write(display::DAC_ADDR, &display::mcp4725_fast_write(code)).is_ok() {
                 self.dac_applied = Some(code);
                 self.dac_failing = None;

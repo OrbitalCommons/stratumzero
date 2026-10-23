@@ -98,16 +98,22 @@ pub fn upload(shared: Arc<Shared>) -> stratumzero_services::http::Upload {
         };
         let mut written = 0usize;
         let mut chunk = n;
+        // Marker scan with a fixed carry of the previous chunk's last bytes (no heap:
+        // a 4 KB scratch Vec here ran out of memory mid-update on a fragmented heap).
+        const K: usize = MARKER.len() - 1;
         let mut found = false;
-        let mut tail: Vec<u8> = Vec::with_capacity(2 * MARKER.len() + CHUNK);
+        let mut carry = [0u8; K];
+        let mut carried = 0usize;
         loop {
             if !found {
-                tail.extend_from_slice(&buf[..chunk]);
-                found = contains(&tail, MARKER);
-                let keep = MARKER.len() - 1;
-                if tail.len() > keep {
-                    tail.drain(..tail.len() - keep);
-                }
+                let data = &buf[..chunk];
+                let mut seam = [0u8; 2 * K];
+                let head = data.len().min(K);
+                seam[..carried].copy_from_slice(&carry[..carried]);
+                seam[carried..carried + head].copy_from_slice(&data[..head]);
+                found = contains(&seam[..carried + head], MARKER) || contains(data, MARKER);
+                carried = data.len().min(K);
+                carry[..carried].copy_from_slice(&data[data.len() - carried..]);
             }
             if let Err(e) = update.write(&buf[..chunk]) {
                 let _ = update.abort();
