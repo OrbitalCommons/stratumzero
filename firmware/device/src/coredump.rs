@@ -32,12 +32,15 @@ pub fn chunk(n: usize) -> Option<String> {
     }
     // fallible: 2 KB read buffer + 4 KB hex; one format! String per byte used to make
     // 2,048 small allocations per chunk
-    let mut buf = Vec::new();
+    // the element type must be spelled out: with `Vec::new()` + `resize(len, 0)` and a
+    // `.cast()` pointer, nothing pins it and Rust picks Vec<i32>, so the hex loop then
+    // indexed the nibble table with 32-bit words and panicked (found by Codex)
+    let mut buf: Vec<u8> = Vec::new();
     let mut hex = String::new();
     if buf.try_reserve_exact(len).is_err() || hex.try_reserve_exact(2 * len).is_err() {
         return None;
     }
-    buf.resize(len, 0);
+    buf.resize(len, 0u8);
     if unsafe { esp_partition_read(part, off, buf.as_mut_ptr().cast(), len) } != ESP_OK {
         return None;
     }
