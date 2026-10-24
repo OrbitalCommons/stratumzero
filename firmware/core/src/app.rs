@@ -103,6 +103,9 @@ pub struct FpgaRt {
     last_id_ms: u64,
 }
 
+/// Clock-present mask kept after a diagnostic OCXO-off is released (start-up is ~27 ms).
+pub const DIAG_RELEASE_GRACE_MS: u64 = 500;
+
 /// Longest stored log line; longer lines are cut at a char boundary.
 pub const LOG_LINE_MAX: usize = 120;
 
@@ -272,6 +275,12 @@ pub struct App {
     /// it does not fault or drop the other loads. The time model resets as on any
     /// OCXO stop. Cleared on reboot.
     pub diag_ocxo_off: bool,
+    /// After `diag_ocxo_off` is released, the clock stays masked as present until this
+    /// time (ms): the sequencer's "no clock" timeout counts from state entry, which may
+    /// be long past while the mask held, so the first poll after release faulted before
+    /// the OCXO's ~27 ms start-up (OCXO_NO_CLOCK 14 ms after release, 2026-10-23).
+    diag_mask_until_ms: u64,
+    diag_was_off: bool,
     /// Bring-up diagnostic: sample the switched-current ADC every control loop instead of every 50 ms.
     pub adc_fast: bool,
     /// Failed DAC writes since boot; each blanks the LEDs for one loop.
@@ -347,6 +356,8 @@ impl App {
             display: DisplaySettings::default(),
             dac_applied: None,
             diag_ocxo_off: false,
+            diag_mask_until_ms: 0,
+            diag_was_off: false,
             adc_fast: false,
             dac_errors: 0,
             dac_failing: None,
@@ -416,6 +427,14 @@ impl App {
         if r.gps_reconfigure && self.gps.conf_for == self.seq.gps_config_id {
             self.gps.conf_for = 0; // restart the transaction on next poll
             self.gps.conf = Configurator::new();
+        }
+        if self.diag_was_off && !self.diag_ocxo_off {
+            self.diag_mask_until_ms = now_ms + DIAG_RELEASE_GRACE_MS;
+        }
+        self.diag_was_off = self.diag_ocxo_off;
+        if now_ms < self.diag_mask_until_ms {
+            self.inputs.ocxo_ok = true;
+            self.inputs.pll_locked = true;
         }
         let mut o = self.seq.step(now_ms, &self.inputs);
         if self.diag_ocxo_off {
@@ -1195,6 +1214,28 @@ mod tests {
             board.advance(t);
             app.poll(board);
         }
+    }
+
+    #[test]
+    fn releasing_diag_ocxo_off_does_not_fault_on_startup() {
+        // As on the carrier: the mask holds from boot, so the sequencer enters OCXO_WARMING
+        // with the clock reported present and sits there (long warm-up). Its "no clock"
+        // timeout counts from state entry, so on release the first poll would fault before
+        // the OCXO's start-up (~50 ms in the sim, ~27 ms measured) without the grace window.
+        let cfg = AppConfig { power: power::Config { ocxo_warmup_ms: 120_000, ..Default::default() }, simulated: true, ..Default::default() };
+        let mut app = App::new(cfg);
+        let mut board = SimBoard::new(SimConfig::default());
+        app.init(&mut board);
+        app.diag_ocxo_off = true;
+        run(&mut app, &mut board, 40_000_000);
+        assert_eq!(app.seq.state, State::OcxoWarming, "{:?}", app.log.since(0, 100));
+        assert!(!board.ocxo_en, "diag mask must keep the OCXO off");
+        app.diag_ocxo_off = false;
+        let t = board.now_us();
+        run(&mut app, &mut board, t + 5_000_000);
+        assert!(board.ocxo_en);
+        assert_eq!(app.seq.fault, None, "faulted after release: {:?}", app.log.since(0, 100));
+        assert!(app.fpga.status.ocxo_ok);
     }
 
     #[test]
