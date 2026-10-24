@@ -204,32 +204,7 @@ pub fn api(nvs: Option<Nvs>, shared: Arc<Shared>) -> stratumzero_services::http:
                 reboot_later(shared.clone());
                 json(202, serde_json::json!({"ok": true, "rebooting": true}))
             }
-            ("GET", "/api/system") => {
-                let (free, min, largest, reset, mhz) = unsafe {
-                    use esp_idf_svc::sys::*;
-                    (esp_get_free_heap_size(), esp_get_minimum_free_heap_size(), heap_caps_get_largest_free_block(MALLOC_CAP_8BIT), esp_reset_reason(), ets_get_cpu_frequency())
-                };
-                json(
-                    200,
-                    serde_json::json!({
-                        "heap_free": free,
-                        "heap_min_free": min,
-                        "heap_largest_block": largest,
-                        "tasks": crate::stats::tasks(),
-                        "ntp_requests": stratumzero_services::ntp::REQUESTS.load(std::sync::atomic::Ordering::Relaxed),
-                        "ntp_replies": stratumzero_services::ntp::REPLIES.load(std::sync::atomic::Ordering::Relaxed),
-                        "idf": "v5.5.5",
-                        "chip": option_env!("MCU").unwrap_or("esp32s2"),
-                        "simulated_board": cfg!(feature = "sim"),
-                        "reset_reason": reset_reason_name(reset),
-                        "display_i2c": display_i2c_json(),
-                        "buffers": buffers_json(&shared),
-                        "http_spawn_failures": stratumzero_services::http::SPAWN_FAILURES.load(std::sync::atomic::Ordering::Relaxed),
-                        "http_busy_rejects": stratumzero_services::http::BUSY_REJECTS.load(std::sync::atomic::Ordering::Relaxed),
-                        "cpu_mhz": mhz,
-                    }),
-                )
-            }
+            ("GET", "/api/system") => Some(system_json(&shared)),
             ("POST", "/api/system/reboot") => {
                 reboot_later(shared.clone());
                 json(202, serde_json::json!({"ok": true, "rebooting": true}))
@@ -276,28 +251,45 @@ fn reset_reason_name(r: esp_idf_svc::sys::esp_reset_reason_t) -> &'static str {
     }
 }
 
-#[cfg(not(feature = "sim"))]
-fn display_i2c_json() -> serde_json::Value {
-    use crate::board::{DISP_I2C_ERRORS, DISP_I2C_LAST_ADDR, DISP_I2C_LAST_ERR};
+
+/// GET /api/system, written incrementally into one fallibly reserved buffer (503 "low
+/// memory" if it can't be had). A json! Value tree here could abort the firmware when the
+/// heap was low, e.g. while an OTA upload was in flight (reset seen 2026-10-23).
+fn system_json(shared: &Shared) -> Response {
     use std::sync::atomic::Ordering::Relaxed;
-    serde_json::json!({ "errors": DISP_I2C_ERRORS.load(Relaxed), "last_err": DISP_I2C_LAST_ERR.load(Relaxed), "last_addr": DISP_I2C_LAST_ADDR.load(Relaxed) })
-}
-
-#[cfg(feature = "sim")]
-fn display_i2c_json() -> serde_json::Value {
-    serde_json::Value::Null
-}
-
-/// Fixed heap reserved by the app's rings, so the budget is visible on hardware.
-fn buffers_json(shared: &Shared) -> serde_json::Value {
-    let app = shared.lock();
-    let ring = |cap: usize, bytes: usize, len: usize| serde_json::json!({ "cap": cap, "len": len, "bytes": bytes });
-    serde_json::json!({
-        "events": ring(app.events.capacity(), app.events.reserved_bytes(), app.events.len()),
-        "timemarks": ring(app.timemarks.capacity(), app.timemarks.reserved_bytes(), app.timemarks.len()),
-        "gps_raw": ring(app.gps.raw.capacity(), app.gps.raw.reserved_bytes(), app.gps.raw.len()),
-        "log": ring(app.log.capacity(), app.log.reserved_bytes(), app.log.len()),
-        "session_cap": app.sessions.cap,
-        "session_reserved_bytes": app.sessions.active.as_ref().map(|s| s.events.capacity() * core::mem::size_of::<stratumzero_core::events::FpgaEvent>()).unwrap_or(0),
-    })
+    use stratumzero_core::api::JsonOut;
+    let (free, min, largest, reset, mhz) = unsafe {
+        use esp_idf_svc::sys::*;
+        (esp_get_free_heap_size(), esp_get_minimum_free_heap_size(), heap_caps_get_largest_free_block(MALLOC_CAP_8BIT), esp_reset_reason(), ets_get_cpu_frequency())
+    };
+    let Some(mut o) = JsonOut::try_new(3 * 1024) else { return stratumzero_core::api::low_memory() };
+    o.field("heap_free", &free).field("heap_min_free", &min).field("heap_largest_block", &largest);
+    #[cfg(not(feature = "sim"))]
+    o.field("tasks", &crate::stats::tasks());
+    o.field("ntp_requests", &stratumzero_services::ntp::REQUESTS.load(Relaxed))
+        .field("ntp_replies", &stratumzero_services::ntp::REPLIES.load(Relaxed))
+        .field("idf", "v5.5.5")
+        .field("chip", option_env!("MCU").unwrap_or("esp32s2"))
+        .field("simulated_board", &cfg!(feature = "sim"))
+        .field("reset_reason", reset_reason_name(reset));
+    #[cfg(not(feature = "sim"))]
+    {
+        use crate::board::{DISP_I2C_ERRORS, DISP_I2C_LAST_ADDR, DISP_I2C_LAST_ERR};
+        o.open("display_i2c").field("errors", &DISP_I2C_ERRORS.load(Relaxed)).field("last_err", &DISP_I2C_LAST_ERR.load(Relaxed)).field("last_addr", &DISP_I2C_LAST_ADDR.load(Relaxed)).close();
+    }
+    {
+        let app = shared.lock();
+        o.open("buffers");
+        o.open("events").field("cap", &app.events.capacity()).field("len", &app.events.len()).field("bytes", &app.events.reserved_bytes()).close();
+        o.open("timemarks").field("cap", &app.timemarks.capacity()).field("len", &app.timemarks.len()).field("bytes", &app.timemarks.reserved_bytes()).close();
+        o.open("gps_raw").field("cap", &app.gps.raw.capacity()).field("len", &app.gps.raw.len()).field("bytes", &app.gps.raw.reserved_bytes()).close();
+        o.open("log").field("cap", &app.log.capacity()).field("len", &app.log.len()).field("bytes", &app.log.reserved_bytes()).close();
+        o.field("session_cap", &app.sessions.cap)
+            .field("session_reserved_bytes", &app.sessions.active.as_ref().map(|s| s.events.capacity() * core::mem::size_of::<stratumzero_core::events::FpgaEvent>()).unwrap_or(0));
+        o.close();
+    }
+    o.field("http_spawn_failures", &stratumzero_services::http::SPAWN_FAILURES.load(Relaxed))
+        .field("http_busy_rejects", &stratumzero_services::http::BUSY_REJECTS.load(Relaxed))
+        .field("cpu_mhz", &mhz);
+    Response { status: 200, content_type: "application/json", body: o.finish() }
 }

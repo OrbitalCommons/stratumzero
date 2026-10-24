@@ -209,7 +209,7 @@ fn state_name(s: State) -> String {
 /// pre-sized buffer, so peak heap is that buffer plus one small value, instead of a
 /// whole `serde_json::Value` tree plus a doubling output string (which ran the
 /// ESP32-S2 out of memory under /api/status polling).
-struct JsonOut {
+pub struct JsonOut {
     b: Vec<u8>,
     first: Vec<bool>,
 }
@@ -226,13 +226,13 @@ fn put<T: serde::Serialize + ?Sized>(b: &mut Vec<u8>, v: &T) {
 impl JsonOut {
     /// `None` if the buffer cannot be reserved: on the ESP32-S2 an infallible 5 KB
     /// allocation on a fragmented heap aborted the firmware (seen under /api/status polling).
-    fn try_new(cap: usize) -> Option<Self> {
+    pub fn try_new(cap: usize) -> Option<Self> {
         let mut b = Vec::new();
         b.try_reserve_exact(cap).ok()?;
         b.push(b'{');
         Some(JsonOut { b, first: alloc::vec![true] })
     }
-    fn key(&mut self, k: &str) {
+    pub fn key(&mut self, k: &str) {
         let first = self.first.last_mut().expect("open object");
         if !*first {
             self.b.push(b',');
@@ -241,19 +241,19 @@ impl JsonOut {
         put(&mut self.b, k);
         self.b.push(b':');
     }
-    fn field<T: serde::Serialize + ?Sized>(&mut self, k: &str, v: &T) -> &mut Self {
+    pub fn field<T: serde::Serialize + ?Sized>(&mut self, k: &str, v: &T) -> &mut Self {
         self.key(k);
         put(&mut self.b, v);
         self
     }
-    fn open(&mut self, k: &str) -> &mut Self {
+    pub fn open(&mut self, k: &str) -> &mut Self {
         self.key(k);
         self.b.push(b'{');
         self.first.push(true);
         self
     }
     /// `"k":[v0,v1,...]`, serializing one element at a time.
-    fn array<T: serde::Serialize>(&mut self, k: &str, items: impl Iterator<Item = T>) -> &mut Self {
+    pub fn array<T: serde::Serialize>(&mut self, k: &str, items: impl Iterator<Item = T>) -> &mut Self {
         self.key(k);
         self.b.push(b'[');
         for (n, v) in items.enumerate() {
@@ -265,12 +265,12 @@ impl JsonOut {
         self.b.push(b']');
         self
     }
-    fn close(&mut self) -> &mut Self {
+    pub fn close(&mut self) -> &mut Self {
         self.b.push(b'}');
         self.first.pop();
         self
     }
-    fn finish(mut self) -> String {
+    pub fn finish(mut self) -> String {
         while !self.first.is_empty() {
             self.close();
         }
@@ -370,7 +370,7 @@ pub fn status(app: &App, now_us: u64) -> Option<String> {
     Some(o.finish())
 }
 
-fn low_memory() -> Response {
+pub fn low_memory() -> Response {
     Response { status: 503, content_type: "application/json", body: "{\"error\":\"low memory\"}".into() }
 }
 
