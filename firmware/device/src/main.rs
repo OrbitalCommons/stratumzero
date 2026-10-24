@@ -35,9 +35,23 @@ fn now_us() -> u64 {
     unsafe { esp_idf_svc::sys::esp_timer_get_time() as u64 }
 }
 
-fn spawn(name: &str, stack: usize, f: impl FnOnce() + Send + 'static) {
-    if let Err(e) = std::thread::Builder::new().name(name.into()).stack_size(stack).spawn(f) {
-        log::error!("spawn {name}: {e}");
+/// Name the next pthread's FreeRTOS task (std's Builder::name does not reach it, so
+/// /api/system's task snapshot showed every Rust thread as "pthread"). `None` restores
+/// the default configuration.
+fn task_name(name: Option<&'static core::ffi::CStr>) {
+    use esp_idf_svc::hal::task::thread::ThreadSpawnConfiguration;
+    let cfg = ThreadSpawnConfiguration { name, ..Default::default() };
+    if let Err(e) = cfg.set() {
+        log::warn!("task name: {e}");
+    }
+}
+
+fn spawn(name: &'static core::ffi::CStr, stack: usize, f: impl FnOnce() + Send + 'static) {
+    task_name(Some(name));
+    let r = std::thread::Builder::new().name(name.to_string_lossy().into_owned()).stack_size(stack).spawn(f);
+    task_name(None);
+    if let Err(e) = r {
+        log::error!("spawn {name:?}: {e}");
     }
 }
 
@@ -108,7 +122,7 @@ fn main() {
     // Wi-Fi driver first: it initialises esp-netif/lwIP, which the servers need.
     if let Some(w) = wifi::init(peripherals.modem, sysloop, nvs_part) {
         let (s, n) = (shared.clone(), nvs.clone());
-        spawn("wifi", 8 * 1024, move || wifi::run(w, n, s));
+        spawn(c"wifi", 8 * 1024, move || wifi::run(w, n, s));
     } else {
         unsafe {
             esp_idf_svc::sys::esp_netif_init();
@@ -123,9 +137,11 @@ fn main() {
         #[cfg(not(feature = "sim"))]
         diag::autostart_poweron(shared.clone());
         // accept thread only accepts and hands off (or writes a short 503)
-        spawn("http", 4 * 1024, move || {
+        spawn(c"http", 4 * 1024, move || {
             // 2 pool workers, stacks allocated here at boot (see http::serve)
-            let cfg = http::Config { port: 80, max_connections: 2, max_streams: 1, thread_stack: 12 * 1024, extra: Some(extra), upload: Some(upload) };
+            const WORKER_NAMES: [&core::ffi::CStr; 4] = [c"http-w0", c"http-w1", c"http-w2", c"http-w3"];
+            let name_worker: http::NameWorker = std::sync::Arc::new(|n| task_name(n.and_then(|i| WORKER_NAMES.get(i).copied())));
+            let cfg = http::Config { port: 80, max_connections: 2, max_streams: 1, thread_stack: 12 * 1024, extra: Some(extra), upload: Some(upload), name_worker: Some(name_worker) };
             if let Err(e) = http::serve(s, cfg) {
                 log::error!("http: {e}");
             }
@@ -133,7 +149,7 @@ fn main() {
     }
     {
         let s = shared.clone();
-        spawn("ntp", 6 * 1024, move || {
+        spawn(c"ntp", 6 * 1024, move || {
             if let Err(e) = ntp::serve(s, 123) {
                 log::error!("ntp: {e}");
             }
@@ -141,7 +157,7 @@ fn main() {
     }
     {
         // heap telemetry once a minute
-        spawn("mon", 3 * 1024, || loop {
+        spawn(c"mon", 3 * 1024, || loop {
             std::thread::sleep(std::time::Duration::from_secs(60));
             let (free, min) = unsafe { (esp_idf_svc::sys::esp_get_free_heap_size(), esp_idf_svc::sys::esp_get_minimum_free_heap_size()) };
             log::info!("heap free {free} min {min}");

@@ -26,6 +26,10 @@ pub type Upload = Arc<dyn Fn(usize, &mut dyn Read) -> Response + Send + Sync>;
 
 pub const UPLOAD_PATH: &str = "/api/ota";
 
+/// Called with `Some(n)` right before worker `n` is spawned and `None` right after, so a
+/// platform can name the native task (ESP-IDF: ThreadSpawnConfiguration).
+pub type NameWorker = Arc<dyn Fn(Option<usize>) + Send + Sync>;
+
 
 #[derive(Clone)]
 pub struct Config {
@@ -35,11 +39,12 @@ pub struct Config {
     pub thread_stack: usize,
     pub extra: Option<Extra>,
     pub upload: Option<Upload>,
+    pub name_worker: Option<NameWorker>,
 }
 
 impl Default for Config {
     fn default() -> Self {
-        Config { port: 80, max_connections: 4, max_streams: 2, thread_stack: 16 * 1024, extra: None, upload: None }
+        Config { port: 80, max_connections: 4, max_streams: 2, thread_stack: 16 * 1024, extra: None, upload: None, name_worker: None }
     }
 }
 
@@ -75,8 +80,11 @@ pub fn serve(shared: Arc<Shared>, cfg: Config) -> std::io::Result<()> {
     let rx = Arc::new(std::sync::Mutex::new(rx));
     let mut started = 0usize;
     for n in 0..workers {
-        let (shared, cfg, rx) = (shared.clone(), cfg.clone(), rx.clone());
-        let spawned = std::thread::Builder::new().name(alloc_name(n)).stack_size(cfg.thread_stack).spawn(move || loop {
+        if let Some(h) = &cfg.name_worker {
+            h(Some(n));
+        }
+        let (shared, cfg2, rx) = (shared.clone(), cfg.clone(), rx.clone());
+        let spawned = std::thread::Builder::new().name(alloc_name(n)).stack_size(cfg2.thread_stack).spawn(move || loop {
             // one worker at a time waits on the channel; the others queue on the mutex
             let stream = match rx.lock() {
                 Ok(r) => match r.recv() {
@@ -90,10 +98,13 @@ pub fn serve(shared: Arc<Shared>, cfg: Config) -> std::io::Result<()> {
             let _slot = Guard(&INFLIGHT);
             let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
             let _ = stream.set_nodelay(true);
-            if let Err(e) = handle_conn(&shared, &cfg, stream) {
+            if let Err(e) = handle_conn(&shared, &cfg2, stream) {
                 log::debug!("http conn: {e}");
             }
         });
+        if let Some(h) = &cfg.name_worker {
+            h(None);
+        }
         match spawned {
             Ok(_) => started += 1,
             Err(e) => {
