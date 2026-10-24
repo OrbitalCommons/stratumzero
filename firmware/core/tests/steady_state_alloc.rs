@@ -44,7 +44,7 @@ fn ubx_batch_after_warmup_allocates_nothing() {
     let data = batch();
     let mut p = Parser::new();
     let mut pkts: Vec<Packet> = Vec::with_capacity(16);
-    let mut run = |p: &mut Parser, pkts: &mut Vec<Packet>| {
+    let run = |p: &mut Parser, pkts: &mut Vec<Packet>| {
         pkts.clear();
         p.push_slice(&data, pkts);
         let n = pkts.len();
