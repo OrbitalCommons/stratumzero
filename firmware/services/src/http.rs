@@ -253,21 +253,26 @@ fn read_request(r: &mut BufReader<&TcpStream>, defer_body: impl Fn(&str, &str) -
     Ok(Some((Parsed { method: method.to_string(), path: path.to_string(), query: query.to_string(), body }, len)))
 }
 
-/// Serve one connection, then close it gracefully: shut down our side and wait briefly
-/// for the client's FIN, so the TIME_WAIT state (and its PCB) lands on the client, not
-/// on the 320 KB device. A server-side close left one PCB per request for up to 2 min.
+/// Serve one connection, then close it so the CLIENT is the active closer: wait (up to
+/// 500 ms) for its FIN before closing ours. The side that sends the first FIN keeps the
+/// TIME_WAIT PCB. The previous order (shutdown(Write) first) left one TIME_WAIT PCB on
+/// the device per request; with LWIP_MAX_ACTIVE_TCP=6, polling exhausted the pool, and
+/// lwIP's forced-reclaim path coincided with a double-free in tcp_free (2026-10-23 dump).
+/// If the client lingers past the deadline we close actively anyway.
 fn handle_conn(shared: &Shared, cfg: &Config, mut stream: TcpStream) -> std::io::Result<()> {
     let r = handle_req(shared, cfg, &mut stream);
     let _ = stream.flush();
-    if stream.shutdown(std::net::Shutdown::Write).is_ok() {
-        let _ = stream.set_read_timeout(Some(Duration::from_millis(500)));
-        let mut sink = [0u8; 64];
-        let deadline = Instant::now() + Duration::from_millis(500);
-        while Instant::now() < deadline {
-            match stream.read(&mut sink) {
-                Ok(0) | Err(_) => break,
-                Ok(_) => {}
-            }
+    let deadline = Instant::now() + Duration::from_millis(500);
+    let mut sink = [0u8; 64];
+    loop {
+        let left = deadline.saturating_duration_since(Instant::now());
+        if left.is_zero() || stream.set_read_timeout(Some(left)).is_err() {
+            break;
+        }
+        match stream.read(&mut sink) {
+            Ok(0) => break, // client FIN: our close is now the passive one (no TIME_WAIT here)
+            Ok(_) => {}     // discard anything else the client sends
+            Err(_) => break,
         }
     }
     r
