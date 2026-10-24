@@ -24,7 +24,7 @@ impl core::fmt::Display for FixedDur {
         let (v, unit) = [(1.0, "ns"), (1e3, "us"), (1e6, "ms"), (1e9, " s")]
             .into_iter()
             .map(|(div, u)| (ns / div, u))
-            .find(|(v, _)| (v * 100.0).round() < 100_000.0)
+            .find(|(v, _)| libm::round(v * 100.0) < 100_000.0)
             .unwrap_or((ns / 1e9, " s"));
         let v = if v >= 1000.0 { 999.99 } else { v };
         write!(f, "{v:6.2} {unit}")
