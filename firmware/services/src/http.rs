@@ -139,11 +139,12 @@ pub fn serve(shared: Arc<Shared>, cfg: Config) -> std::io::Result<()> {
 
 /// 503 from the accept thread. The request was never read, so closing straight away would
 /// send a TCP RST and the client would see "connection reset" instead of the 503: read
-/// (and discard) what has arrived for up to 50 ms after shutting down our side.
+/// (and discard) what has arrived, for up to 50 ms, before dropping.
 fn reject_busy(s: &mut TcpStream) {
     let _ = write_body(s, 503, "text/plain", "busy\n");
-    let _ = s.shutdown(std::net::Shutdown::Write);
-    // one overall 50 ms deadline (not per read), so a slow client can't stall accept()
+    // No shutdown(SHUT_WR): like handle_conn, drain until the client's FIN, then drop.
+    // (The crash dump had lwip_close racing the teardown of a shutdown() socket.)
+    // One overall 50 ms deadline, so a slow client can't stall accept().
     let deadline = Instant::now() + Duration::from_millis(50);
     let mut sink = [0u8; 64];
     loop {
