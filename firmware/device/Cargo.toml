@@ -41,6 +41,7 @@ log = "0.4"
 esp-idf-svc = { version = "0.53" }
 stratumzero-core = { path = "../core" }
 stratumzero-services = { path = "../services" }
+serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
 [build-dependencies]

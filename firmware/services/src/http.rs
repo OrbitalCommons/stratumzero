@@ -26,6 +26,11 @@ pub type Upload = Arc<dyn Fn(usize, &mut dyn Read) -> Response + Send + Sync>;
 
 pub const UPLOAD_PATH: &str = "/api/ota";
 
+/// Admission check before spawning a worker (e.g. "is there a contiguous block for its
+/// stack?"). On `false` the accept loop answers 503 itself instead of dropping the
+/// connection, so a memory-starved device says so.
+pub type Admit = Arc<dyn Fn() -> bool + Send + Sync>;
+
 #[derive(Clone)]
 pub struct Config {
     pub port: u16,
@@ -34,16 +39,19 @@ pub struct Config {
     pub thread_stack: usize,
     pub extra: Option<Extra>,
     pub upload: Option<Upload>,
+    pub admit: Option<Admit>,
 }
 
 impl Default for Config {
     fn default() -> Self {
-        Config { port: 80, max_connections: 4, max_streams: 2, thread_stack: 16 * 1024, extra: None, upload: None }
+        Config { port: 80, max_connections: 4, max_streams: 2, thread_stack: 16 * 1024, extra: None, upload: None, admit: None }
     }
 }
 
 static ACTIVE: AtomicUsize = AtomicUsize::new(0);
 static STREAMS: AtomicUsize = AtomicUsize::new(0);
+/// Connections dropped because no worker thread could be spawned (heap exhausted).
+pub static SPAWN_FAILURES: AtomicUsize = AtomicUsize::new(0);
 
 struct Guard(&'static AtomicUsize);
 impl Drop for Guard {
@@ -62,6 +70,19 @@ pub fn serve(shared: Arc<Shared>, cfg: Config) -> std::io::Result<()> {
             let _ = write_response(&mut stream, &Response { status: 503, content_type: "text/plain", body: "busy\n".into() });
             continue;
         }
+        if cfg.admit.as_ref().is_some_and(|a| !a()) {
+            // No room for a worker stack: serve this one request inline on the accept
+            // thread (its stack was allocated at boot). Slower, one at a time, but small
+            // reads, diagnostics and OTA keep working when the heap is fragmented.
+            SPAWN_FAILURES.fetch_add(1, Ordering::Relaxed);
+            let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
+            let _ = stream.set_nodelay(true);
+            let _g = Guard(&ACTIVE);
+            if let Err(e) = handle_conn(&shared, &cfg, stream) {
+                log::debug!("http inline conn: {e}");
+            }
+            continue;
+        }
         let shared = shared.clone();
         let cfg2 = cfg.clone();
         let spawned = std::thread::Builder::new().stack_size(cfg.thread_stack).spawn(move || {
@@ -72,9 +93,12 @@ pub fn serve(shared: Arc<Shared>, cfg: Config) -> std::io::Result<()> {
                 log::debug!("http conn: {e}");
             }
         });
-        if spawned.is_err() {
+        if let Err(e) = spawned {
+            // The stream moved into the failed closure, but the accept loop still owns
+            // the error. Count it; the client sees the connection close.
             ACTIVE.fetch_sub(1, Ordering::SeqCst);
-            log::warn!("http: could not spawn worker");
+            SPAWN_FAILURES.fetch_add(1, Ordering::Relaxed);
+            log::warn!("http: could not spawn worker: {e}");
         }
     }
     Ok(())

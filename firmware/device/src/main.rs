@@ -13,6 +13,8 @@
 #[cfg(not(feature = "sim"))]
 mod board;
 mod coredump;
+#[cfg(not(feature = "sim"))]
+mod diag;
 mod ota;
 mod wifi;
 
@@ -77,6 +79,9 @@ fn main() {
         power: power::Config {
             ocxo_warmup_ms: if cfg!(feature = "sim") { 10_000 } else if cfg!(feature = "bench") { 2_000 } else { 180_000 },
             overcurrent_a: if cfg!(feature = "bench") { 1.0 } else { power::Config::default().overcurrent_a },
+            // Bring-up diagnostic: SZ_OCXO_TIMEOUT_MS at build holds OCXO_EN on that long
+            // without a clock (default 2 s), so TP8/TP6 can be probed with a meter.
+            ocxo_clock_timeout_ms: option_env!("SZ_OCXO_TIMEOUT_MS").and_then(|v| v.parse().ok()).unwrap_or(power::Config::default().ocxo_clock_timeout_ms),
             ..Default::default()
         },
         // The bench timebase (FPGA HFOSC, spec +-10 %) measured +594 ppm on the first
@@ -112,8 +117,16 @@ fn main() {
         let s = shared.clone();
         let extra = wifi::api(nvs.clone(), shared.clone());
         let upload = ota::upload(shared.clone());
-        spawn("http", 6 * 1024, move || {
-            let cfg = http::Config { port: 80, max_connections: 2, max_streams: 1, thread_stack: 12 * 1024, extra: Some(extra), upload: Some(upload) };
+        #[cfg(not(feature = "sim"))]
+        diag::autostart(shared.clone());
+        #[cfg(not(feature = "sim"))]
+        diag::autostart_poweron(shared.clone());
+        // accept thread: 10 KB, allocated at boot; it also serves requests inline when
+        // there is no contiguous block left for a worker stack (see http::Admit)
+        spawn("http", 10 * 1024, move || {
+            // a worker needs one contiguous block for its 12 KB stack, plus headroom
+            let admit: http::Admit = std::sync::Arc::new(|| unsafe { esp_idf_svc::sys::heap_caps_get_largest_free_block(esp_idf_svc::sys::MALLOC_CAP_8BIT) } >= 13 * 1024);
+            let cfg = http::Config { port: 80, max_connections: 2, max_streams: 1, thread_stack: 12 * 1024, extra: Some(extra), upload: Some(upload), admit: Some(admit) };
             if let Err(e) = http::serve(s, cfg) {
                 log::error!("http: {e}");
             }

@@ -47,4 +47,7 @@ fn main() {
     println!("cargo:rerun-if-env-changed=SZ_WIFI_SSID");
     println!("cargo:rerun-if-env-changed=SZ_WIFI_PASS");
     println!("cargo:rerun-if-env-changed=SZ_WIFI_DELAY_S");
+    println!("cargo:rerun-if-env-changed=SZ_OCXO_TIMEOUT_MS");
+    println!("cargo:rerun-if-env-changed=SZ_DIAG_AUTOCYCLE");
+    println!("cargo:rerun-if-env-changed=SZ_DIAG_AUTOPOWERON");
 }

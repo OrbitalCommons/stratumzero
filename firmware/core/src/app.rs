@@ -206,6 +206,13 @@ pub struct App {
     pub sessions: Sessions,
     pub display: DisplaySettings,
     pub dac_applied: Option<u16>,
+    /// Bring-up diagnostic: force OCXO_EN off while leaving every other rail as the
+    /// sequencer has it. The clock is reported present to the sequencer meanwhile, so
+    /// it does not fault or drop the other loads. The time model resets as on any
+    /// OCXO stop. Cleared on reboot.
+    pub diag_ocxo_off: bool,
+    /// Bring-up diagnostic: sample the switched-current ADC every control loop instead of every 50 ms.
+    pub adc_fast: bool,
     /// Failed DAC writes since boot; each blanks the LEDs for one loop.
     pub dac_errors: u32,
     /// (code, attempts) of the requested code that keeps failing; retries stop at 3.
@@ -276,6 +283,8 @@ impl App {
             sessions: Sessions::new(cfg.session_cap),
             display: DisplaySettings::default(),
             dac_applied: None,
+            diag_ocxo_off: false,
+            adc_fast: false,
             dac_errors: 0,
             dac_failing: None,
             dac_retry_at_us: 0,
@@ -342,7 +351,10 @@ impl App {
             self.gps.conf_for = 0; // restart the transaction on next poll
             self.gps.conf = Configurator::new();
         }
-        let o = self.seq.step(now_ms, &self.inputs);
+        let mut o = self.seq.step(now_ms, &self.inputs);
+        if self.diag_ocxo_off {
+            o.ocxo_en = false;
+        }
         if self.seq.state != self.last_state {
             let tr = self.seq.history.back().copied();
             if let Some(tr) = tr {
@@ -384,7 +396,7 @@ impl App {
             }
         }
         if now_ms >= self.next_adc_ms {
-            self.next_adc_ms = now_ms + 50;
+            self.next_adc_ms = now_ms + if self.adc_fast { 0 } else { 50 };
             self.current_mv = hal.adc_current_mv();
             self.current_a = self.current_mv.map(|mv| self.current_cal.amps(mv));
             if let Some(a) = self.current_a {
@@ -742,8 +754,8 @@ impl App {
             fpga_abi_failed: self.fpga.verify_error.is_some(),
             fpga_comm_ok: self.fpga.comm_ok,
             fpga_watchdog_expired: self.fpga.status.watchdog_expired,
-            ocxo_ok: self.fpga.status.ocxo_ok,
-            pll_locked: self.fpga.status.pll_locked,
+            ocxo_ok: self.fpga.status.ocxo_ok || self.diag_ocxo_off,
+            pll_locked: self.fpga.status.pll_locked || self.diag_ocxo_off,
             gps_configured: self.gps.conf.done() && self.gps.conf_for == self.seq.gps_config_id,
             time_qualified: time_ok,
             ..Default::default()

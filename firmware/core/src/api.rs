@@ -69,7 +69,10 @@ pub const MAX_WAIT_MS: u64 = 25_000;
 
 pub fn handle(app: &mut App, now_us: u64, req: &Request, allow_wait: bool) -> Outcome {
     let r = match (req.method, req.path) {
-        ("GET", "/api/status") => Response { status: 200, content_type: "application/json", body: status(app, now_us) },
+        ("GET", "/api/status") => match status(app, now_us) {
+            Some(body) => Response { status: 200, content_type: "application/json", body },
+            None => low_memory(),
+        },
         ("GET", "/api/time") => Response::json(200, &time(app, now_us)),
         ("GET", "/api/gps") => Response::json(200, &gps(app, now_us)),
         ("GET", "/api/gps/raw") => Response::json(200, &gps_raw(app, req.query)),
@@ -87,7 +90,7 @@ pub fn handle(app: &mut App, now_us: u64, req: &Request, allow_wait: bool) -> Ou
                     }
                 }
             }
-            let mut o = JsonOut::new(512 + limit * 448);
+            let Some(mut o) = JsonOut::try_new(512 + limit * 448) else { return Outcome::Done(low_memory()) };
             o.field("next", &app.timemarks.next_seq()).field("first", &app.timemarks.first_seq()).field("evicted", &app.timemarks.evicted).field("join", &app.joiner.stats);
             o.array("timemarks", app.timemarks.iter_since(since).take(limit).map(|(s, m)| timemark_json(app, *s, m)));
             Response { status: 200, content_type: "application/json", body: o.finish() }
@@ -102,7 +105,7 @@ pub fn handle(app: &mut App, now_us: u64, req: &Request, allow_wait: bool) -> Ou
                     return Outcome::Wait { wait_ms: (w * 1000).min(MAX_WAIT_MS) };
                 }
             }
-            let mut o = JsonOut::new(512 + limit * 320);
+            let Some(mut o) = JsonOut::try_new(512 + limit * 320) else { return Outcome::Done(low_memory()) };
             o.field("next", &app.events.next_seq()).field("first", &app.events.first_seq()).field("evicted", &app.events.evicted).field("fifo_overflows", &app.fpga.overflows);
             o.array("events", matching().take(limit).map(|(s, e)| event_json(app, Some(*s), e)));
             Response { status: 200, content_type: "application/json", body: o.finish() }
@@ -215,10 +218,13 @@ fn put<T: serde::Serialize + ?Sized>(b: &mut Vec<u8>, v: &T) {
 }
 
 impl JsonOut {
-    fn new(cap: usize) -> Self {
-        let mut b = Vec::with_capacity(cap);
+    /// `None` if the buffer cannot be reserved: on the ESP32-S2 an infallible 5 KB
+    /// allocation on a fragmented heap aborted the firmware (seen under /api/status polling).
+    fn try_new(cap: usize) -> Option<Self> {
+        let mut b = Vec::new();
+        b.try_reserve_exact(cap).ok()?;
         b.push(b'{');
-        JsonOut { b, first: alloc::vec![true] }
+        Some(JsonOut { b, first: alloc::vec![true] })
     }
     fn key(&mut self, k: &str) {
         let first = self.first.last_mut().expect("open object");
@@ -268,9 +274,10 @@ impl JsonOut {
 }
 
 /// GET /api/status body.
-pub fn status(app: &App, now_us: u64) -> String {
+/// `None` if there is not enough heap to build it right now (the caller answers 503).
+pub fn status(app: &App, now_us: u64) -> Option<String> {
     let tn = app.time_now(now_us);
-    let mut o = JsonOut::new(5 * 1024);
+    let mut o = JsonOut::try_new(5 * 1024)?;
     o.field("firmware", app.cfg.fw_version)
         .field("hardware", app.cfg.hw_tag)
         .field("bench", &app.cfg.bench)
@@ -299,6 +306,7 @@ pub fn status(app: &App, now_us: u64) -> String {
         .field("switched_current_mv", &app.current_mv)
         .field("switched_current_peak_a", &app.current_peak_a)
         .field("enables", &app.outputs)
+        .field("diag_ocxo_off", &app.diag_ocxo_off)
         .field("unmeasured", "VBUS, rails and module current are not measured by firmware (TP1-TP6)")
         .field("warmup_elapsed_s", &app.seq.warmup_started_ms.map(|t| (now_us / 1000).saturating_sub(t) as f64 / 1e3))
         .close();
@@ -353,7 +361,11 @@ pub fn status(app: &App, now_us: u64) -> String {
     o.field("session", &app.sessions.active.as_ref().map(|s| json!({"id": s.id, "name": s.name, "events": s.events.len()})));
     o.field("network", &app.net_line);
     o.open("loop").field("count", &app.loops).field("max_us", &app.max_loop_us).close();
-    o.finish()
+    Some(o.finish())
+}
+
+fn low_memory() -> Response {
+    Response { status: 503, content_type: "application/json", body: "{\"error\":\"low memory\"}".into() }
 }
 
 pub fn time(app: &App, now_us: u64) -> Value {
@@ -622,9 +634,13 @@ fn trigger_out(app: &mut App, now_us: u64, req: &Request) -> Response {
 /// Session document with one page of its events (`offset`, at most `limit`), written
 /// incrementally. A full 300-event session as one `Value` tree was ~100 KB.
 pub fn session_json(app: &App, s: &Session, offset: usize, limit: usize) -> String {
+    session_json_try(app, s, offset, limit).unwrap_or_else(|| "{\"error\":\"low memory\"}".into())
+}
+
+fn session_json_try(app: &App, s: &Session, offset: usize, limit: usize) -> Option<String> {
     let page = s.events.iter().enumerate().skip(offset).take(limit);
     let shown = s.events.len().saturating_sub(offset).min(limit);
-    let mut o = JsonOut::new(1024 + shown * 320);
+    let mut o = JsonOut::try_new(1024 + shown * 320)?;
     o.field("id", &s.id)
         .field("name", &s.name)
         .field("edges", &s.edges)
@@ -665,7 +681,7 @@ pub fn session_json(app: &App, s: &Session, offset: usize, limit: usize) -> Stri
             })
         }),
     );
-    o.finish()
+    Some(o.finish())
 }
 
 fn post_session(app: &mut App, now_us: u64, req: &Request) -> Response {

@@ -152,6 +152,12 @@ pub fn run(mut wifi: Wifi, nvs: Option<Nvs>, shared: Arc<Shared>) {
 pub fn api(nvs: Option<Nvs>, shared: Arc<Shared>) -> stratumzero_services::http::Extra {
     Arc::new(move |method: &str, path: &str, body: &[u8]| -> Option<Response> {
         let json = |status: u16, v: serde_json::Value| Some(Response { status, content_type: "application/json", body: v.to_string() });
+        #[cfg(not(feature = "sim"))]
+        if method == "GET" {
+            if let Some(r) = crate::diag::poweron_chunk(path) {
+                return Some(r);
+            }
+        }
         if let Some(n) = path.strip_prefix("/api/coredump/").filter(|_| method == "GET") {
             return match n.parse().ok().and_then(crate::coredump::chunk) {
                 Some(hex) => Some(Response { status: 200, content_type: "text/plain", body: hex }),
@@ -164,6 +170,14 @@ pub fn api(nvs: Option<Nvs>, shared: Arc<Shared>) -> stratumzero_services::http:
                 json(200, serde_json::json!({ "present": size.is_some(), "size": size, "chunk": crate::coredump::CHUNK }))
             }
             ("GET", "/api/ota") => Some(crate::ota::info()),
+            #[cfg(not(feature = "sim"))]
+            ("POST", "/api/diag/ocxo_cycle") => Some(crate::diag::start(shared.clone(), body)),
+            #[cfg(not(feature = "sim"))]
+            ("GET", "/api/diag/ocxo_cycle") => Some(crate::diag::report()),
+            #[cfg(not(feature = "sim"))]
+            ("POST", "/api/diag/ocxo_poweron") => Some(crate::diag::poweron_start(shared.clone(), body)),
+            #[cfg(not(feature = "sim"))]
+            ("GET", "/api/diag/ocxo_poweron") => Some(crate::diag::poweron_report()),
             ("DELETE", "/api/coredump") => json(200, serde_json::json!({ "erased": crate::coredump::erase() })),
             ("GET", "/api/wifi") => {
                 let c = creds(&nvs);
@@ -209,6 +223,7 @@ pub fn api(nvs: Option<Nvs>, shared: Arc<Shared>) -> stratumzero_services::http:
                         "reset_reason": reset_reason_name(reset),
                         "display_i2c": display_i2c_json(),
                         "buffers": buffers_json(&shared),
+                        "http_spawn_failures": stratumzero_services::http::SPAWN_FAILURES.load(std::sync::atomic::Ordering::Relaxed),
                         "cpu_mhz": mhz,
                     }),
                 )
