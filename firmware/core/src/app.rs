@@ -1248,7 +1248,8 @@ mod tests {
         let _ = write!(l, "{long}");
         assert!(l.as_str().len() <= LOG_LINE_MAX && l.as_str().chars().all(|c| c == 'é'));
         let mut s = LogLine::new();
-        let _ = write!(s, "{:>10.3} {}", 1.5, "hi");
+        let msg = "hi";
+        let _ = write!(s, "{:>10.3} {msg}", 1.5);
         assert_eq!(s.as_str(), "     1.500 hi");
     }
 
