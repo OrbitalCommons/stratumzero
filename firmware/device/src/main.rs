@@ -16,6 +16,7 @@ mod coredump;
 #[cfg(not(feature = "sim"))]
 mod diag;
 mod ota;
+mod stats;
 mod wifi;
 
 use esp_idf_svc::eventloop::EspSystemEventLoop;

@@ -215,6 +215,7 @@ pub fn api(nvs: Option<Nvs>, shared: Arc<Shared>) -> stratumzero_services::http:
                         "heap_free": free,
                         "heap_min_free": min,
                         "heap_largest_block": largest,
+                        "tasks": crate::stats::tasks(),
                         "ntp_requests": stratumzero_services::ntp::REQUESTS.load(std::sync::atomic::Ordering::Relaxed),
                         "ntp_replies": stratumzero_services::ntp::REPLIES.load(std::sync::atomic::Ordering::Relaxed),
                         "idf": "v5.5.5",
