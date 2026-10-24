@@ -8,6 +8,8 @@ pub const ADDR: u8 = 0x3C;
 pub const WIDTH: usize = 128;
 pub const PAGES: usize = 8;
 pub const COLS: usize = WIDTH / 6;
+/// Bytes of one page row in [`Framebuffer::row_ascii`] (8 lines of WIDTH + newline).
+pub const ASCII_ROW_BYTES: usize = 8 * (WIDTH + 1);
 
 /// Module sample initialisation (display stays off: `AE` first, `AF` later).
 pub const INIT: [u8; 25] = [0xAE, 0x00, 0x10, 0x40, 0x81, 0xCF, 0xA1, 0xC8, 0xA6, 0xA8, 0x3F, 0xD3, 0x00, 0xD5, 0x80, 0xD9, 0xF1, 0xDA, 0x12, 0xDB, 0x30, 0x20, 0x02, 0x8D, 0x14];
@@ -102,14 +104,20 @@ impl Framebuffer {
 
     /// ASCII rendering for tests / the host simulator (`#` = lit pixel).
     pub fn row_ascii(&self, row: usize) -> alloc::string::String {
-        let mut s = alloc::string::String::new();
+        let mut s = alloc::string::String::with_capacity(ASCII_ROW_BYTES);
+        self.row_ascii_into(row, &mut s);
+        s
+    }
+
+    /// Append one page row's ASCII rendering (8 text lines) to `out` without allocating
+    /// beyond `out`'s own growth.
+    pub fn row_ascii_into(&self, row: usize, out: &mut alloc::string::String) {
         for bit in 0..8 {
             for x in 0..WIDTH {
-                s.push(if self.buf[row * WIDTH + x] & (1 << bit) != 0 { '#' } else { '.' });
+                out.push(if self.buf[row * WIDTH + x] & (1 << bit) != 0 { '#' } else { '.' });
             }
-            s.push('\n');
+            out.push('\n');
         }
-        s
     }
 }
 

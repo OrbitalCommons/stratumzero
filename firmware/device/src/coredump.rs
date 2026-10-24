@@ -30,11 +30,23 @@ pub fn chunk(n: usize) -> Option<String> {
     if part.is_null() {
         return None;
     }
-    let mut buf = vec![0u8; len];
+    // fallible: 2 KB read buffer + 4 KB hex; one format! String per byte used to make
+    // 2,048 small allocations per chunk
+    let mut buf = Vec::new();
+    let mut hex = String::new();
+    if buf.try_reserve_exact(len).is_err() || hex.try_reserve_exact(2 * len).is_err() {
+        return None;
+    }
+    buf.resize(len, 0);
     if unsafe { esp_partition_read(part, off, buf.as_mut_ptr().cast(), len) } != ESP_OK {
         return None;
     }
-    Some(buf.iter().map(|b| format!("{b:02x}")).collect())
+    const D: &[u8; 16] = b"0123456789abcdef";
+    for &b in &buf {
+        hex.push(D[(b >> 4) as usize] as char);
+        hex.push(D[(b & 15) as usize] as char);
+    }
+    Some(hex)
 }
 
 pub fn erase() -> bool {

@@ -123,7 +123,7 @@ pub fn serve(shared: Arc<Shared>, cfg: Config) -> std::io::Result<()> {
         if INFLIGHT.fetch_add(1, Ordering::SeqCst) >= capacity {
             INFLIGHT.fetch_sub(1, Ordering::SeqCst);
             BUSY_REJECTS.fetch_add(1, Ordering::Relaxed);
-            let _ = write_body(&mut stream, 503, "text/plain", "busy\n");
+            reject_busy(&mut stream);
             continue;
         }
         // cannot block: queue capacity >= in-flight limit
@@ -131,10 +131,26 @@ pub fn serve(shared: Arc<Shared>, cfg: Config) -> std::io::Result<()> {
             INFLIGHT.fetch_sub(1, Ordering::SeqCst);
             BUSY_REJECTS.fetch_add(1, Ordering::Relaxed);
             let (std::sync::mpsc::TrySendError::Full(mut s) | std::sync::mpsc::TrySendError::Disconnected(mut s)) = e;
-            let _ = write_body(&mut s, 503, "text/plain", "busy\n");
+            reject_busy(&mut s);
         }
     }
     Ok(())
+}
+
+/// 503 from the accept thread. The request was never read, so closing straight away would
+/// send a TCP RST and the client would see "connection reset" instead of the 503: read
+/// (and discard) what has arrived for up to 50 ms after shutting down our side.
+fn reject_busy(s: &mut TcpStream) {
+    let _ = write_body(s, 503, "text/plain", "busy\n");
+    let _ = s.shutdown(std::net::Shutdown::Write);
+    let _ = s.set_read_timeout(Some(Duration::from_millis(50)));
+    let mut sink = [0u8; 64];
+    for _ in 0..8 {
+        match s.read(&mut sink) {
+            Ok(0) | Err(_) => break,
+            Ok(_) => {}
+        }
+    }
 }
 
 fn alloc_name(n: usize) -> String {

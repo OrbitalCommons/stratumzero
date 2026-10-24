@@ -165,12 +165,18 @@ pub fn handle(app: &mut App, now_us: u64, req: &Request, allow_wait: bool) -> Ou
             Response::json(200, &json!({ "log": lines, "transitions": app.seq.history }))
         }
         ("GET", "/api/oled") => {
+            // One fallibly reserved 8.3 KB output, rows rendered straight into it. Before, 8
+            // row Strings plus their concat() needed ~16.5 KB at once and aborted the
+            // firmware on the carrier (2026-10-23, rust_oom 8256 B at this line).
             let fb = app.render_oled(now_us);
-            let mut rows = Vec::new();
-            for r in 0..crate::oled::PAGES {
-                rows.push(fb.row_ascii(r));
+            let mut body = String::new();
+            if body.try_reserve_exact(crate::oled::PAGES * crate::oled::ASCII_ROW_BYTES).is_err() {
+                return Outcome::Done(low_memory());
             }
-            Response { status: 200, content_type: "text/plain", body: rows.concat() }
+            for r in 0..crate::oled::PAGES {
+                fb.row_ascii_into(r, &mut body);
+            }
+            Response { status: 200, content_type: "text/plain", body }
         }
         (_, p) if p.starts_with("/api/") => Response::err(404, "unknown endpoint"),
         _ => Response::err(404, "not found"),
