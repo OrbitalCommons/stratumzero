@@ -19,7 +19,9 @@ CONFIG_LWIP_IRAM_OPTIMIZATION=n
 # Personal WPA3 and the fallback soft AP remain enabled.
 CONFIG_ESP_WIFI_ENTERPRISE_SUPPORT=n
 # Bound concurrent TCP state and per-connection buffering on the no-PSRAM S2.
-CONFIG_LWIP_MAX_ACTIVE_TCP=6
+# This is an allocation limit, not a preallocated pool. Keep headroom for
+# closing PCBs so connection churn does not force reclamation of live state.
+CONFIG_LWIP_MAX_ACTIVE_TCP=16
 CONFIG_LWIP_MAX_LISTENING_TCP=4
 CONFIG_LWIP_TCP_WND_DEFAULT=2880
 CONFIG_LWIP_TCP_SND_BUF_DEFAULT=2880
