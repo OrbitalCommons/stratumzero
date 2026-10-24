@@ -266,6 +266,8 @@ fn system_json(shared: &Shared) -> Response {
     o.field("heap_free", &free).field("heap_min_free", &min).field("heap_largest_block", &largest);
     #[cfg(not(feature = "sim"))]
     o.field("tasks", &crate::stats::tasks());
+    #[cfg(feature = "sim")]
+    o.field("tasks", &[0u8; 0]); // same keys as the device build (was [] before d887949)
     o.field("ntp_requests", &stratumzero_services::ntp::REQUESTS.load(Relaxed))
         .field("ntp_replies", &stratumzero_services::ntp::REPLIES.load(Relaxed))
         .field("idf", "v5.5.5")
@@ -277,6 +279,8 @@ fn system_json(shared: &Shared) -> Response {
         use crate::board::{DISP_I2C_ERRORS, DISP_I2C_LAST_ADDR, DISP_I2C_LAST_ERR};
         o.open("display_i2c").field("errors", &DISP_I2C_ERRORS.load(Relaxed)).field("last_err", &DISP_I2C_LAST_ERR.load(Relaxed)).field("last_addr", &DISP_I2C_LAST_ADDR.load(Relaxed)).close();
     }
+    #[cfg(feature = "sim")]
+    o.field("display_i2c", &());
     {
         let app = shared.lock();
         o.open("buffers");
