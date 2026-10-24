@@ -44,6 +44,19 @@ fn main() {
     println!("cargo:rustc-env=SZ_BUILD_UNIX={now}");
     let git = std::process::Command::new("git").args(["rev-parse", "--short", "HEAD"]).output().ok().filter(|o| o.status.success()).map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).unwrap_or_else(|| "nogit".into());
     println!("cargo:rustc-env=SZ_GIT={git}");
+    // Re-stamp when HEAD moves (commit, checkout, rebase); otherwise cargo caches this
+    // build script and /api/status kept reporting an older commit (seen 2026-10-23).
+    let git_path = |what: &str| {
+        std::process::Command::new("git").args(["rev-parse", "--git-path", what]).output().ok().filter(|o| o.status.success()).map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+    };
+    for p in [git_path("HEAD"), git_path("index")].into_iter().flatten() {
+        println!("cargo:rerun-if-changed={p}");
+    }
+    if let Some(r) = std::process::Command::new("git").args(["symbolic-ref", "-q", "HEAD"]).output().ok().filter(|o| o.status.success()) {
+        if let Some(p) = git_path(String::from_utf8_lossy(&r.stdout).trim()) {
+            println!("cargo:rerun-if-changed={p}");
+        }
+    }
     println!("cargo:rerun-if-env-changed=SZ_WIFI_SSID");
     println!("cargo:rerun-if-env-changed=SZ_WIFI_PASS");
     println!("cargo:rerun-if-env-changed=SZ_WIFI_DELAY_S");
