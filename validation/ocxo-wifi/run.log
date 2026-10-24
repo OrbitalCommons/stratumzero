@@ -1,0 +1,14 @@
+display blank
+15:43:40 OCXO_WARMING True
+retry 1
+retry 2
+retry 3
+retry 4
+retry 5
+retry 6
+retry 7
+retry 8
+retry 9
+cycle started: {"ok":true,"period_s":30,"phases":8,"start_on":false,"started_uptime_s":82.285567}
+1451 pings, 790 lost (54.4 %)
+EXPERIMENT DONE 15:49:28

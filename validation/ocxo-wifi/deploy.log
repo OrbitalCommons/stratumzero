@@ -1,0 +1,5 @@
+waiting for boot window 16:11:10
+16:17:18 OCXO held off: {"ok":true,"period_s":600,"phases":1,"start_on":false,"started_uptime_s":3.910323}
+round-trip min/avg/max/stddev = 8.078/10.342/13.197/2.162 ms
+after:  {"boot":"ota_1","last_invalid":null,"project":"libespidf","running":"ota_1","running_state":"valid","update":"ota_0","version":"gps-calibrator-rfc-v1-83-g6e1d6"}
+DEPLOY DONE 16:17:37

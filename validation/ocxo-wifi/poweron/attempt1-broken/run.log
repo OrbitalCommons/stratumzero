@@ -1,0 +1,6 @@
+device did not come back within 60 s; it rolls back to the previous image if the new one never reaches the network
+deployed 16:33:33
+{"chunk_lines":150,"done":true,"edge_uptime_s":0.0,"error":"no station gateway","first_ocxo_ok_ms":null,"off_s":120,"on_s":90,"pings":0,"pings_chunks":0,"samples":0,"samples_chunks":0}
+samples: 0 rows
+pings: 0 rows
+PON DONE 16:41:52

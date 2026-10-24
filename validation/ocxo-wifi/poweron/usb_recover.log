@@ -1,0 +1,9 @@
+waiting for USB 16:37:31
+port /dev/cu.usbmodem01 16:39:11
+esptool.py v4.12.0
+Serial port /dev/cu.usbmodem01
+
+A fatal error occurred: Could not open /dev/cu.usbmodem01, the port is busy or doesn't exist.
+([Errno 16] could not open port /dev/cu.usbmodem01: [Errno 16] Resource busy: '/dev/cu.usbmodem01')
+
+USB RECOVER DONE rc=2 16:39:13

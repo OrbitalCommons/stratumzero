@@ -1,0 +1,4 @@
+after:  {"boot":"ota_0","last_invalid":null,"project":"libespidf","running":"ota_0","running_state":"valid","update":"ota_1","version":"gps-calibrator-rfc-v1-83-g6e1d6"}
+display blank
+1151 pings, 405 lost (35.2 %)
+BENCH DONE 16:25:46

@@ -1,0 +1,6 @@
+board up 16:59:41: {"chunk_lines":150,"done":false,"edge_uptime_s":0.0,"error":null,"first_ocxo_ok_ms":null,"off_s":120,"on_s":90,"pings":0,"pings_chunks":0,"samples":0,"samples_chunks":0}
+http during hold-off: {"buffers":{"events":{"bytes":7680,"cap":96,"len":0},"gps_raw":{"bytes":384,"cap":12,"len":0},"log":{"bytes":1152,"cap":48,"len":11},"session_cap":128,"session_reserved_bytes":0,"timemarks":{"bytes":9
+{"chunk_lines":150,"done":true,"edge_uptime_s":120.738723,"error":null,"first_ocxo_ok_ms":27,"off_s":120,"on_s":90,"pings":350,"pings_chunks":3,"samples":563,"samples_chunks":4}
+samples: 563 rows
+pings: 350 rows
+PON DONE 17:03:11
