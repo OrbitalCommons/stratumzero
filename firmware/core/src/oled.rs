@@ -14,6 +14,14 @@ pub const INIT: [u8; 25] = [0xAE, 0x00, 0x10, 0x40, 0x81, 0xCF, 0xA1, 0xC8, 0xA6
 pub const DISPLAY_ON: u8 = 0xAF;
 pub const DISPLAY_OFF: u8 = 0xAE;
 
+/// Run `f` on a command transaction (`0x00` + `cmds`) built on the stack (`cmds` <= 31 B).
+pub fn with_command<R>(cmds: &[u8], f: impl FnOnce(&[u8]) -> R) -> R {
+    let mut b = [0u8; 32];
+    let n = cmds.len().min(31);
+    b[1..=n].copy_from_slice(&cmds[..n]);
+    f(&b[..=n])
+}
+
 pub fn command(cmds: &[u8]) -> Vec<u8> {
     let mut v = Vec::with_capacity(cmds.len() + 1);
     v.push(0x00);
@@ -57,6 +65,24 @@ impl Framebuffer {
         for b in &mut self.buf[row * WIDTH..(row + 1) * WIDTH] {
             *b = !*b;
         }
+    }
+
+    /// The same transactions as [`Framebuffer::page_writes`], each built in a stack buffer
+    /// and handed to `f` (stops at the first `false`). Used on the device: the `Vec<Vec>`
+    /// version allocated 16 buffers on every 500 ms refresh.
+    pub fn for_each_write(&self, mut f: impl FnMut(&[u8]) -> bool) -> bool {
+        let mut d = [0u8; WIDTH + 1];
+        d[0] = 0x40;
+        for p in 0..PAGES {
+            if !f(&[0x00, 0xB0 | p as u8, 0x00, 0x10]) {
+                return false;
+            }
+            d[1..].copy_from_slice(&self.buf[p * WIDTH..(p + 1) * WIDTH]);
+            if !f(&d) {
+                return false;
+            }
+        }
+        true
     }
 
     /// I2C transactions writing the whole framebuffer: per page a command
@@ -130,6 +156,20 @@ mod tests {
         let doc = "AE 00 10 40 81 CF A1 C8 A6 A8 3F D3 00 D5 80 D9 F1 DA 12 DB 30 20 02 8D 14";
         let v: Vec<u8> = doc.split_whitespace().map(|h| u8::from_str_radix(h, 16).unwrap()).collect();
         assert_eq!(&INIT[..], &v[..]);
+    }
+
+    #[test]
+    fn for_each_write_matches_page_writes() {
+        let mut fb = Framebuffer::default();
+        fb.text(0, 0, "STRATUMZERO");
+        fb.invert_row(3);
+        let mut got: Vec<Vec<u8>> = Vec::new();
+        assert!(fb.for_each_write(|w| {
+            got.push(w.to_vec());
+            true
+        }));
+        assert_eq!(got, fb.page_writes());
+        assert_eq!(with_command(&INIT, |c| c.to_vec()), command(&INIT));
     }
 
     #[test]

@@ -119,6 +119,10 @@ pub struct Parser {
     hdr: [u8; 4],
     len: usize,
     buf: Vec<u8>,
+    /// A payload buffer handed back with [`Parser::recycle`]. Frames swap buffers instead
+    /// of `mem::take`, so steady-state framing allocates nothing (it used to regrow from
+    /// empty, ~5 reallocations per NAV-PVT, several frames per second).
+    spare: Option<Vec<u8>>,
     ck_a: u8,
     nmea: String,
     pub stats: ParserStats,
@@ -137,6 +141,7 @@ impl Parser {
             hdr: [0; 4],
             len: 0,
             buf: Vec::new(),
+            spare: None,
             ck_a: 0,
             nmea: String::new(),
             stats: ParserStats::default(),
@@ -147,6 +152,15 @@ impl Parser {
         self.state = State::Idle;
         self.buf.clear();
         self.nmea.clear();
+    }
+
+    /// Give a consumed frame's payload buffer back for reuse (keeps one spare).
+    pub fn recycle(&mut self, f: Frame) {
+        if self.spare.is_none() {
+            let mut v = f.payload;
+            v.clear();
+            self.spare = Some(v);
+        }
     }
 
     /// Feed a slice, collecting all completed packets.
@@ -193,6 +207,7 @@ impl Parser {
                         return None;
                     }
                     self.buf.clear();
+                    self.buf.reserve(self.len);
                     self.state = if self.len == 0 { State::CkA } else { State::Payload };
                 } else {
                     self.state = State::Header { got: got + 1 };
@@ -223,7 +238,7 @@ impl Parser {
                     Some(Packet::Ubx(Frame {
                         class: self.hdr[0],
                         id: self.hdr[1],
-                        payload: core::mem::take(&mut self.buf),
+                        payload: core::mem::replace(&mut self.buf, self.spare.take().unwrap_or_default()),
                     }))
                 } else {
                     self.stats.checksum_errors += 1;

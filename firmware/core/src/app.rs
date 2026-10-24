@@ -103,12 +103,67 @@ pub struct FpgaRt {
     last_id_ms: u64,
 }
 
-#[derive(Clone, Debug, Serialize)]
+/// Longest stored log line; longer lines are cut at a char boundary.
+pub const LOG_LINE_MAX: usize = 120;
+
+/// Fixed-size log line (the 48-entry log ring used to hold one heap `String` per line).
+#[derive(Clone)]
+pub struct LogLine {
+    len: u8,
+    buf: [u8; LOG_LINE_MAX],
+}
+
+impl LogLine {
+    pub fn new() -> Self {
+        LogLine { len: 0, buf: [0; LOG_LINE_MAX] }
+    }
+    pub fn as_str(&self) -> &str {
+        core::str::from_utf8(&self.buf[..self.len as usize]).unwrap_or("")
+    }
+}
+
+impl Default for LogLine {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl core::fmt::Write for LogLine {
+    fn write_str(&mut self, s: &str) -> core::fmt::Result {
+        let room = LOG_LINE_MAX - self.len as usize;
+        let mut n = s.len().min(room);
+        while !s.is_char_boundary(n) {
+            n -= 1;
+        }
+        self.buf[self.len as usize..self.len as usize + n].copy_from_slice(&s.as_bytes()[..n]);
+        self.len += n as u8;
+        Ok(())
+    }
+}
+
+impl core::fmt::Debug for LogLine {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        core::fmt::Debug::fmt(self.as_str(), f)
+    }
+}
+
+/// Largest kept raw payload (NAV-PVT is 92 B); longer frames are truncated (`len` keeps the
+/// true length). Fixed storage: the ring used to hold a heap hex `String` per frame.
+pub const RAW_MAX: usize = 96;
+
+#[derive(Clone, Debug)]
 pub struct RawFrame {
     pub rx_us: u64,
     pub class: u8,
     pub id: u8,
-    pub hex: String,
+    pub len: u16,
+    pub payload: [u8; RAW_MAX],
+}
+
+impl RawFrame {
+    pub fn bytes(&self) -> &[u8] {
+        &self.payload[..(self.len as usize).min(RAW_MAX)]
+    }
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -132,6 +187,9 @@ pub struct GpsRt {
     pub tm2_count: u64,
     #[serde(skip)]
     pub raw: SeqRing<RawFrame>,
+    /// Reused packet list for the UART poll (no per-poll Vec).
+    #[serde(skip)]
+    pub pkts: Vec<Packet>,
     #[serde(skip)]
     timels_poll_ms: u64,
 }
@@ -225,7 +283,7 @@ pub struct App {
     last_oled_ms: u64,
     pub trig_in: TrigIn,
     pub trig_out: TrigOutRt,
-    pub log: SeqRing<String>,
+    pub log: SeqRing<LogLine>,
     /// Bumped whenever events/timemarks/state change (wakes long-polls/SSE).
     pub data_seq: u64,
     pub net_line: String,
@@ -249,10 +307,12 @@ pub fn event_estimate(tm: &TimeModel, kind: EventKind, tick: u64) -> Option<time
     }
 }
 
-fn hex(b: &[u8]) -> String {
+pub fn hex(b: &[u8]) -> String {
+    const D: &[u8; 16] = b"0123456789abcdef";
     let mut s = String::with_capacity(b.len() * 2);
-    for x in b {
-        s.push_str(&format!("{x:02x}"));
+    for &x in b {
+        s.push(D[(x >> 4) as usize] as char);
+        s.push(D[(x & 15) as usize] as char);
     }
     s
 }
@@ -273,7 +333,7 @@ impl App {
             current_a: None,
             current_peak_a: 0.0,
             fpga: FpgaRt::default(),
-            gps: GpsRt { conf: Configurator::new(), conf_for: 0, uart_baud: None, parser: Parser::new(), nmea: NmeaStatus::default(), pvt: None, pvt_rx_us: 0, tim_tp: None, tim_tp_rx_us: 0, timegps: None, timeutc: None, timels: None, last_rx_us: 0, frames: 0, tm2_count: 0, raw: SeqRing::new(cfg.raw_cap), timels_poll_ms: 0 },
+            gps: GpsRt { conf: Configurator::new(), conf_for: 0, uart_baud: None, parser: Parser::new(), nmea: NmeaStatus::default(), pvt: None, pvt_rx_us: 0, tim_tp: None, tim_tp_rx_us: 0, timegps: None, timeutc: None, timels: None, last_rx_us: 0, frames: 0, tm2_count: 0, raw: SeqRing::new(cfg.raw_cap), pkts: Vec::with_capacity(16), timels_poll_ms: 0 },
             tm: TimeModel::with_config(cfg.nominal_tick_hz, cfg.time),
             mono: MonoMap::default(),
             leap: LeapState::default(),
@@ -325,7 +385,10 @@ impl App {
     }
 
     pub fn log_line(&mut self, now_us: u64, s: &str) {
-        self.log.push(format!("{:>10.3} {}", now_us as f64 / 1e6, s));
+        use core::fmt::Write as _;
+        let mut l = LogLine::new();
+        let _ = write!(l, "{:>10.3} {}", now_us as f64 / 1e6, s);
+        self.log.push(l);
     }
 
     pub fn poll<H: Hal>(&mut self, hal: &mut H) {
@@ -611,7 +674,8 @@ impl App {
             self.apply_gps_actions(hal, acts);
         }
         let mut buf = [0u8; 512];
-        let mut packets = Vec::new();
+        let mut packets = core::mem::take(&mut self.gps.pkts);
+        packets.clear();
         for _ in 0..8 {
             let n = hal.gps_uart_read(&mut buf);
             if n == 0 {
@@ -620,7 +684,7 @@ impl App {
             self.gps.last_rx_us = now_us;
             self.gps.parser.push_slice(&buf[..n], &mut packets);
         }
-        for p in packets {
+        for p in packets.drain(..) {
             match p {
                 Packet::Nmea(s) => self.gps.nmea.feed(&s),
                 Packet::Ubx(f) => {
@@ -635,9 +699,11 @@ impl App {
                         }
                     }
                     self.handle_frame(hal, &f, now_us);
+                    self.gps.parser.recycle(f);
                 }
             }
         }
+        self.gps.pkts = packets;
         let acts = self.gps.conf.tick(now_ms);
         if !acts.is_empty() {
             self.apply_gps_actions(hal, acts);
@@ -656,7 +722,10 @@ impl App {
     fn handle_frame<H: Hal>(&mut self, hal: &mut H, f: &ubx::Frame, now_us: u64) {
         let keep_raw = matches!((f.class, f.id), (ubx::class::TIM, _) | (ubx::class::NAV, ubx::id::NAV_PVT) | (ubx::class::NAV, ubx::id::NAV_TIMEGPS) | (ubx::class::NAV, ubx::id::NAV_TIMELS));
         if keep_raw {
-            self.gps.raw.push(RawFrame { rx_us: now_us, class: f.class, id: f.id, hex: hex(&f.payload) });
+            let mut payload = [0u8; RAW_MAX];
+            let n = f.payload.len().min(RAW_MAX);
+            payload[..n].copy_from_slice(&f.payload[..n]);
+            self.gps.raw.push(RawFrame { rx_us: now_us, class: f.class, id: f.id, len: f.payload.len().min(u16::MAX as usize) as u16, payload });
         }
         match (f.class, f.id) {
             (ubx::class::NAV, ubx::id::NAV_PVT) => {
@@ -937,11 +1006,12 @@ impl App {
             }
             self.oled_retry_ms = now_ms + 5_000;
             // module power-up delay is covered by the LOAD_ON settle time
-            let mut ok = hal.display_i2c_write(oled::ADDR, &oled::command(&oled::INIT)).is_ok();
+            let mut ok = oled::with_command(&oled::INIT, |c| hal.display_i2c_write(oled::ADDR, c).is_ok());
             let fb = Framebuffer::default();
-            for w in fb.page_writes() {
-                ok &= hal.display_i2c_write(oled::ADDR, &w).is_ok();
-            }
+            fb.for_each_write(|w| {
+                ok &= hal.display_i2c_write(oled::ADDR, w).is_ok();
+                true // write every page even after a failure, as before
+            });
             self.oled_ready = ok;
             self.oled_on_applied = None;
             if !ok {
@@ -950,7 +1020,7 @@ impl App {
         }
         if self.oled_on_applied != Some(self.display.oled_on) || self.oled_contrast_applied != Some(self.display.oled_contrast) {
             let cmd = [0x81, self.display.oled_contrast, if self.display.oled_on { oled::DISPLAY_ON } else { oled::DISPLAY_OFF }];
-            if hal.display_i2c_write(oled::ADDR, &oled::command(&cmd)).is_ok() {
+            if oled::with_command(&cmd, |c| hal.display_i2c_write(oled::ADDR, c).is_ok()) {
                 self.oled_on_applied = Some(self.display.oled_on);
                 self.oled_contrast_applied = Some(self.display.oled_contrast);
             }
@@ -960,11 +1030,8 @@ impl App {
         }
         self.last_oled_ms = now_ms;
         let fb = self.render_oled(hal.now_us());
-        for w in fb.page_writes() {
-            if hal.display_i2c_write(oled::ADDR, &w).is_err() {
-                self.oled_ready = false;
-                break;
-            }
+        if !fb.for_each_write(|w| hal.display_i2c_write(oled::ADDR, w).is_ok()) {
+            self.oled_ready = false;
         }
     }
 
@@ -1171,6 +1238,18 @@ mod tests {
         assert_eq!(app.seq.state, State::PowerAuthorized);
         assert!(!board.load_en && !board.display_bus);
         assert!(board.fpga.configured, "FPGA loaded while switched rails are off");
+    }
+
+    #[test]
+    fn log_line_truncates_on_char_boundary() {
+        use core::fmt::Write as _;
+        let mut l = LogLine::new();
+        let long = "é".repeat(LOG_LINE_MAX);
+        let _ = write!(l, "{long}");
+        assert!(l.as_str().len() <= LOG_LINE_MAX && l.as_str().chars().all(|c| c == 'é'));
+        let mut s = LogLine::new();
+        let _ = write!(s, "{:>10.3} {}", 1.5, "hi");
+        assert_eq!(s.as_str(), "     1.500 hi");
     }
 
     #[test]

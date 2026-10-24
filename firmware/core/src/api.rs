@@ -161,7 +161,7 @@ pub fn handle(app: &mut App, now_us: u64, req: &Request, allow_wait: bool) -> Ou
             Err(r) => r,
         },
         ("GET", "/api/log") => {
-            let lines: Vec<String> = app.log.since(0, 100).into_iter().map(|(_, l)| l).collect();
+            let lines: Vec<&str> = app.log.iter().take(100).map(|(_, l)| l.as_str()).collect();
             Response::json(200, &json!({ "log": lines, "transitions": app.seq.history }))
         }
         ("GET", "/api/oled") => {
@@ -418,7 +418,7 @@ fn gps(app: &App, now_us: u64) -> Value {
 
 fn gps_raw(app: &App, q: &str) -> Value {
     let since = param_u64(q, "since").unwrap_or(0);
-    let v: Vec<Value> = app.gps.raw.since(since, 100).into_iter().map(|(s, r)| json!({"seq": s, "rx_us": r.rx_us, "class": r.class, "id": r.id, "payload_hex": r.hex})).collect();
+    let v: Vec<Value> = app.gps.raw.since(since, 100).into_iter().map(|(s, r)| json!({"seq": s, "rx_us": r.rx_us, "class": r.class, "id": r.id, "len": r.len, "payload_hex": crate::app::hex(r.bytes())})).collect();
     json!({ "next": app.gps.raw.next_seq(), "frames": v })
 }
 
