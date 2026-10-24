@@ -16,6 +16,9 @@ pub const SYNC2: u8 = 0x62;
 /// largest message we expect (~40 + 30*n bytes); NAV-SAT could exceed it but is
 /// never enabled.
 pub const MAX_PAYLOAD: usize = 1024;
+/// Payload buffers kept for reuse: one 4 KB UART poll completes at most a handful of the
+/// frames we enable (NAV-PVT, NAV-TIMEGPS, TIM-TP, TIM-TM2, ...).
+pub const SPARE_BUFS: usize = 8;
 const MAX_NMEA: usize = 96;
 
 pub mod class {
@@ -122,7 +125,9 @@ pub struct Parser {
     /// A payload buffer handed back with [`Parser::recycle`]. Frames swap buffers instead
     /// of `mem::take`, so steady-state framing allocates nothing (it used to regrow from
     /// empty, ~5 reallocations per NAV-PVT, several frames per second).
-    spare: Option<Vec<u8>>,
+    spare: Vec<Vec<u8>>,
+    /// Recycled NMEA sentence buffer.
+    spare_nmea: Option<String>,
     ck_a: u8,
     nmea: String,
     pub stats: ParserStats,
@@ -141,7 +146,8 @@ impl Parser {
             hdr: [0; 4],
             len: 0,
             buf: Vec::new(),
-            spare: None,
+            spare: Vec::new(),
+            spare_nmea: None,
             ck_a: 0,
             nmea: String::new(),
             stats: ParserStats::default(),
@@ -154,12 +160,24 @@ impl Parser {
         self.nmea.clear();
     }
 
-    /// Give a consumed frame's payload buffer back for reuse (keeps one spare).
+    /// Give a consumed frame's payload buffer back for reuse. Up to [`SPARE_BUFS`] are kept,
+    /// enough for every frame one UART poll can complete, so a batch never allocates.
     pub fn recycle(&mut self, f: Frame) {
-        if self.spare.is_none() {
+        if self.spare.len() < SPARE_BUFS {
+            if self.spare.capacity() < SPARE_BUFS {
+                self.spare.reserve_exact(SPARE_BUFS - self.spare.len());
+            }
             let mut v = f.payload;
             v.clear();
-            self.spare = Some(v);
+            self.spare.push(v);
+        }
+    }
+
+    /// Give a consumed NMEA sentence's buffer back for reuse.
+    pub fn recycle_nmea(&mut self, mut s: String) {
+        if self.spare_nmea.is_none() {
+            s.clear();
+            self.spare_nmea = Some(s);
         }
     }
 
@@ -238,7 +256,7 @@ impl Parser {
                     Some(Packet::Ubx(Frame {
                         class: self.hdr[0],
                         id: self.hdr[1],
-                        payload: core::mem::replace(&mut self.buf, self.spare.take().unwrap_or_default()),
+                        payload: core::mem::replace(&mut self.buf, self.spare.pop().unwrap_or_default()),
                     }))
                 } else {
                     self.stats.checksum_errors += 1;
@@ -250,7 +268,7 @@ impl Parser {
                     self.state = State::Idle;
                     if self.nmea.len() > 6 {
                         self.stats.nmea_sentences += 1;
-                        return Some(Packet::Nmea(core::mem::take(&mut self.nmea)));
+                        return Some(Packet::Nmea(core::mem::replace(&mut self.nmea, self.spare_nmea.take().unwrap_or_default())));
                     }
                     None
                 } else if b == SYNC1 || !(0x20..0x7f).contains(&b) || self.nmea.len() >= MAX_NMEA {

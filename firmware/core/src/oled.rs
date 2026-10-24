@@ -16,8 +16,9 @@ pub const DISPLAY_OFF: u8 = 0xAE;
 
 /// Run `f` on a command transaction (`0x00` + `cmds`) built on the stack (`cmds` <= 31 B).
 pub fn with_command<R>(cmds: &[u8], f: impl FnOnce(&[u8]) -> R) -> R {
+    assert!(cmds.len() <= 31, "OLED command too long for with_command ({} B)", cmds.len());
     let mut b = [0u8; 32];
-    let n = cmds.len().min(31);
+    let n = cmds.len();
     b[1..=n].copy_from_slice(&cmds[..n]);
     f(&b[..=n])
 }

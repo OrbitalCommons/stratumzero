@@ -120,6 +120,9 @@ impl LogLine {
     pub fn as_str(&self) -> &str {
         core::str::from_utf8(&self.buf[..self.len as usize]).unwrap_or("")
     }
+    pub fn make_ascii_uppercase(&mut self) {
+        self.buf[..self.len as usize].make_ascii_uppercase();
+    }
 }
 
 impl Default for LogLine {
@@ -686,7 +689,10 @@ impl App {
         }
         for p in packets.drain(..) {
             match p {
-                Packet::Nmea(s) => self.gps.nmea.feed(&s),
+                Packet::Nmea(s) => {
+                    self.gps.nmea.feed(&s);
+                    self.gps.parser.recycle_nmea(s);
+                }
                 Packet::Ubx(f) => {
                     self.gps.frames += 1;
                     if self.gps.conf.active() {
@@ -1036,40 +1042,65 @@ impl App {
     }
 
     pub fn render_oled(&self, now_us: u64) -> Framebuffer {
+        use core::fmt::Write as _;
+        // Every row is formatted into one fixed LogLine on the stack: no heap per refresh
+        // (this runs every 500 ms; it used ~10 format! Strings plus a to_uppercase copy).
+        fn row(fb: &mut Framebuffer, r: usize, args: core::fmt::Arguments<'_>) {
+            let mut l = LogLine::new();
+            let _ = l.write_fmt(args);
+            fb.text(0, r, l.as_str());
+        }
         let mut fb = Framebuffer::default();
         let tn = self.time_now(now_us);
         let st = self.seq.state;
         match (st, tn.and_then(|t| t.utc.map(|u| (t, u)))) {
             (State::Run | State::TimeAcquire, Some((t, u))) => {
                 let c = gpstime::civil(u);
-                fb.text(0, 0, &format!("{:04}-{:02}-{:02} {:02}:{:02}:{:02}", c.year, c.month, c.day, c.hour, c.min, c.sec));
+                row(&mut fb, 0, format_args!("{:04}-{:02}-{:02} {:02}:{:02}:{:02}", c.year, c.month, c.day, c.hour, c.min, c.sec));
                 let lbl = match t.lock {
                     Lock::Holdover => "HOLDOVER",
                     _ if st == State::Run => "UTC",
                     _ => "ACQUIRING",
                 };
-                fb.text(0, 1, &format!("{lbl} +-{:.0}ns", t.uncertainty_ns));
+                row(&mut fb, 1, format_args!("{lbl} +-{:.0}ns", t.uncertainty_ns));
             }
             (State::OcxoWarming, _) => fb.text(0, 0, "WARMING"),
             (State::TimeAcquire, None) => fb.text(0, 0, "ACQUIRING"),
             _ => fb.text(0, 0, "NO VALID TIME"),
         }
-        fb.text(0, 2, &format!("{}{:?}", if self.cfg.bench { "BENCH " } else { "" }, st).to_uppercase());
+        {
+            let mut l = LogLine::new();
+            let _ = write!(l, "{}{:?}", if self.cfg.bench { "BENCH " } else { "" }, st);
+            l.make_ascii_uppercase();
+            fb.text(0, 2, l.as_str());
+        }
         if let Some(f) = self.seq.fault {
-            fb.text(0, 2, &format!("FAULT {f:?}"));
+            row(&mut fb, 2, format_args!("FAULT {f:?}"));
             fb.invert_row(2);
         }
-        let fix = self.gps.pvt.map(|p| format!("GPS {}D {}sv", p.fix_type, p.num_sv)).unwrap_or_else(|| "GPS --".into());
         let ocxo = if self.fpga.status.ocxo_ok { if st == State::OcxoWarming { "WARM" } else { "OCXO" } } else { "----" };
-        fb.text(0, 3, &format!("{fix} {ocxo}"));
+        match self.gps.pvt {
+            Some(p) => row(&mut fb, 3, format_args!("GPS {}D {}sv {ocxo}", p.fix_type, p.num_sv)),
+            None => row(&mut fb, 3, format_args!("GPS -- {ocxo}")),
+        }
         // borrow, don't clone: this runs every 500 ms and the ring holds ~100 records
         if let Some((_, e)) = self.events.iter().rev().find(|(_, e)| e.kind == EventKind::TrigRise) {
-            let frac = e.gps_ns.map(|g| format!("+{:.6}s", g.rem_euclid(NS_PER_S) as f64 / 1e9)).unwrap_or_else(|| "rel".into());
-            fb.text(0, 4, &format!("IN #{} {}", e.fpga_seq, frac));
+            match e.gps_ns {
+                Some(g) => row(&mut fb, 4, format_args!("IN #{} +{:.6}s", e.fpga_seq, g.rem_euclid(NS_PER_S) as f64 / 1e9)),
+                None => row(&mut fb, 4, format_args!("IN #{} rel", e.fpga_seq)),
+            }
         }
-        let pd = self.pd_status.map(|s| format!("{}V/{:.1}A", s.voltage_mv / 1000, s.current_ma as f64 / 1000.0)).unwrap_or_else(|| "PD ?".into());
-        let sw = self.current_a.map(|a| format!(" sw {a:.2}A")).unwrap_or_default();
-        fb.text(0, 5, &format!("{pd}{sw}"));
+        {
+            let mut l = LogLine::new();
+            let _ = match self.pd_status {
+                Some(s) => write!(l, "{}V/{:.1}A", s.voltage_mv / 1000, s.current_ma as f64 / 1000.0),
+                None => write!(l, "PD ?"),
+            };
+            if let Some(a) = self.current_a {
+                let _ = write!(l, " sw {a:.2}A");
+            }
+            fb.text(0, 5, l.as_str());
+        }
         fb.text(0, 6, &self.net_line);
         if let Some(b) = self.seq.blocked {
             fb.text(0, 7, b);
