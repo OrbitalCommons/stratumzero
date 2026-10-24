@@ -49,6 +49,8 @@ static STREAMS: AtomicUsize = AtomicUsize::new(0);
 pub static SPAWN_FAILURES: AtomicUsize = AtomicUsize::new(0);
 /// Connections answered 503 because every pool worker was busy.
 pub static BUSY_REJECTS: AtomicUsize = AtomicUsize::new(0);
+/// Connections queued or being served by the pool.
+static INFLIGHT: AtomicUsize = AtomicUsize::new(0);
 
 struct Guard(&'static AtomicUsize);
 impl Drop for Guard {
@@ -66,8 +68,12 @@ impl Drop for Guard {
 pub fn serve(shared: Arc<Shared>, cfg: Config) -> std::io::Result<()> {
     let listener = TcpListener::bind(("0.0.0.0", cfg.port))?;
     let workers = cfg.max_connections.max(1);
-    let (tx, rx) = std::sync::mpsc::sync_channel::<TcpStream>(0);
+    // Bounded queue + in-flight admission: at most `workers` connections are queued or
+    // being served. (A zero-capacity rendezvous rejected bursts while a worker was idle
+    // but not yet back in recv().) INFLIGHT is released by the worker when it finishes.
+    let (tx, rx) = std::sync::mpsc::sync_channel::<TcpStream>(workers);
     let rx = Arc::new(std::sync::Mutex::new(rx));
+    let mut started = 0usize;
     for n in 0..workers {
         let (shared, cfg, rx) = (shared.clone(), cfg.clone(), rx.clone());
         let spawned = std::thread::Builder::new().name(alloc_name(n)).stack_size(cfg.thread_stack).spawn(move || loop {
@@ -81,24 +87,40 @@ pub fn serve(shared: Arc<Shared>, cfg: Config) -> std::io::Result<()> {
             };
             ACTIVE.fetch_add(1, Ordering::SeqCst);
             let _g = Guard(&ACTIVE);
+            let _slot = Guard(&INFLIGHT);
             let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
             let _ = stream.set_nodelay(true);
             if let Err(e) = handle_conn(&shared, &cfg, stream) {
                 log::debug!("http conn: {e}");
             }
         });
-        if let Err(e) = spawned {
-            SPAWN_FAILURES.fetch_add(1, Ordering::Relaxed);
-            log::error!("http: could not spawn worker {n}: {e}");
+        match spawned {
+            Ok(_) => started += 1,
+            Err(e) => {
+                SPAWN_FAILURES.fetch_add(1, Ordering::Relaxed);
+                log::error!("http: could not spawn worker {n}: {e}");
+            }
         }
     }
-    log::info!("HTTP server on tcp/{} ({workers} workers, {} B stacks)", cfg.port, cfg.thread_stack);
+    if started == 0 {
+        return Err(std::io::Error::other("http: no worker could be started"));
+    }
+    let capacity = started;
+    log::info!("HTTP server on tcp/{} ({started}/{workers} workers, {} B stacks)", cfg.port, cfg.thread_stack);
     for stream in listener.incoming() {
-        let Ok(stream) = stream else { continue };
-        // rendezvous channel: succeeds only if a worker is idle and waiting
-        if let Err(std::sync::mpsc::TrySendError::Full(mut s) | std::sync::mpsc::TrySendError::Disconnected(mut s)) = tx.try_send(stream) {
+        let Ok(mut stream) = stream else { continue };
+        if INFLIGHT.fetch_add(1, Ordering::SeqCst) >= capacity {
+            INFLIGHT.fetch_sub(1, Ordering::SeqCst);
             BUSY_REJECTS.fetch_add(1, Ordering::Relaxed);
-            let _ = write_response(&mut s, &Response { status: 503, content_type: "text/plain", body: "busy\n".into() });
+            let _ = write_body(&mut stream, 503, "text/plain", "busy\n");
+            continue;
+        }
+        // cannot block: queue capacity >= in-flight limit
+        if let Err(e) = tx.try_send(stream) {
+            INFLIGHT.fetch_sub(1, Ordering::SeqCst);
+            BUSY_REJECTS.fetch_add(1, Ordering::Relaxed);
+            let (std::sync::mpsc::TrySendError::Full(mut s) | std::sync::mpsc::TrySendError::Disconnected(mut s)) = e;
+            let _ = write_body(&mut s, 503, "text/plain", "busy\n");
         }
     }
     Ok(())
@@ -128,15 +150,25 @@ fn status_text(s: u16) -> &'static str {
 }
 
 fn write_response(s: &mut TcpStream, r: &Response) -> std::io::Result<()> {
-    let head = format!(
+    write_body(s, r.status, r.content_type, &r.body)
+}
+
+/// Status line + headers formatted into a stack buffer (no heap), then the borrowed body.
+fn write_body(s: &mut TcpStream, status: u16, content_type: &str, body: &str) -> std::io::Result<()> {
+    use std::io::Write as _;
+    let mut head = [0u8; 320];
+    let mut c = std::io::Cursor::new(&mut head[..]);
+    write!(
+        c,
         "HTTP/1.1 {} {}\r\nContent-Type: {}\r\nContent-Length: {}\r\nCache-Control: no-store\r\nAccess-Control-Allow-Origin: *\r\nConnection: close\r\n\r\n",
-        r.status,
-        status_text(r.status),
-        r.content_type,
-        r.body.len()
-    );
-    s.write_all(head.as_bytes())?;
-    s.write_all(r.body.as_bytes())?;
+        status,
+        status_text(status),
+        content_type,
+        body.len()
+    )?;
+    let n = c.position() as usize;
+    s.write_all(&head[..n])?;
+    s.write_all(body.as_bytes())?;
     s.flush()
 }
 
@@ -232,9 +264,10 @@ fn handle_req(shared: &Shared, cfg: &Config, stream: &mut TcpStream) -> std::io:
     }
     match (req.method.as_str(), req.path.as_str()) {
         ("GET", "/") | ("GET", "/index.html") => {
-            return write_response(stream, &Response { status: 200, content_type: "text/html; charset=utf-8", body: INDEX_HTML.into() });
+            // borrowed: the UI is 10.7 KB, copying it per page load was a large transient allocation
+            return write_body(stream, 200, "text/html; charset=utf-8", INDEX_HTML);
         }
-        ("GET", "/favicon.ico") => return write_response(stream, &Response { status: 204, content_type: "text/plain", body: String::new() }),
+        ("GET", "/favicon.ico") => return write_body(stream, 204, "text/plain", ""),
         ("GET", "/api/stream") => return sse(shared, cfg, stream, &req.query),
         _ => {}
     }
