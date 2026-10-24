@@ -9,7 +9,7 @@
 *{box-sizing:border-box}body{margin:0;font:14px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
 header{padding:12px 16px;display:flex;flex-wrap:wrap;gap:16px;align-items:baseline;border-bottom:1px solid #2a313a}
 h1{font-size:16px;margin:0}h2{font-size:13px;margin:0 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
-#clock{font:600 28px ui-monospace,monospace}#unc{color:var(--mut)}
+#clock{font:600 28px ui-monospace,monospace}#unc{color:var(--mut);font-family:ui-monospace,monospace;white-space:pre}
 .pill{padding:2px 8px;border-radius:10px;background:#2a313a;font-weight:600}.ok{background:#1f3d27;color:var(--ok)}.warn{background:#3d321a;color:var(--warn)}.bad{background:#4a1d1d;color:var(--bad)}
 main{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;padding:12px}
 section{background:var(--card);border-radius:8px;padding:12px}section.wide{grid-column:1/-1}
@@ -65,6 +65,8 @@ const $=id=>document.getElementById(id);
 const api=(m,p,b)=>fetch(p,{method:m,headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined}).then(r=>r.json());
 const show=id=>j=>{$(id).textContent=JSON.stringify(j,null,1)};
 const f=(v,d=3)=>v==null?'—':(typeof v==='number'?v.toFixed(d):v);
+// fixed-width 'xxx.yy unit' (ns/us/ms/s), same as the OLED (gpstime::FixedDur)
+const fd=ns=>{if(ns==null||!isFinite(ns)||ns<0)return '  ---.-- ns';for(const[d,u]of[[1,'ns'],[1e3,'us'],[1e6,'ms'],[1e9,' s']]){const v=ns/d;if(Math.round(v*100)<100000||u===' s')return Math.min(v,999.99).toFixed(2).padStart(6)+' '+u}};
 function kv(id,rows){$(id).innerHTML=rows.map(([k,v])=>`<tr><td>${k}</td><td>${v??'—'}</td></tr>`).join('')}
 for(let i=15;i>=0;i--){const s=document.createElement('span');s.id='led'+i;$('leds').appendChild(s)}
 let last=null,lastT=0;
@@ -76,14 +78,14 @@ async function poll(){
   $('blocked').textContent=s.blocked||'';$('fw').textContent=`fw ${s.firmware}${s.simulated?' · SIMULATED':''} · up ${f(s.uptime_s,0)} s · ${s.network||''}`;
   const g=s.gps,t=s.time,m=t.model,p=s.power,fp=s.fpga;
   kv('gps',[['configured',g.configured+(g.config_failure?' ('+g.config_failure+')':'')],['baud',g.baud],['fix / sats',`${g.fix_type??'—'} / ${g.num_sv??'—'}`],['time valid',g.time_valid],['receiver',g.mon_ver?g.mon_ver.sw_version:'—'],['frames',g.frames],['parser errors',g.parser.checksum_errors+' ck / '+g.parser.oversize+' len'],['rx age s',f(g.last_rx_age_s,2)]]);
-  kv('timing',[['lock',t.lock],['qualified',t.qualified],['UTC',t.utc],['uncertainty ns',f(t.uncertainty_ns,0)],['leap s',t.leap_seconds],['tick Hz est',f(m.est_hz,3)+' (nom '+m.nominal_hz+')'],['freq offset ppb',f(m.freq_offset_ppb,2)+' ± '+f(m.freq_sigma_ppb,2)],['PPS jitter rms ns',f(m.jitter_rms_ns,1)],['good intervals',m.consecutive_good],['PPS total / missed / rejected',`${m.total_pps} / ${m.missed_pps} / ${m.rejected_intervals}`],['qErr ps (not applied)',m.last_q_err_ps],['association',`offset ${m.offset} agree ${m.assoc_agree} gen ${m.generation}`]]);
+  kv('timing',[['lock',t.lock],['qualified',t.qualified],['UTC',t.utc],['uncertainty',fd(t.uncertainty_ns)],['leap s',t.leap_seconds],['tick Hz est',f(m.est_hz,3)+' (nom '+m.nominal_hz+')'],['freq offset ppb',f(m.freq_offset_ppb,2)+' ± '+f(m.freq_sigma_ppb,2)],['PPS jitter rms ns',f(m.jitter_rms_ns,1)],['good intervals',m.consecutive_good],['PPS total / missed / rejected',`${m.total_pps} / ${m.missed_pps} / ${m.rejected_intervals}`],['qErr ps (not applied)',m.last_q_err_ps],['association',`offset ${m.offset} agree ${m.assoc_agree} gen ${m.generation}`]]);
   const pd=p.pd;kv('power',[['PD contract',pd?`${pd.voltage_mv/1000} V / ${pd.current_ma/1000} A ${pd.attached?'attached':'detached'}`:'—'],['authorized',p.pd_authorized],['switched current A',f(p.switched_current_a,3)+' (peak '+f(p.switched_current_peak_a,2)+')'],['enables',`load ${+p.enables.load_en} gps ${+p.enables.gps_en} ocxo ${+p.enables.ocxo_en} uart ${+p.enables.gps_uart}`],['OCXO warmup s',f(p.warmup_elapsed_s,0)],['note',p.unmeasured]]);
   kv('fpga',[['ready',fp.ready+(fp.verify_error?' '+JSON.stringify(fp.verify_error):'')],['build',fp.info?fp.info.build_id.toString(16):'—'],['tick Hz',fp.info?fp.info.tick_hz:'—'],['status',`ocxo ${+fp.status.ocxo_ok} pll ${+fp.status.pll_locked} pps ${+fp.status.pps_recent} wdog ${+fp.status.watchdog_expired}`],['records / overflows',`${fp.records} / ${fp.fifo_overflows}`],['PPS count',fp.pps.count],['trig count',fp.trig_count],['bitstream',`${fp.bitstream_bytes} B crc ${fp.bitstream_crc32}`]]);
   const w=parseInt(fp.display_word,16);for(let i=0;i<16;i++)$('led'+i).className=(w>>i)&1?'on':'';
   $('dlabel').textContent=`${s.display.mode} word ${fp.display_word} LED_VDD ${f(s.display.led_vdd,2)} V ${s.display.label}`;
  }catch(e){$('state').textContent='offline';$('state').className='pill bad'}
 }
-function tick(){if(last&&last.time.utc){const base=Date.parse(last.time.utc)+(performance.now()-lastT);const d=new Date(base);$('clock').textContent=d.toISOString().replace('T',' ').slice(0,23)+' UTC';$('unc').textContent='±'+f(last.time.uncertainty_ns,0)+' ns'}else{$('clock').textContent=last?last.state==='OCXO_WARMING'?'WARMING':'NO VALID TIME':'--';$('unc').textContent=''}requestAnimationFrame(tick)}
+function tick(){if(last&&last.time.utc){const base=Date.parse(last.time.utc)+(performance.now()-lastT);const d=new Date(base);$('clock').textContent=d.toISOString().replace('T',' ').slice(0,23)+' UTC';$('unc').textContent='±'+fd(last.time.uncertainty_ns)}else{$('clock').textContent=last?last.state==='OCXO_WARMING'?'WARMING':'NO VALID TIME':'--';$('unc').textContent=''}requestAnimationFrame(tick)}
 async function events(){const j=await api('GET','/api/events?since='+Math.max(0,evNext-30)+'&limit=30');evNext=j.next;
  $('events').innerHTML=j.events.reverse().map(e=>`<tr><td>${e.seq}</td><td>${e.type}</td><td>${e.fpga_seq}</td><td>${e.tick}</td><td>${e.utc??'relative'}</td><td>${f(e.uncertainty_ns,0)}</td><td>${e.time_status}</td></tr>`).join('');
  const l=await api('GET','/api/log');$('log').textContent=l.log.slice().reverse().join('\n')}

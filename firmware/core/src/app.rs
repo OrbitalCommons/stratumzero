@@ -1062,7 +1062,8 @@ impl App {
                     _ if st == State::Run => "UTC",
                     _ => "ACQUIRING",
                 };
-                row(&mut fb, 1, format_args!("{lbl} +-{:.0}ns", t.uncertainty_ns));
+                // fixed-width label and value (21 OLED columns): "ACQUIRING +-123.45 us"
+                row(&mut fb, 1, format_args!("{lbl:<9} +-{}", gpstime::FixedDur(t.uncertainty_ns)));
             }
             (State::OcxoWarming, _) => fb.text(0, 0, "WARMING"),
             (State::TimeAcquire, None) => fb.text(0, 0, "ACQUIRING"),

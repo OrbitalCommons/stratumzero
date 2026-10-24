@@ -9,6 +9,28 @@ use alloc::format;
 use alloc::string::String;
 use serde::Serialize;
 
+/// A duration in ns as a fixed-width `xxx.yy unit` string field (9 chars: 6-char number,
+/// space, 2-char unit), switching ns -> us -> ms -> s so the number stays below 1000.
+/// Displays don't jump around as the value changes by orders of magnitude.
+pub struct FixedDur(pub f64);
+
+impl core::fmt::Display for FixedDur {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        let ns = self.0;
+        if !ns.is_finite() || ns < 0.0 {
+            return f.write_str("  ---.-- ns");
+        }
+        // pick the unit from the ROUNDED value, so 999.996 ns shows as "  1.00 us"
+        let (v, unit) = [(1.0, "ns"), (1e3, "us"), (1e6, "ms"), (1e9, " s")]
+            .into_iter()
+            .map(|(div, u)| (ns / div, u))
+            .find(|(v, _)| (v * 100.0).round() < 100_000.0)
+            .unwrap_or((ns / 1e9, " s"));
+        let v = if v >= 1000.0 { 999.99 } else { v };
+        write!(f, "{v:6.2} {unit}")
+    }
+}
+
 pub const NS_PER_S: i64 = 1_000_000_000;
 pub const SECONDS_PER_WEEK: i64 = 604_800;
 /// 1980-01-06T00:00:00Z as a Unix time.
@@ -278,6 +300,16 @@ mod tests {
         // after the 2036 era rollover
         let u2040 = days_from_civil(2040, 1, 1) * 86_400 * NS_PER_S;
         assert!((ntp_to_unix_ns(unix_ns_to_ntp(u2040), u2040) - u2040).abs() <= 1);
+    }
+
+    #[test]
+    fn fixed_dur_is_fixed_width() {
+        let cases = [(0.0, "  0.00 ns"), (12.3, " 12.30 ns"), (999.99, "999.99 ns"), (999.996, "  1.00 us"), (5894.8, "  5.89 us"), (484_733.0, "484.73 us"), (1.2e6, "  1.20 ms"), (3.5e9, "  3.50  s")];
+        for (ns, want) in cases {
+            let s = alloc::format!("{}", FixedDur(ns));
+            assert_eq!(s, want, "{ns}");
+            assert_eq!(s.len(), 9);
+        }
     }
 
     #[test]
