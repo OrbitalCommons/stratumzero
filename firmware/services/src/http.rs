@@ -1,4 +1,4 @@
-//! Minimal HTTP/1.1 server: one short-lived thread per connection (bounded),
+//! Minimal HTTP/1.1 server: a fixed pool of worker threads spawned at startup,
 //! `Connection: close`, request bodies up to 8 KiB. Routes:
 //!
 //! - `GET /` — the embedded web UI;
@@ -26,10 +26,6 @@ pub type Upload = Arc<dyn Fn(usize, &mut dyn Read) -> Response + Send + Sync>;
 
 pub const UPLOAD_PATH: &str = "/api/ota";
 
-/// Admission check before spawning a worker (e.g. "is there a contiguous block for its
-/// stack?"). On `false` the accept loop answers 503 itself instead of dropping the
-/// connection, so a memory-starved device says so.
-pub type Admit = Arc<dyn Fn() -> bool + Send + Sync>;
 
 #[derive(Clone)]
 pub struct Config {
@@ -39,19 +35,20 @@ pub struct Config {
     pub thread_stack: usize,
     pub extra: Option<Extra>,
     pub upload: Option<Upload>,
-    pub admit: Option<Admit>,
 }
 
 impl Default for Config {
     fn default() -> Self {
-        Config { port: 80, max_connections: 4, max_streams: 2, thread_stack: 16 * 1024, extra: None, upload: None, admit: None }
+        Config { port: 80, max_connections: 4, max_streams: 2, thread_stack: 16 * 1024, extra: None, upload: None }
     }
 }
 
 static ACTIVE: AtomicUsize = AtomicUsize::new(0);
 static STREAMS: AtomicUsize = AtomicUsize::new(0);
-/// Connections dropped because no worker thread could be spawned (heap exhausted).
+/// Worker threads that could not be spawned at startup (should stay 0).
 pub static SPAWN_FAILURES: AtomicUsize = AtomicUsize::new(0);
+/// Connections answered 503 because every pool worker was busy.
+pub static BUSY_REJECTS: AtomicUsize = AtomicUsize::new(0);
 
 struct Guard(&'static AtomicUsize);
 impl Drop for Guard {
@@ -60,48 +57,57 @@ impl Drop for Guard {
     }
 }
 
+/// Fixed worker pool: `cfg.max_connections` workers (named `http-w<n>`) are spawned once,
+/// before the first accept, so their stacks come from the unfragmented boot-time heap
+/// and nothing per-connection ever allocates a stack. A thread-per-connection server
+/// fragmented the ESP32-S2 heap until no 12 KB block was left. Accepted connections
+/// reach the workers over a bounded channel; when every worker is busy the accept loop
+/// answers 503 itself (a few hundred bytes, no allocation beyond the response).
 pub fn serve(shared: Arc<Shared>, cfg: Config) -> std::io::Result<()> {
     let listener = TcpListener::bind(("0.0.0.0", cfg.port))?;
-    log::info!("HTTP server on tcp/{}", cfg.port);
-    for stream in listener.incoming() {
-        let Ok(mut stream) = stream else { continue };
-        if ACTIVE.fetch_add(1, Ordering::SeqCst) >= cfg.max_connections {
-            ACTIVE.fetch_sub(1, Ordering::SeqCst);
-            let _ = write_response(&mut stream, &Response { status: 503, content_type: "text/plain", body: "busy\n".into() });
-            continue;
-        }
-        if cfg.admit.as_ref().is_some_and(|a| !a()) {
-            // No room for a worker stack: serve this one request inline on the accept
-            // thread (its stack was allocated at boot). Slower, one at a time, but small
-            // reads, diagnostics and OTA keep working when the heap is fragmented.
-            SPAWN_FAILURES.fetch_add(1, Ordering::Relaxed);
+    let workers = cfg.max_connections.max(1);
+    let (tx, rx) = std::sync::mpsc::sync_channel::<TcpStream>(0);
+    let rx = Arc::new(std::sync::Mutex::new(rx));
+    for n in 0..workers {
+        let (shared, cfg, rx) = (shared.clone(), cfg.clone(), rx.clone());
+        let spawned = std::thread::Builder::new().name(alloc_name(n)).stack_size(cfg.thread_stack).spawn(move || loop {
+            // one worker at a time waits on the channel; the others queue on the mutex
+            let stream = match rx.lock() {
+                Ok(r) => match r.recv() {
+                    Ok(s) => s,
+                    Err(_) => return,
+                },
+                Err(_) => return,
+            };
+            ACTIVE.fetch_add(1, Ordering::SeqCst);
+            let _g = Guard(&ACTIVE);
             let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
             let _ = stream.set_nodelay(true);
-            let _g = Guard(&ACTIVE);
             if let Err(e) = handle_conn(&shared, &cfg, stream) {
-                log::debug!("http inline conn: {e}");
-            }
-            continue;
-        }
-        let shared = shared.clone();
-        let cfg2 = cfg.clone();
-        let spawned = std::thread::Builder::new().stack_size(cfg.thread_stack).spawn(move || {
-            let _g = Guard(&ACTIVE);
-            let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
-            let _ = stream.set_nodelay(true);
-            if let Err(e) = handle_conn(&shared, &cfg2, stream) {
                 log::debug!("http conn: {e}");
             }
         });
         if let Err(e) = spawned {
-            // The stream moved into the failed closure, but the accept loop still owns
-            // the error. Count it; the client sees the connection close.
-            ACTIVE.fetch_sub(1, Ordering::SeqCst);
             SPAWN_FAILURES.fetch_add(1, Ordering::Relaxed);
-            log::warn!("http: could not spawn worker: {e}");
+            log::error!("http: could not spawn worker {n}: {e}");
+        }
+    }
+    log::info!("HTTP server on tcp/{} ({workers} workers, {} B stacks)", cfg.port, cfg.thread_stack);
+    for stream in listener.incoming() {
+        let Ok(stream) = stream else { continue };
+        // rendezvous channel: succeeds only if a worker is idle and waiting
+        if let Err(std::sync::mpsc::TrySendError::Full(mut s) | std::sync::mpsc::TrySendError::Disconnected(mut s)) = tx.try_send(stream) {
+            BUSY_REJECTS.fetch_add(1, Ordering::Relaxed);
+            let _ = write_response(&mut s, &Response { status: 503, content_type: "text/plain", body: "busy\n".into() });
         }
     }
     Ok(())
+}
+
+fn alloc_name(n: usize) -> String {
+    let mut s = String::from("http-w");
+    s.push(char::from(b'0' + (n % 10) as u8));
+    s
 }
 
 fn status_text(s: u16) -> &'static str {

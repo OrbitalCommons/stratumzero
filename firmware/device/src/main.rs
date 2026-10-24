@@ -121,12 +121,10 @@ fn main() {
         diag::autostart(shared.clone());
         #[cfg(not(feature = "sim"))]
         diag::autostart_poweron(shared.clone());
-        // accept thread: 10 KB, allocated at boot; it also serves requests inline when
-        // there is no contiguous block left for a worker stack (see http::Admit)
-        spawn("http", 10 * 1024, move || {
-            // a worker needs one contiguous block for its 12 KB stack, plus headroom
-            let admit: http::Admit = std::sync::Arc::new(|| unsafe { esp_idf_svc::sys::heap_caps_get_largest_free_block(esp_idf_svc::sys::MALLOC_CAP_8BIT) } >= 13 * 1024);
-            let cfg = http::Config { port: 80, max_connections: 2, max_streams: 1, thread_stack: 12 * 1024, extra: Some(extra), upload: Some(upload), admit: Some(admit) };
+        // accept thread only accepts and hands off (or writes a short 503)
+        spawn("http", 4 * 1024, move || {
+            // 2 pool workers, stacks allocated here at boot (see http::serve)
+            let cfg = http::Config { port: 80, max_connections: 2, max_streams: 1, thread_stack: 12 * 1024, extra: Some(extra), upload: Some(upload) };
             if let Err(e) = http::serve(s, cfg) {
                 log::error!("http: {e}");
             }

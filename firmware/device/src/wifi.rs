@@ -224,6 +224,7 @@ pub fn api(nvs: Option<Nvs>, shared: Arc<Shared>) -> stratumzero_services::http:
                         "display_i2c": display_i2c_json(),
                         "buffers": buffers_json(&shared),
                         "http_spawn_failures": stratumzero_services::http::SPAWN_FAILURES.load(std::sync::atomic::Ordering::Relaxed),
+                        "http_busy_rejects": stratumzero_services::http::BUSY_REJECTS.load(std::sync::atomic::Ordering::Relaxed),
                         "cpu_mhz": mhz,
                     }),
                 )
