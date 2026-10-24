@@ -143,9 +143,14 @@ pub fn serve(shared: Arc<Shared>, cfg: Config) -> std::io::Result<()> {
 fn reject_busy(s: &mut TcpStream) {
     let _ = write_body(s, 503, "text/plain", "busy\n");
     let _ = s.shutdown(std::net::Shutdown::Write);
-    let _ = s.set_read_timeout(Some(Duration::from_millis(50)));
+    // one overall 50 ms deadline (not per read), so a slow client can't stall accept()
+    let deadline = Instant::now() + Duration::from_millis(50);
     let mut sink = [0u8; 64];
-    for _ in 0..8 {
+    loop {
+        let left = deadline.saturating_duration_since(Instant::now());
+        if left.is_zero() || s.set_read_timeout(Some(left)).is_err() {
+            break;
+        }
         match s.read(&mut sink) {
             Ok(0) | Err(_) => break,
             Ok(_) => {}
