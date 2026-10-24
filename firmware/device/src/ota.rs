@@ -140,7 +140,10 @@ pub fn upload(shared: Arc<Shared>) -> stratumzero_services::http::Upload {
         }
         log::info!("ota: {written} bytes written and verified; rebooting into the new slot");
         crate::wifi::reboot_later(shared.clone());
-        json(200, serde_json::json!({"ok": true, "bytes": written, "version": version, "rebooting": true}))
+        // this worker's stack high-water mark after the heaviest path it serves (the reboot
+        // that follows wipes /api/system's snapshot), for sizing the HTTP worker stacks
+        let stack_free = unsafe { uxTaskGetStackHighWaterMark(core::ptr::null_mut()) } as usize * core::mem::size_of::<StackType_t>();
+        json(200, serde_json::json!({"ok": true, "bytes": written, "version": version, "rebooting": true, "worker_stack_free_min_bytes": stack_free}))
     })
 }
 
