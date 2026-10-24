@@ -967,24 +967,37 @@ impl App {
                 }
             }
         }
-        // pending trigger-output programming: after every other CONTROL write
-        // (any write with trig_out_enable=0 disarms the scheduler), right before
-        // the final enable
+        // Disable the previous schedule, enable the permitted output, then commit
+        // the new AT_HI arm toggle. The tick domain discards an arm received while
+        // disabled; enabling only after schedule_output loses the request in CDC.
         if self.trig_out.pending_write && self.fpga.ready {
             if let Some(plan) = self.trig_out.plan {
                 let mut f = Fpga::new(HalSpi(hal));
-                // disarm before reprogramming
                 let mut c = self.fpga.control;
                 c.trig_out_enable = false;
-                let _ = f.set_control(c);
+                let allowed = o.trig_out_allowed || (plan.uncalibrated_ok && o.test_display_allowed);
+                let result = f.set_control(c).and_then(|_| {
+                    // Disable has cleared the old arm/periodic state. Enabling
+                    // alone cannot start a pulse; AT_HI is the commit below.
+                    c.trig_out_enable = allowed;
+                    f.set_control(c)?;
+                    f.schedule_output(plan.at_tick, plan.width_ticks, plan.period_ticks)
+                });
                 self.fpga.control = c;
-                match f.schedule_output(plan.at_tick, plan.width_ticks, plan.period_ticks) {
-                    Ok(()) => {
+                match result {
+                    Ok(()) if allowed => {
                         self.trig_out.armed = true;
                         self.trig_out.pulses_seen = 0;
                         self.trig_out.last_error = None;
                     }
-                    Err(e) => self.trig_out.last_error = Some(format!("SPI error {}", e.0)),
+                    Ok(()) => {
+                        self.trig_out.armed = false;
+                        self.trig_out.last_error = Some("trigger output no longer allowed".into());
+                    }
+                    Err(e) => {
+                        self.trig_out.armed = false;
+                        self.trig_out.last_error = Some(format!("SPI error {}", e.0));
+                    }
                 }
             }
             self.trig_out.pending_write = false;

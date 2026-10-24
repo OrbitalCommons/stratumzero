@@ -271,7 +271,9 @@ impl FpgaModel {
             reg::TRIG_OUT_AT_LO => self.out_at_lo = v,
             reg::TRIG_OUT_AT_HI => {
                 self.out_at = (v as u64) << 32 | self.out_at_lo as u64;
-                self.out_armed = true;
+                // The tick-domain disable rule overrides an arm toggle while
+                // output is disabled (timebase.v). Enabling later cannot revive it.
+                self.out_armed = self.ctrl().trig_out_enable;
             }
             reg::TRIG_OUT_WIDTH => self.out_width = v.max(1),
             reg::TRIG_OUT_PERIOD => self.out_period = v,
