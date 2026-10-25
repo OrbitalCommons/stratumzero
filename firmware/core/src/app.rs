@@ -275,6 +275,8 @@ pub struct App {
     /// it does not fault or drop the other loads. The time model resets as on any
     /// OCXO stop. Cleared on reboot.
     pub diag_ocxo_off: bool,
+    /// Bring-up diagnostic text that replaces OLED rows 6-7 while `Some` (fixed buffers).
+    pub diag_rows: Option<[LogLine; 2]>,
     /// After `diag_ocxo_off` is released, the clock stays masked as present until this
     /// time (ms): the sequencer's "no clock" timeout counts from state entry, which may
     /// be long past while the mask held, so the first poll after release faulted before
@@ -356,6 +358,7 @@ impl App {
             display: DisplaySettings::default(),
             dac_applied: None,
             diag_ocxo_off: false,
+            diag_rows: None,
             diag_mask_until_ms: 0,
             diag_was_off: false,
             adc_fast: false,
@@ -1133,6 +1136,12 @@ impl App {
                 let _ = write!(l, " sw {a:.2}A");
             }
             fb.text(0, 5, l.as_str());
+        }
+        if let Some([a, b]) = &self.diag_rows {
+            fb.text(0, 6, a.as_str());
+            fb.text(0, 7, b.as_str());
+            fb.invert_row(6);
+            return fb;
         }
         fb.text(0, 6, &self.net_line);
         if let Some(b) = self.seq.blocked {

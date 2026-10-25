@@ -410,3 +410,210 @@ pub fn poweron_chunk(path: &str) -> Option<Response> {
     }
     Some(Response { status: 200, content_type: "text/csv", body: s })
 }
+
+// ---------------------------------------------------------------- live OCXO toggle test
+
+/// Endless OCXO on/off toggling with a live Wi-Fi quality readout, for trying decoupling
+/// and shielding changes by hand (2026-10-25). The device pings its own gateway about
+/// every 100 ms; the OLED shows the phase, a countdown and the success rate / median RTT
+/// over the last 3 s, and the LED array shows the success rate as a 16-column bar (use
+/// the bench gateware so the bar works while the OCXO is off too). RSSI is not used: it
+/// stayed flat while >95 % of packets were lost.
+///
+/// `SZ_DIAG_TOGGLE=<half-period s>` at build starts it at boot.
+/// `POST /api/diag/ocxo_toggle {"period_s":15}` starts it; `{"stop":true}` stops it
+/// (send that during an OCXO-off phase). `GET /api/diag/ocxo_toggle` returns per-phase
+/// totals.
+static TOGGLE_RUN: AtomicBool = AtomicBool::new(false);
+const PING_HIST: usize = 64;
+
+#[derive(Clone, Copy, Default)]
+struct PingSample {
+    t_ms: u32,
+    rtt_ms: u16, // u16::MAX = timeout
+}
+
+struct ToggleState {
+    period_s: u64,
+    phase_on: bool,
+    phase_start_ms: u32,
+    hist: [PingSample; PING_HIST],
+    head: usize,
+    // running totals per phase kind: [off, on] x (sent, ok)
+    sent: [u32; 2],
+    ok: [u32; 2],
+    phases: u32,
+}
+
+static TOGGLE: Mutex<Option<ToggleState>> = Mutex::new(None);
+
+fn now_ms() -> u32 {
+    (unsafe { esp_timer_get_time() } / 1000) as u32
+}
+
+/// (success %, median RTT ms, samples) over the last `window_ms`.
+fn window_stats(st: &ToggleState, window_ms: u32) -> (u32, Option<u16>, usize) {
+    let now = now_ms();
+    let mut rtts = [0u16; PING_HIST];
+    let (mut n, mut ok) = (0usize, 0usize);
+    for s in st.hist.iter().filter(|s| s.t_ms != 0 && now.wrapping_sub(s.t_ms) <= window_ms) {
+        n += 1;
+        if s.rtt_ms != u16::MAX {
+            rtts[ok] = s.rtt_ms;
+            ok += 1;
+        }
+    }
+    let med = (ok > 0).then(|| {
+        let r = &mut rtts[..ok];
+        r.sort_unstable();
+        r[ok / 2]
+    });
+    (if n == 0 { 0 } else { (ok * 100 / n) as u32 }, med, n)
+}
+
+pub fn toggle_start(shared: Arc<Shared>, body: &[u8]) -> Response {
+    let v: serde_json::Value = serde_json::from_slice(body).unwrap_or_default();
+    if v.get("stop").and_then(|x| x.as_bool()) == Some(true) {
+        TOGGLE_RUN.store(false, Ordering::SeqCst);
+        return json(202, serde_json::json!({"ok": true, "stopping": true}));
+    }
+    let period_s = v.get("period_s").and_then(|x| x.as_u64()).unwrap_or(15).clamp(3, 600);
+    if TOGGLE_RUN.swap(true, Ordering::SeqCst) {
+        return json(409, serde_json::json!({"error": "toggle test already running"}));
+    }
+    if BUSY.swap(true, Ordering::SeqCst) {
+        TOGGLE_RUN.store(false, Ordering::SeqCst);
+        return json(409, serde_json::json!({"error": "another diagnostic is running"}));
+    }
+    *TOGGLE.lock().unwrap() = Some(ToggleState { period_s, phase_on: false, phase_start_ms: now_ms(), hist: [PingSample::default(); PING_HIST], head: 0, sent: [0; 2], ok: [0; 2], phases: 0 });
+    // pinger: continuous gateway pings into the history ring
+    let pinger = std::thread::Builder::new().name("diag-ping".into()).stack_size(4096).spawn(|| {
+        let mut gw = None;
+        while TOGGLE_RUN.load(Ordering::SeqCst) && gw.is_none() {
+            gw = gateway();
+            if gw.is_none() {
+                std::thread::sleep(Duration::from_secs(1));
+            }
+        }
+        let Some(gw) = gw else { return };
+        while TOGGLE_RUN.load(Ordering::SeqCst) {
+            let conf = esp_idf_svc::ping::Configuration { count: 20, interval: Duration::from_millis(100), timeout: Duration::from_millis(200), data_size: 32, tos: 0 };
+            let mut p = esp_idf_svc::ping::EspPing::default();
+            let _ = p.ping_details(gw, &conf, |_, reply| {
+                let rtt_ms = match reply {
+                    esp_idf_svc::ping::Reply::Success(i) => i.elapsed_time.as_millis().min(u16::MAX as u128 - 1) as u16,
+                    esp_idf_svc::ping::Reply::Timeout => u16::MAX,
+                };
+                if let Some(st) = TOGGLE.lock().unwrap().as_mut() {
+                    let k = st.phase_on as usize;
+                    st.sent[k] += 1;
+                    if rtt_ms != u16::MAX {
+                        st.ok[k] += 1;
+                    }
+                    let h = st.head;
+                    st.hist[h] = PingSample { t_ms: now_ms().max(1), rtt_ms };
+                    st.head = (h + 1) % PING_HIST;
+                }
+            });
+        }
+    });
+    if pinger.is_err() {
+        TOGGLE_RUN.store(false, Ordering::SeqCst);
+        BUSY.store(false, Ordering::SeqCst);
+        return json(503, serde_json::json!({"error": "could not start the ping thread"}));
+    }
+    // phase + display driver
+    let s = shared.clone();
+    let driver = std::thread::Builder::new().name("diag-toggle".into()).stack_size(4096).spawn(move || {
+        use core::fmt::Write as _;
+        use stratumzero_core::app::LogLine;
+        {
+            let mut a = s.lock();
+            a.display.mode = stratumzero_core::fpga::DisplayMode::Pattern;
+            a.diag_ocxo_off = true;
+        }
+        while TOGGLE_RUN.load(Ordering::SeqCst) {
+            let now = now_ms();
+            let (phase_on, left_s, bar, line_b) = {
+                let mut g = TOGGLE.lock().unwrap();
+                let Some(st) = g.as_mut() else { break };
+                if now.wrapping_sub(st.phase_start_ms) >= (st.period_s * 1000) as u32 {
+                    st.phase_on = !st.phase_on;
+                    st.phase_start_ms = now;
+                    st.phases += 1;
+                }
+                let left = (st.period_s * 1000).saturating_sub(now.wrapping_sub(st.phase_start_ms) as u64).div_ceil(1000);
+                let (pct, med, n) = window_stats(st, 3000);
+                let mut b = LogLine::new();
+                match med {
+                    Some(m) => {
+                        let _ = write!(b, "ok {pct:>3}% rtt {m:>4}ms");
+                    }
+                    None => {
+                        let _ = write!(b, "ok {pct:>3}% rtt  ---  n{n}");
+                    }
+                }
+                let lit = ((pct as usize * 16) + 50) / 100;
+                let bar: u16 = if lit == 0 { 0 } else { (0xFFFFu32 << (16 - lit.min(16))) as u16 };
+                (st.phase_on, left, bar, b)
+            };
+            let mut a_line = LogLine::new();
+            let _ = write!(a_line, "OCXO {}  {:>2}s TEST", if phase_on { "ON " } else { "off" }, left_s);
+            {
+                let mut a = s.lock();
+                a.diag_ocxo_off = !phase_on;
+                a.display.pattern = bar;
+                a.diag_rows = Some([a_line, line_b]);
+            }
+            std::thread::sleep(Duration::from_millis(250));
+        }
+        let mut a = s.lock();
+        a.diag_rows = None;
+        a.diag_ocxo_off = true; // stop with the OCXO off: the link is usable again
+        a.display.mode = stratumzero_core::fpga::DisplayMode::Blank;
+        drop(a);
+        BUSY.store(false, Ordering::SeqCst);
+    });
+    if driver.is_err() {
+        TOGGLE_RUN.store(false, Ordering::SeqCst);
+        BUSY.store(false, Ordering::SeqCst);
+        return json(503, serde_json::json!({"error": "could not start the toggle thread"}));
+    }
+    json(202, serde_json::json!({"ok": true, "period_s": period_s}))
+}
+
+pub fn toggle_report() -> Response {
+    let g = TOGGLE.lock().unwrap();
+    let Some(st) = g.as_ref() else { return json(404, serde_json::json!({"error": "no toggle test since boot"})) };
+    let pct = |k: usize| if st.sent[k] == 0 { None } else { Some(st.ok[k] as f64 * 100.0 / st.sent[k] as f64) };
+    let (w_pct, w_med, w_n) = window_stats(st, 3000);
+    json(
+        200,
+        serde_json::json!({
+            "running": TOGGLE_RUN.load(Ordering::SeqCst), "period_s": st.period_s, "phase_on": st.phase_on, "phases": st.phases,
+            "ocxo_off": {"sent": st.sent[0], "ok": st.ok[0], "success_pct": pct(0)},
+            "ocxo_on": {"sent": st.sent[1], "ok": st.ok[1], "success_pct": pct(1)},
+            "last_3s": {"n": w_n, "success_pct": w_pct, "median_rtt_ms": w_med},
+        }),
+    )
+}
+
+/// `SZ_DIAG_TOGGLE=<half-period s>` at build: start the toggle test once the sequencer
+/// first wants the OCXO.
+pub fn autostart_toggle(shared: Arc<Shared>) {
+    let Some(p) = option_env!("SZ_DIAG_TOGGLE").and_then(|v| v.trim().parse::<u64>().ok()) else { return };
+    let _ = std::thread::Builder::new().name("diag-auto".into()).stack_size(3072).spawn(move || {
+        loop {
+            {
+                let mut a = shared.lock();
+                if a.outputs.ocxo_en || matches!(a.seq.state, stratumzero_core::power::State::GpsOn) {
+                    a.diag_ocxo_off = true;
+                    break;
+                }
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        log::warn!("diag: OCXO toggle test, {p} s phases (SZ_DIAG_TOGGLE)");
+        let _ = toggle_start(shared, format!("{{\"period_s\":{p}}}").as_bytes());
+    });
+}

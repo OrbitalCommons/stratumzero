@@ -178,6 +178,10 @@ pub fn api(nvs: Option<Nvs>, shared: Arc<Shared>) -> stratumzero_services::http:
             ("POST", "/api/diag/ocxo_poweron") => Some(crate::diag::poweron_start(shared.clone(), body)),
             #[cfg(not(feature = "sim"))]
             ("GET", "/api/diag/ocxo_poweron") => Some(crate::diag::poweron_report()),
+            #[cfg(not(feature = "sim"))]
+            ("POST", "/api/diag/ocxo_toggle") => Some(crate::diag::toggle_start(shared.clone(), body)),
+            #[cfg(not(feature = "sim"))]
+            ("GET", "/api/diag/ocxo_toggle") => Some(crate::diag::toggle_report()),
             ("DELETE", "/api/coredump") => json(200, serde_json::json!({ "erased": crate::coredump::erase() })),
             ("GET", "/api/wifi") => {
                 let c = creds(&nvs);

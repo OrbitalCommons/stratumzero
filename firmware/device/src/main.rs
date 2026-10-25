@@ -136,6 +136,8 @@ fn main() {
         diag::autostart(shared.clone());
         #[cfg(not(feature = "sim"))]
         diag::autostart_poweron(shared.clone());
+        #[cfg(not(feature = "sim"))]
+        diag::autostart_toggle(shared.clone());
         // accept thread only accepts and hands off (or writes a short 503)
         spawn(c"http", 4 * 1024, move || {
             // 2 pool workers, stacks allocated here at boot (see http::serve)

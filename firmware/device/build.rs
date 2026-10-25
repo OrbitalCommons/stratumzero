@@ -63,4 +63,5 @@ fn main() {
     println!("cargo:rerun-if-env-changed=SZ_OCXO_TIMEOUT_MS");
     println!("cargo:rerun-if-env-changed=SZ_DIAG_AUTOCYCLE");
     println!("cargo:rerun-if-env-changed=SZ_DIAG_AUTOPOWERON");
+    println!("cargo:rerun-if-env-changed=SZ_DIAG_TOGGLE");
 }
