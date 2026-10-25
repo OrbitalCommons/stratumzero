@@ -425,6 +425,9 @@ pub fn poweron_chunk(path: &str) -> Option<Response> {
 /// (send that during an OCXO-off phase). `GET /api/diag/ocxo_toggle` returns per-phase
 /// totals.
 static TOGGLE_RUN: AtomicBool = AtomicBool::new(false);
+/// The device-side pinger can be paused (`"ping":false`): it turned out to *mask* the
+/// OCXO problem (continuous traffic kept the link usable), so A/B it against no pinging.
+static TOGGLE_PING: AtomicBool = AtomicBool::new(true);
 const PING_HIST: usize = 64;
 
 #[derive(Clone, Copy, Default)]
@@ -473,6 +476,12 @@ fn window_stats(st: &ToggleState, window_ms: u32) -> (u32, Option<u16>, usize) {
 
 pub fn toggle_start(shared: Arc<Shared>, body: &[u8]) -> Response {
     let v: serde_json::Value = serde_json::from_slice(body).unwrap_or_default();
+    if let Some(p) = v.get("ping").and_then(|x| x.as_bool()) {
+        TOGGLE_PING.store(p, Ordering::SeqCst);
+        if TOGGLE_RUN.load(Ordering::SeqCst) {
+            return json(202, serde_json::json!({"ok": true, "ping": p}));
+        }
+    }
     if v.get("stop").and_then(|x| x.as_bool()) == Some(true) {
         TOGGLE_RUN.store(false, Ordering::SeqCst);
         return json(202, serde_json::json!({"ok": true, "stopping": true}));
@@ -497,6 +506,10 @@ pub fn toggle_start(shared: Arc<Shared>, body: &[u8]) -> Response {
         }
         let Some(gw) = gw else { return };
         while TOGGLE_RUN.load(Ordering::SeqCst) {
+            if !TOGGLE_PING.load(Ordering::SeqCst) {
+                std::thread::sleep(Duration::from_millis(200));
+                continue;
+            }
             let conf = esp_idf_svc::ping::Configuration { count: 20, interval: Duration::from_millis(100), timeout: Duration::from_millis(200), data_size: 32, tos: 0 };
             let mut p = esp_idf_svc::ping::EspPing::default();
             let _ = p.ping_details(gw, &conf, |_, reply| {
@@ -590,7 +603,7 @@ pub fn toggle_report() -> Response {
     json(
         200,
         serde_json::json!({
-            "running": TOGGLE_RUN.load(Ordering::SeqCst), "period_s": st.period_s, "phase_on": st.phase_on, "phases": st.phases,
+            "running": TOGGLE_RUN.load(Ordering::SeqCst), "ping": TOGGLE_PING.load(Ordering::SeqCst), "period_s": st.period_s, "phase_on": st.phase_on, "phases": st.phases,
             "ocxo_off": {"sent": st.sent[0], "ok": st.ok[0], "success_pct": pct(0)},
             "ocxo_on": {"sent": st.sent[1], "ok": st.ok[1], "success_pct": pct(1)},
             "last_3s": {"n": w_n, "success_pct": w_pct, "median_rtt_ms": w_med},
