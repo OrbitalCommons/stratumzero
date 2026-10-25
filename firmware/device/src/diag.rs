@@ -571,7 +571,16 @@ pub fn toggle_start(shared: Arc<Shared>, body: &[u8]) -> Response {
                 (st.phase_on, left, bar, b)
             };
             let mut a_line = LogLine::new();
-            let _ = write!(a_line, "OCXO {}  {:>2}s TEST", if phase_on { "ON " } else { "off" }, left_s);
+            {
+                // show what the rail is really doing: an "ON" phase only powers the OCXO
+                // if the sequencer has reached its OCXO step (an early run looked "clean"
+                // because it hadn't), and the heater current confirms it is drawing
+                let a = s.lock();
+                let en = a.outputs.ocxo_en;
+                let amps = a.current_a.unwrap_or(0.0);
+                let flag = if phase_on && !en { " seq!" } else { "" };
+                let _ = write!(a_line, "OCXO {} {:>2}s {:.2}A{}", if phase_on { "ON " } else { "off" }, left_s, amps, flag);
+            }
             {
                 let mut a = s.lock();
                 a.diag_ocxo_off = !phase_on;
