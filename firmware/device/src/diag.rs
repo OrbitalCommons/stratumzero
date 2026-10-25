@@ -416,9 +416,8 @@ pub fn poweron_chunk(path: &str) -> Option<Response> {
 /// Endless OCXO on/off toggling with a live Wi-Fi quality readout, for trying decoupling
 /// and shielding changes by hand (2026-10-25). The device pings its own gateway about
 /// every 100 ms; the OLED shows the phase, a countdown and the success rate / median RTT
-/// over the last 3 s, and the LED array shows the success rate as a 16-column bar (use
-/// the bench gateware so the bar works while the OCXO is off too). RSSI is not used: it
-/// stayed flat while >95 % of packets were lost.
+/// over the last 3 s. The LED array stays blank (its current draw would confound a power /
+/// interference test). RSSI is not used: it stayed flat while >95 % of packets were lost.
 ///
 /// `SZ_DIAG_TOGGLE=<half-period s>` at build starts it at boot.
 /// `POST /api/diag/ocxo_toggle {"period_s":15}` starts it; `{"stop":true}` stops it
@@ -542,12 +541,14 @@ pub fn toggle_start(shared: Arc<Shared>, body: &[u8]) -> Response {
         use stratumzero_core::app::LogLine;
         {
             let mut a = s.lock();
-            a.display.mode = stratumzero_core::fpga::DisplayMode::Pattern;
+            // LED array off for the whole test: it draws up to ~300 mA, and power draw is
+            // itself a suspect. The readout is on the OLED only.
+            a.display.mode = stratumzero_core::fpga::DisplayMode::Blank;
             a.diag_ocxo_off = true;
         }
         while TOGGLE_RUN.load(Ordering::SeqCst) {
             let now = now_ms();
-            let (phase_on, left_s, bar, line_b) = {
+            let (phase_on, left_s, line_b) = {
                 let mut g = TOGGLE.lock().unwrap();
                 let Some(st) = g.as_mut() else { break };
                 if now.wrapping_sub(st.phase_start_ms) >= (st.period_s * 1000) as u32 {
@@ -566,9 +567,7 @@ pub fn toggle_start(shared: Arc<Shared>, body: &[u8]) -> Response {
                         let _ = write!(b, "ok {pct:>3}% rtt  ---  n{n}");
                     }
                 }
-                let lit = ((pct as usize * 16) + 50) / 100;
-                let bar: u16 = if lit == 0 { 0 } else { (0xFFFFu32 << (16 - lit.min(16))) as u16 };
-                (st.phase_on, left, bar, b)
+                (st.phase_on, left, b)
             };
             let mut a_line = LogLine::new();
             {
@@ -584,7 +583,6 @@ pub fn toggle_start(shared: Arc<Shared>, body: &[u8]) -> Response {
             {
                 let mut a = s.lock();
                 a.diag_ocxo_off = !phase_on;
-                a.display.pattern = bar;
                 a.diag_rows = Some([a_line, line_b]);
             }
             std::thread::sleep(Duration::from_millis(250));
