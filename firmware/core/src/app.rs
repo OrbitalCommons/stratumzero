@@ -295,6 +295,11 @@ pub struct App {
     pub oled_contrast_applied: Option<u8>,
     pub oled_on_applied: Option<bool>,
     last_oled_ms: u64,
+    /// UTC second shown on the OLED, so it redraws once per second, on the edge.
+    oled_shown_s: Option<i64>,
+    /// Duration of the last full OLED write (~95 ms at 100 kHz I2C); the redraw starts
+    /// early by part of this so the digits change on the second edge, not after it.
+    oled_write_us: u64,
     pub trig_in: TrigIn,
     pub trig_out: TrigOutRt,
     pub log: SeqRing<LogLine>,
@@ -370,6 +375,8 @@ impl App {
             oled_contrast_applied: None,
             oled_on_applied: None,
             last_oled_ms: 0,
+            oled_shown_s: None,
+            oled_write_us: 100_000,
             trig_in: TrigIn { enabled: true, both_edges: true },
             trig_out: TrigOutRt::default(),
             log: SeqRing::new(48),
@@ -1066,88 +1073,120 @@ impl App {
                 self.oled_contrast_applied = Some(self.display.oled_contrast);
             }
         }
-        if !self.display.oled_on || now_ms < self.last_oled_ms + 500 {
+        if !self.display.oled_on {
             return;
         }
+        // Once per second. With valid UTC, render the coming second and start the write
+        // early: the digit pages (the first 6 of 8) land centred on the second edge.
+        let at_us = hal.now_us() + self.oled_write_us * 3 / 8;
+        let shown = self.time_now(at_us).and_then(|t| t.utc).map(|u| u.unix_ns.div_euclid(NS_PER_S));
+        match shown {
+            Some(s) if self.oled_shown_s == Some(s) => return,
+            None if now_ms < self.last_oled_ms + 1_000 => return,
+            _ => {}
+        }
         self.last_oled_ms = now_ms;
-        let fb = self.render_oled(hal.now_us());
+        self.oled_shown_s = shown;
+        let fb = self.render_oled(at_us);
+        let t0 = hal.now_us();
         if !fb.for_each_write(|w| hal.display_i2c_write(oled::ADDR, w).is_ok()) {
             self.oled_ready = false;
+            return;
         }
+        self.oled_write_us = hal.now_us().saturating_sub(t0).clamp(5_000, 400_000);
     }
 
+    /// 128x64 OLED: `hh:mm:ss` UTC in seven-segment digits over the top 48 rows, and two
+    /// text rows below that rotate through the other readouts every 3 s. A fault pins row
+    /// 6 (inverted) and row 7 then rotates one line at a time.
     pub fn render_oled(&self, now_us: u64) -> Framebuffer {
         use core::fmt::Write as _;
-        // Every row is formatted into one fixed LogLine on the stack: no heap per refresh
-        // (this runs every 500 ms; it used ~10 format! Strings plus a to_uppercase copy).
-        fn row(fb: &mut Framebuffer, r: usize, args: core::fmt::Arguments<'_>) {
-            let mut l = LogLine::new();
-            let _ = l.write_fmt(args);
-            fb.text(0, r, l.as_str());
-        }
+        // Every line is formatted into a fixed LogLine on the stack: no heap per refresh.
         let mut fb = Framebuffer::default();
         let tn = self.time_now(now_us);
         let st = self.seq.state;
-        match (st, tn.and_then(|t| t.utc.map(|u| (t, u)))) {
-            (State::Run | State::TimeAcquire, Some((t, u))) => {
+        let valid = matches!(st, State::Run | State::TimeAcquire);
+        let utc = tn.and_then(|t| t.utc.map(|u| (t, u))).filter(|_| valid);
+        fb.big_clock(utc.map(|(_, u)| {
+            let c = gpstime::civil(u);
+            (c.hour, c.min, c.sec)
+        }));
+
+        let mut lines: [LogLine; 8] = core::array::from_fn(|_| LogLine::new());
+        let mut n = 0;
+        let mut push = |args: core::fmt::Arguments<'_>| {
+            let _ = lines[n].write_fmt(args);
+            n += 1;
+        };
+        match (st, utc) {
+            (_, Some((t, u))) => {
                 let c = gpstime::civil(u);
-                row(&mut fb, 0, format_args!("{:04}-{:02}-{:02} {:02}:{:02}:{:02}", c.year, c.month, c.day, c.hour, c.min, c.sec));
                 let lbl = match t.lock {
                     Lock::Holdover => "HOLDOVER",
                     _ if st == State::Run => "UTC",
                     _ => "ACQUIRING",
                 };
+                push(format_args!("{:04}-{:02}-{:02} UTC", c.year, c.month, c.day));
                 // fixed-width label and value (21 OLED columns): "ACQUIRING +-123.45 us"
-                row(&mut fb, 1, format_args!("{lbl:<9} +-{}", gpstime::FixedDur(t.uncertainty_ns)));
+                push(format_args!("{lbl:<9} +-{}", gpstime::FixedDur(t.uncertainty_ns)));
             }
-            (State::OcxoWarming, _) => fb.text(0, 0, "WARMING"),
-            (State::TimeAcquire, None) => fb.text(0, 0, "ACQUIRING"),
-            _ => fb.text(0, 0, "NO VALID TIME"),
+            (State::OcxoWarming, None) => push(format_args!("WARMING")),
+            (State::TimeAcquire, None) => push(format_args!("ACQUIRING")),
+            _ => push(format_args!("NO VALID TIME")),
         }
         {
             let mut l = LogLine::new();
             let _ = write!(l, "{}{:?}", if self.cfg.bench { "BENCH " } else { "" }, st);
             l.make_ascii_uppercase();
-            fb.text(0, 2, l.as_str());
-        }
-        if let Some(f) = self.seq.fault {
-            row(&mut fb, 2, format_args!("FAULT {f:?}"));
-            fb.invert_row(2);
+            push(format_args!("{}", l.as_str()));
         }
         let ocxo = if self.fpga.status.ocxo_ok { if st == State::OcxoWarming { "WARM" } else { "OCXO" } } else { "----" };
         match self.gps.pvt {
-            Some(p) => row(&mut fb, 3, format_args!("GPS {}D {}sv {ocxo}", p.fix_type, p.num_sv)),
-            None => row(&mut fb, 3, format_args!("GPS -- {ocxo}")),
+            Some(p) => push(format_args!("GPS {}D {}sv {ocxo}", p.fix_type, p.num_sv)),
+            None => push(format_args!("GPS -- {ocxo}")),
         }
-        // borrow, don't clone: this runs every 500 ms and the ring holds ~100 records
-        if let Some((_, e)) = self.events.iter().rev().find(|(_, e)| e.kind == EventKind::TrigRise) {
-            match e.gps_ns {
-                Some(g) => row(&mut fb, 4, format_args!("IN #{} +{:.6}s", e.fpga_seq, g.rem_euclid(NS_PER_S) as f64 / 1e9)),
-                None => row(&mut fb, 4, format_args!("IN #{} rel", e.fpga_seq)),
-            }
+        // borrow, don't clone: the ring holds ~100 records
+        match self.events.iter().rev().find(|(_, e)| e.kind == EventKind::TrigRise) {
+            Some((_, e)) => match e.gps_ns {
+                Some(g) => push(format_args!("IN #{} +{:.6}s", e.fpga_seq, g.rem_euclid(NS_PER_S) as f64 / 1e9)),
+                None => push(format_args!("IN #{} rel", e.fpga_seq)),
+            },
+            None => push(format_args!("IN --")),
         }
-        {
-            let mut l = LogLine::new();
-            let _ = match self.pd_status {
-                Some(s) => write!(l, "{}V/{:.1}A", s.voltage_mv / 1000, s.current_ma as f64 / 1000.0),
-                None => write!(l, "PD ?"),
-            };
-            if let Some(a) = self.current_a {
-                let _ = write!(l, " sw {a:.2}A");
-            }
-            fb.text(0, 5, l.as_str());
+        match (self.pd_status, self.current_a) {
+            (Some(s), Some(a)) => push(format_args!("{}V/{:.1}A sw {a:.2}A", s.voltage_mv / 1000, s.current_ma as f64 / 1000.0)),
+            (Some(s), None) => push(format_args!("{}V/{:.1}A", s.voltage_mv / 1000, s.current_ma as f64 / 1000.0)),
+            (None, Some(a)) => push(format_args!("PD ? sw {a:.2}A")),
+            (None, None) => push(format_args!("PD ?")),
         }
+        if !self.net_line.is_empty() {
+            push(format_args!("{}", self.net_line));
+        }
+        if let Some(b) = self.seq.blocked {
+            push(format_args!("{b}"));
+        } else if self.cfg.simulated {
+            push(format_args!("SIMULATED HARDWARE"));
+        }
+
         if let Some([a, b]) = &self.diag_rows {
             fb.text(0, 6, a.as_str());
             fb.text(0, 7, b.as_str());
             fb.invert_row(6);
             return fb;
         }
-        fb.text(0, 6, &self.net_line);
-        if let Some(b) = self.seq.blocked {
-            fb.text(0, 7, b);
-        } else if self.cfg.simulated {
-            fb.text(0, 7, "SIMULATED HARDWARE");
+        let step = (now_us.saturating_sub(self.boot_us) / 3_000_000) as usize;
+        if let Some(f) = self.seq.fault {
+            let mut l = LogLine::new();
+            let _ = write!(l, "FAULT {f:?}");
+            fb.text(0, 6, l.as_str());
+            fb.invert_row(6);
+            fb.text(0, 7, lines[step % n].as_str());
+        } else {
+            let k = 2 * (step % n.div_ceil(2));
+            fb.text(0, 6, lines[k].as_str());
+            if k + 1 < n {
+                fb.text(0, 7, lines[k + 1].as_str());
+            }
         }
         fb
     }

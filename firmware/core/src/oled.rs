@@ -63,6 +63,55 @@ impl Framebuffer {
         }
     }
 
+    /// Light every pixel in the rectangle (clipped to the panel).
+    pub fn fill_rect(&mut self, x: usize, y: usize, w: usize, h: usize) {
+        for yy in y..(y + h).min(PAGES * 8) {
+            let bit = 1u8 << (yy % 8);
+            for xx in x..(x + w).min(WIDTH) {
+                self.buf[(yy / 8) * WIDTH + xx] |= bit;
+            }
+        }
+    }
+
+    /// One seven-segment digit in a `w` x `h` cell with `t`-pixel strokes; `None` draws a dash.
+    pub fn seg_digit(&mut self, x: usize, y: usize, w: usize, h: usize, t: usize, d: Option<u8>) {
+        // segment bits: a top, b upper right, c lower right, d bottom, e lower left, f upper left, g middle
+        const SEGS: [u8; 10] = [0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F];
+        let s = d.map_or(0x40, |d| SEGS[d as usize % 10]);
+        let mid = y + (h - t) / 2;
+        let (upper, lower) = (mid + t - y, y + h - mid);
+        let on = |b: u8| s & (1 << b) != 0;
+        if on(0) { self.fill_rect(x, y, w, t) }
+        if on(1) { self.fill_rect(x + w - t, y, t, upper) }
+        if on(2) { self.fill_rect(x + w - t, mid, t, lower) }
+        if on(3) { self.fill_rect(x, y + h - t, w, t) }
+        if on(4) { self.fill_rect(x, mid, t, lower) }
+        if on(5) { self.fill_rect(x, y, t, upper) }
+        if on(6) { self.fill_rect(x, mid, w, t) }
+    }
+
+    /// `hh:mm:ss` across the full width on pages 0..6 (the top 48 rows); `None` draws dashes.
+    pub fn big_clock(&mut self, hms: Option<(u32, u32, u32)>) {
+        // 3 x (17 + 2 + 17) digit pairs + 2 x 10 colon cells = 128 px; 46 px tall, 4 px strokes
+        const DW: usize = 17;
+        const H: usize = 46;
+        const T: usize = 4;
+        let digits = hms.map(|(h, m, s)| [h / 10, h % 10, m / 10, m % 10, s / 10, s % 10]);
+        let mut x = 0;
+        for pair in 0..3 {
+            for k in 0..2 {
+                self.seg_digit(x, 0, DW, H, T, digits.map(|d| d[pair * 2 + k] as u8));
+                x += DW + 2;
+            }
+            x -= 2;
+            if pair < 2 {
+                self.fill_rect(x + 3, H / 3 - 2, T, T);
+                self.fill_rect(x + 3, 2 * H / 3 - 1, T, T);
+                x += 10;
+            }
+        }
+    }
+
     /// Invert a text row (used for the status banner).
     pub fn invert_row(&mut self, row: usize) {
         for b in &mut self.buf[row * WIDTH..(row + 1) * WIDTH] {
