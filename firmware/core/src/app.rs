@@ -1107,6 +1107,9 @@ impl App {
         let st = self.seq.state;
         let valid = matches!(st, State::Run | State::TimeAcquire);
         let utc = tn.and_then(|t| t.utc.map(|u| (t, u))).filter(|_| valid);
+        let warming = self.seq.fault.is_none()
+            && (matches!(st, State::WaitPower | State::FpgaSafe | State::PowerAuthorized | State::LoadOn | State::GpsOn | State::OcxoWarming)
+                || (st == State::TimeAcquire && utc.is_none()));
         fb.big_clock(utc.map(|(_, u)| {
             let c = gpstime::civil(u);
             (c.hour, c.min, c.sec)
@@ -1130,17 +1133,17 @@ impl App {
                 // fixed-width label and value (21 OLED columns): "ACQUIRING +-123.45 us"
                 push(format_args!("{lbl:<9} +-{}", gpstime::FixedDur(t.uncertainty_ns)));
             }
-            (State::OcxoWarming, None) => push(format_args!("WARMING")),
-            (State::TimeAcquire, None) => push(format_args!("ACQUIRING")),
+            // start-up: one pinned "WARMING UP" row (below) instead of state and blocked notices
+            _ if warming => {}
             _ => push(format_args!("NO VALID TIME")),
         }
-        {
+        if !warming {
             let mut l = LogLine::new();
             let _ = write!(l, "{}{:?}", if self.cfg.bench { "BENCH " } else { "" }, st);
             l.make_ascii_uppercase();
             push(format_args!("{}", l.as_str()));
         }
-        let ocxo = if self.fpga.status.ocxo_ok { if st == State::OcxoWarming { "WARM" } else { "OCXO" } } else { "----" };
+        let ocxo = if self.fpga.status.ocxo_ok { "OCXO" } else { "----" };
         match self.gps.pvt {
             Some(p) => push(format_args!("GPS {}D {}sv {ocxo}", p.fix_type, p.num_sv)),
             None => push(format_args!("GPS -- {ocxo}")),
@@ -1162,7 +1165,7 @@ impl App {
         if !self.net_line.is_empty() {
             push(format_args!("{}", self.net_line));
         }
-        if let Some(b) = self.seq.blocked {
+        if let Some(b) = self.seq.blocked.filter(|b| !(warming && *b == "OCXO warming")) {
             push(format_args!("{b}"));
         } else if self.cfg.simulated {
             push(format_args!("SIMULATED HARDWARE"));
@@ -1180,6 +1183,19 @@ impl App {
             let _ = write!(l, "FAULT {f:?}");
             fb.text(0, 6, l.as_str());
             fb.invert_row(6);
+            fb.text(0, 7, lines[step % n].as_str());
+        } else if warming {
+            // ETA: the rest of the fixed OCXO warm-up (all of it before the clock starts);
+            // none once warm and waiting for GPS time
+            let mut l = LogLine::new();
+            let _ = write!(l, "WARMING UP");
+            if st != State::TimeAcquire {
+                let now_ms = now_us / 1000;
+                let left_ms = self.seq.warmup_started_ms.map_or(self.seq.cfg.ocxo_warmup_ms, |t0| self.seq.cfg.ocxo_warmup_ms.saturating_sub(now_ms.saturating_sub(t0)));
+                let left_s = left_ms.div_ceil(1000);
+                let _ = write!(l, "  ETA {}:{:02}", left_s / 60, left_s % 60);
+            }
+            fb.text(0, 6, l.as_str());
             fb.text(0, 7, lines[step % n].as_str());
         } else {
             let k = 2 * (step % n.div_ceil(2));
