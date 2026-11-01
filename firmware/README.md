@@ -469,7 +469,7 @@ the session again a second after stopping to collect the refined values.
 | `POST /api/power {"action":"clear_fault"\|"shutdown"\|"start"}` | latched fault reset; ordered shutdown (before OTA / reconfiguration); restart sequencing |
 | `GET /api/log` | last log lines and state transitions |
 | `GET /api/oled` | ASCII render of the OLED frame (text/plain) |
-| `GET /api/wifi`, `POST /api/wifi {"ssid":"..","password":".."}`, `POST /api/wifi {"clear":true}` | provisioning (device only; reboots after the shutdown sequence) |
+| `GET /api/wifi`, `POST /api/wifi {"ssid":"..","password":".."}`, `{"remove":".."}`, `{"clear":true}` | saved networks, up to 4: add (or update a password), remove one, forget all. Each connect joins the strongest saved network in range. Reboots to apply only when not already on a station network; `"reboot":true/false` overrides (device only) |
 | `GET /api/system` | heap free/min/largest block, NTP counters, chip, CPU MHz, last reset reason (device only) |
 | `GET /api/ota`, `POST /api/ota` (raw app image body) | OTA: running/boot/last-invalid slots; stream `build/stratumzero-esp32s2-app.bin` into the inactive slot, verify, reboot (device only; `scripts/ota.sh HOST`) |
 | `GET /api/coredump`, `GET /api/coredump/<n>`, `DELETE /api/coredump` | last panic's ELF core dump: presence/size, 2 KB chunk n as hex, erase (device only; decode with `esp-coredump info_corefile --core-format raw`) |

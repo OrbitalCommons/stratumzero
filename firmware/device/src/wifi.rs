@@ -1,8 +1,13 @@
-//! Wi-Fi: station mode with credentials from NVS (or build-time defaults
-//! `SZ_WIFI_SSID` / `SZ_WIFI_PASS`), falling back to an access point
+//! Wi-Fi: station mode on one of up to [`MAX_NETS`] saved networks (NVS, plus the
+//! build-time default `SZ_WIFI_SSID` / `SZ_WIFI_PASS`), falling back to an access point
 //! `StratumZero-xxxxxx` (WPA2, password `SZ_AP_PASS` or "stratumzero") that serves
-//! the same UI. Provisioning: `POST /api/wifi {"ssid":..,"password":..}`
-//! stores credentials and reboots; `POST /api/wifi {"clear":true}` forgets them.
+//! the same UI. Each (re)connect scans and tries the saved networks in range strongest
+//! first, then any not seen (hidden SSIDs) once each.
+//!
+//! Provisioning: `POST /api/wifi {"ssid":..,"password":..}` adds a network (or updates
+//! the password of one already saved); `{"remove":"<ssid>"}` forgets one and
+//! `{"clear":true}` forgets all. The device reboots to apply only when it isn't
+//! already on a station network (`"reboot":true|false` overrides).
 //!
 //! Power budget: the radio runs from raw VBUS, outside the eFuse monitor.
 //! TX power is full (19.5 dBm) from boot: a ~310 mA TX peak fits default USB
@@ -18,6 +23,7 @@ use esp_idf_svc::sys::{esp_restart, esp_wifi_set_max_tx_power, esp_wifi_set_ps, 
 use esp_idf_svc::wifi::{AccessPointConfiguration, AuthMethod, BlockingWifi, ClientConfiguration, Configuration, EspWifi};
 use stratumzero_core::api::Response;
 use stratumzero_services::Shared;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -31,17 +37,81 @@ pub fn open_nvs(part: EspDefaultNvsPartition) -> Option<Nvs> {
     EspNvs::new(part, NVS_NS, true).ok().map(|n| Arc::new(Mutex::new(n)))
 }
 
-fn creds(nvs: &Option<Nvs>) -> Option<(String, String)> {
+/// Saved networks; NVS keys `ssid0..` / `pass0..`.
+pub const MAX_NETS: usize = 4;
+/// On a station network now (the API then adds networks without a reboot).
+static STA_UP: AtomicBool = AtomicBool::new(false);
+
+type Net = (String, String);
+
+/// Saved networks in slot order. Includes the single `ssid`/`pass` pair that firmware
+/// before the multi-network change stored (migrated to slots on the next write) and the
+/// build-time default.
+fn nets(nvs: &Option<Nvs>) -> Vec<Net> {
+    let mut out: Vec<Net> = Vec::new();
+    let mut add = |s: &str, p: &str| {
+        if !s.is_empty() && !out.iter().any(|(x, _)| x == s) {
+            out.push((s.to_string(), p.to_string()));
+        }
+    };
     if let Some(n) = nvs {
         let n = n.lock().unwrap();
         let (mut a, mut b) = ([0u8; 64], [0u8; 96]);
+        for i in 0..MAX_NETS {
+            if let (Ok(Some(s)), Ok(p)) = (n.get_str(&format!("ssid{i}"), &mut a), n.get_str(&format!("pass{i}"), &mut b)) {
+                add(s, p.unwrap_or(""));
+            }
+        }
         if let (Ok(Some(s)), Ok(p)) = (n.get_str("ssid", &mut a), n.get_str("pass", &mut b)) {
-            if !s.is_empty() {
-                return Some((s.to_string(), p.unwrap_or("").to_string()));
+            add(s, p.unwrap_or(""));
+        }
+    }
+    if let Some(s) = option_env!("SZ_WIFI_SSID") {
+        add(s, option_env!("SZ_WIFI_PASS").unwrap_or(""));
+    }
+    out
+}
+
+/// Write `list` to the slots and drop the legacy single-network keys.
+fn save(n: &EspNvs<NvsDefault>, list: &[Net]) -> bool {
+    let mut ok = true;
+    for i in 0..MAX_NETS {
+        let (k, kp) = (format!("ssid{i}"), format!("pass{i}"));
+        match list.get(i) {
+            Some((s, p)) => ok &= n.set_str(&k, s).is_ok() && n.set_str(&kp, p).is_ok(),
+            None => {
+                let _ = n.remove(&k);
+                let _ = n.remove(&kp);
             }
         }
     }
-    option_env!("SZ_WIFI_SSID").filter(|s| !s.is_empty()).map(|s| (s.to_string(), option_env!("SZ_WIFI_PASS").unwrap_or("").to_string()))
+    let _ = n.remove("ssid");
+    let _ = n.remove("pass");
+    ok
+}
+
+/// Indices into `list` in try order, with whether each was seen: networks in range
+/// strongest first, then the rest (hidden, or out of range). A failed scan keeps slot order.
+fn rank(wifi: &mut Wifi, list: &[Net]) -> Vec<(usize, bool)> {
+    let mut seen: Vec<(usize, i8)> = Vec::new();
+    match wifi.scan_n::<16>() {
+        Ok((aps, total)) => {
+            log::info!("wifi scan: {total} access points");
+            for ap in &aps {
+                if let Some(i) = list.iter().position(|(s, _)| s.as_str() == ap.ssid.as_str()) {
+                    match seen.iter_mut().find(|(j, _)| *j == i) {
+                        Some((_, r)) => *r = (*r).max(ap.signal_strength),
+                        None => seen.push((i, ap.signal_strength)),
+                    }
+                }
+            }
+        }
+        Err(e) => log::warn!("wifi scan: {e:?}"),
+    }
+    seen.sort_by_key(|&(_, r)| core::cmp::Reverse(r));
+    let mut order: Vec<(usize, bool)> = seen.iter().map(|&(i, _)| (i, true)).collect();
+    order.extend((0..list.len()).filter(|i| !seen.iter().any(|(j, _)| j == i)).map(|i| (i, false)));
+    order
 }
 
 fn mac_suffix() -> String {
@@ -86,43 +156,55 @@ pub fn run(mut wifi: Wifi, nvs: Option<Nvs>, shared: Arc<Shared>) {
         std::thread::sleep(Duration::from_secs(d));
     }
     'outer: loop {
-        if let Some((ssid, pass)) = creds(&nvs) {
-            let conf = ClientConfiguration {
-                ssid: ssid.as_str().try_into().unwrap_or_default(),
-                password: pass.as_str().try_into().unwrap_or_default(),
-                auth_method: if pass.is_empty() { AuthMethod::None } else { AuthMethod::WPA2Personal },
-                ..Default::default()
-            };
-            set_line(format!("STA {ssid} connecting"));
-            let ok = wifi.set_configuration(&Configuration::Client(conf)).is_ok() && wifi.start().is_ok() && {
+        STA_UP.store(false, Ordering::Relaxed);
+        let list = nets(&nvs);
+        if !list.is_empty() {
+            set_line("STA scanning".into());
+            let started = wifi.set_configuration(&Configuration::Client(ClientConfiguration::default())).is_ok() && wifi.start().is_ok();
+            if started {
                 radio_full_power();
-                let mut ok = false;
-                for attempt in 1..=3 {
-                    if wifi.connect().is_ok() && wifi.wait_netif_up().is_ok() {
-                        ok = true;
-                        break;
+                for (i, visible) in rank(&mut wifi, &list) {
+                    let (ssid, pass) = &list[i];
+                    let conf = ClientConfiguration {
+                        ssid: ssid.as_str().try_into().unwrap_or_default(),
+                        password: pass.as_str().try_into().unwrap_or_default(),
+                        auth_method: if pass.is_empty() { AuthMethod::None } else { AuthMethod::WPA2Personal },
+                        ..Default::default()
+                    };
+                    set_line(format!("STA {ssid} connecting"));
+                    if wifi.set_configuration(&Configuration::Client(conf)).is_err() {
+                        continue;
                     }
-                    log::warn!("wifi connect attempt {attempt} failed");
-                    std::thread::sleep(Duration::from_secs(2));
-                }
-                ok
-            };
-            if ok {
-                let ip = wifi.wifi().sta_netif().get_ip_info().map(|i| i.ip.to_string()).unwrap_or_default();
-                set_line(format!("IP {ip}"));
-                crate::ota::mark_valid();
-                loop {
-                    std::thread::sleep(Duration::from_secs(2));
-                    if !wifi.is_connected().unwrap_or(false) {
-                        set_line(format!("STA {ssid} lost, reconnecting"));
+                    let mut ok = false;
+                    for attempt in 1..=(if visible { 3 } else { 1 }) {
+                        if wifi.connect().is_ok() && wifi.wait_netif_up().is_ok() {
+                            ok = true;
+                            break;
+                        }
+                        log::warn!("wifi {ssid}: connect attempt {attempt} failed");
                         let _ = wifi.disconnect();
-                        let _ = wifi.stop();
-                        continue 'outer;
+                        std::thread::sleep(Duration::from_secs(2));
+                    }
+                    if !ok {
+                        continue;
+                    }
+                    let ip = wifi.wifi().sta_netif().get_ip_info().map(|i| i.ip.to_string()).unwrap_or_default();
+                    set_line(format!("IP {ip}"));
+                    STA_UP.store(true, Ordering::Relaxed);
+                    crate::ota::mark_valid();
+                    loop {
+                        std::thread::sleep(Duration::from_secs(2));
+                        if !wifi.is_connected().unwrap_or(false) {
+                            set_line(format!("STA {ssid} lost, reconnecting"));
+                            let _ = wifi.disconnect();
+                            let _ = wifi.stop();
+                            continue 'outer;
+                        }
                     }
                 }
             }
             let _ = wifi.stop();
-            log::warn!("station mode failed; starting fallback AP");
+            log::warn!("station mode failed on all {} saved networks; starting fallback AP", list.len());
         }
         // fallback access point
         let ssid = format!("StratumZero-{}", mac_suffix());
@@ -136,8 +218,8 @@ pub fn run(mut wifi: Wifi, nvs: Option<Nvs>, shared: Arc<Shared>) {
             crate::ota::mark_valid();
             loop {
                 std::thread::sleep(Duration::from_secs(60));
-                // periodically retry the station if credentials exist
-                if creds(&nvs).is_some() {
+                // periodically retry the station if any network is saved
+                if !nets(&nvs).is_empty() {
                     let _ = wifi.stop();
                     continue 'outer;
                 }
@@ -184,29 +266,55 @@ pub fn api(nvs: Option<Nvs>, shared: Arc<Shared>) -> stratumzero_services::http:
             ("GET", "/api/diag/ocxo_toggle") => Some(crate::diag::toggle_report()),
             ("DELETE", "/api/coredump") => json(200, serde_json::json!({ "erased": crate::coredump::erase() })),
             ("GET", "/api/wifi") => {
-                let c = creds(&nvs);
-                json(200, serde_json::json!({ "configured": c.is_some(), "ssid": c.map(|c| c.0) }))
+                let list = nets(&nvs);
+                let current = STA_UP.load(Ordering::Relaxed).then(|| shared.lock().net_line.clone());
+                json(200, serde_json::json!({
+                    "configured": !list.is_empty(),
+                    "networks": list.iter().map(|(s, _)| s.as_str()).collect::<Vec<_>>(),
+                    "max": MAX_NETS,
+                    "station_up": current.is_some(),
+                    "network": current,
+                }))
             }
             ("POST", "/api/wifi") => {
                 let v: serde_json::Value = serde_json::from_slice(body).unwrap_or_default();
                 let Some(n) = &nvs else { return json(500, serde_json::json!({"error": "NVS unavailable"})) };
-                let n = n.lock().unwrap();
+                let mut list = nets(&nvs);
                 if v.get("clear").and_then(|c| c.as_bool()) == Some(true) {
-                    let _ = n.remove("ssid");
-                    let _ = n.remove("pass");
+                    list.clear();
+                } else if let Some(r) = v.get("remove").and_then(|s| s.as_str()) {
+                    let before = list.len();
+                    list.retain(|(s, _)| s != r);
+                    if list.len() == before {
+                        return json(404, serde_json::json!({"error": "no such saved network"}));
+                    }
                 } else {
                     let ssid = v.get("ssid").and_then(|s| s.as_str()).unwrap_or("");
                     let pass = v.get("password").and_then(|s| s.as_str()).unwrap_or("");
                     if ssid.is_empty() || ssid.len() > 32 || pass.len() > 63 || (!pass.is_empty() && pass.len() < 8) {
                         return json(400, serde_json::json!({"error": "ssid 1-32 chars, password empty or 8-63 chars"}));
                     }
-                    if n.set_str("ssid", ssid).is_err() || n.set_str("pass", pass).is_err() {
-                        return json(500, serde_json::json!({"error": "NVS write failed"}));
+                    match list.iter().position(|(s, _)| s == ssid) {
+                        Some(i) => list[i].1 = pass.to_string(),
+                        None if list.len() >= MAX_NETS => {
+                            return json(409, serde_json::json!({"error": "saved network list is full; remove one first", "max": MAX_NETS}));
+                        }
+                        None => list.push((ssid.to_string(), pass.to_string())),
                     }
                 }
-                drop(n);
-                reboot_later(shared.clone());
-                json(202, serde_json::json!({"ok": true, "rebooting": true}))
+                // the build-time default is always re-added by nets(); don't store it
+                if let Some(d) = option_env!("SZ_WIFI_SSID") {
+                    list.retain(|(s, p)| !(s == d && p == option_env!("SZ_WIFI_PASS").unwrap_or("")));
+                }
+                if !save(&n.lock().unwrap(), &list) {
+                    return json(500, serde_json::json!({"error": "NVS write failed"}));
+                }
+                let reboot = v.get("reboot").and_then(|r| r.as_bool()).unwrap_or(!STA_UP.load(Ordering::Relaxed));
+                if reboot {
+                    reboot_later(shared.clone());
+                }
+                let names: Vec<&str> = list.iter().map(|(s, _)| s.as_str()).collect();
+                json(if reboot { 202 } else { 200 }, serde_json::json!({"ok": true, "networks": names, "rebooting": reboot}))
             }
             ("GET", "/api/system") => Some(system_json(&shared)),
             ("POST", "/api/system/reboot") => {
