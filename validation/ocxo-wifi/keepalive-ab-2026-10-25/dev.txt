@@ -1,0 +1,78 @@
+1792967327.53 
+1792967330.17 
+1792967332.84 
+1792967335.48 
+1792967338.09 
+1792967340.6 {"last_3s":{"median_rtt_ms":null,"n":5,"success_pct":0},"ocxo_off":{"ok":71,"sent":71,"success_pct":100.0},"ocxo_on":{"ok":0,"sent":39,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":2,"ping":true,"running":true}
+1792967341.72 {"last_3s":{"median_rtt_ms":150,"n":6,"success_pct":33},"ocxo_off":{"ok":73,"sent":74,"success_pct":98.64864864864865},"ocxo_on":{"ok":0,"sent":39,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":2,"ping":true,"running":true}
+1792967342.85 {"last_3s":{"median_rtt_ms":150,"n":12,"success_pct":75},"ocxo_off":{"ok":80,"sent":81,"success_pct":98.76543209876543},"ocxo_on":{"ok":0,"sent":39,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":2,"ping":true,"running":true}
+1792967343.97 {"last_3s":{"median_rtt_ms":150,"n":17,"success_pct":94},"ocxo_off":{"ok":87,"sent":88,"success_pct":98.86363636363636},"ocxo_on":{"ok":0,"sent":39,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":2,"ping":true,"running":true}
+1792967345.06 {"last_3s":{"median_rtt_ms":150,"n":19,"success_pct":100},"ocxo_off":{"ok":94,"sent":95,"success_pct":98.94736842105263},"ocxo_on":{"ok":0,"sent":39,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":2,"ping":true,"running":true}
+1792967346.92 {"last_3s":{"median_rtt_ms":149,"n":19,"success_pct":100},"ocxo_off":{"ok":101,"sent":102,"success_pct":99.01960784313725},"ocxo_on":{"ok":0,"sent":39,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":2,"ping":true,"running":true}
+1792967348.08 {"last_3s":{"median_rtt_ms":148,"n":15,"success_pct":93},"ocxo_off":{"ok":108,"sent":110,"success_pct":98.18181818181819},"ocxo_on":{"ok":0,"sent":39,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":2,"ping":true,"running":true}
+1792967349.2 {"last_3s":{"median_rtt_ms":147,"n":15,"success_pct":93},"ocxo_off":{"ok":115,"sent":117,"success_pct":98.2905982905983},"ocxo_on":{"ok":0,"sent":39,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":2,"ping":true,"running":true}
+1792967350.96 {"last_3s":{"median_rtt_ms":147,"n":19,"success_pct":100},"ocxo_off":{"ok":123,"sent":125,"success_pct":98.4},"ocxo_on":{"ok":0,"sent":39,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":2,"ping":true,"running":true}
+1792967352.11 {"last_3s":{"median_rtt_ms":151,"n":16,"success_pct":93},"ocxo_off":{"ok":130,"sent":133,"success_pct":97.74436090225564},"ocxo_on":{"ok":0,"sent":39,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":2,"ping":true,"running":true}
+1792967354.19 {"last_3s":{"median_rtt_ms":150,"n":17,"success_pct":94},"ocxo_off":{"ok":138,"sent":141,"success_pct":97.87234042553192},"ocxo_on":{"ok":0,"sent":39,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":2,"ping":true,"running":true}
+1792967355.35 {"last_3s":{"median_rtt_ms":149,"n":16,"success_pct":87},"ocxo_off":{"ok":146,"sent":151,"success_pct":96.6887417218543},"ocxo_on":{"ok":0,"sent":39,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":2,"ping":true,"running":true}
+1792967357.97 
+1792967360.58 
+1792967363.22 
+1792967365.85 
+1792967368.46 
+1792967371.01 {"last_3s":{"median_rtt_ms":null,"n":6,"success_pct":0},"ocxo_off":{"ok":148,"sent":153,"success_pct":96.73202614379085},"ocxo_on":{"ok":0,"sent":71,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":4,"ping":true,"running":true}
+1792967372.19 {"last_3s":{"median_rtt_ms":153,"n":8,"success_pct":50},"ocxo_off":{"ok":152,"sent":158,"success_pct":96.20253164556962},"ocxo_on":{"ok":0,"sent":71,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":4,"ping":true,"running":true}
+1792967373.35 {"last_3s":{"median_rtt_ms":150,"n":15,"success_pct":80},"ocxo_off":{"ok":160,"sent":166,"success_pct":96.3855421686747},"ocxo_on":{"ok":0,"sent":71,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":4,"ping":true,"running":true}
+1792967374.44 {"last_3s":{"median_rtt_ms":150,"n":19,"success_pct":100},"ocxo_off":{"ok":167,"sent":173,"success_pct":96.53179190751445},"ocxo_on":{"ok":0,"sent":71,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":4,"ping":true,"running":true}
+1792967375.54 {"last_3s":{"median_rtt_ms":149,"n":19,"success_pct":100},"ocxo_off":{"ok":174,"sent":180,"success_pct":96.66666666666667},"ocxo_on":{"ok":0,"sent":71,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":4,"ping":true,"running":true}
+1792967376.67 {"last_3s":{"median_rtt_ms":149,"n":19,"success_pct":100},"ocxo_off":{"ok":181,"sent":187,"success_pct":96.79144385026738},"ocxo_on":{"ok":0,"sent":71,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":4,"ping":true,"running":true}
+1792967377.79 {"last_3s":{"median_rtt_ms":149,"n":19,"success_pct":100},"ocxo_off":{"ok":188,"sent":194,"success_pct":96.90721649484536},"ocxo_on":{"ok":0,"sent":71,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":4,"ping":true,"running":true}
+1792967378.88 {"last_3s":{"median_rtt_ms":149,"n":20,"success_pct":100},"ocxo_off":{"ok":196,"sent":202,"success_pct":97.02970297029702},"ocxo_on":{"ok":0,"sent":71,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":4,"ping":true,"running":true}
+1792967380.01 {"last_3s":{"median_rtt_ms":149,"n":20,"success_pct":100},"ocxo_off":{"ok":203,"sent":209,"success_pct":97.12918660287082},"ocxo_on":{"ok":0,"sent":71,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":4,"ping":true,"running":true}
+1792967381.19 {"last_3s":{"median_rtt_ms":150,"n":19,"success_pct":100},"ocxo_off":{"ok":210,"sent":216,"success_pct":97.22222222222223},"ocxo_on":{"ok":0,"sent":71,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":4,"ping":true,"running":true}
+1792967382.35 {"last_3s":{"median_rtt_ms":151,"n":19,"success_pct":100},"ocxo_off":{"ok":217,"sent":223,"success_pct":97.30941704035874},"ocxo_on":{"ok":0,"sent":71,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":4,"ping":true,"running":true}
+1792967383.52 {"last_3s":{"median_rtt_ms":150,"n":19,"success_pct":100},"ocxo_off":{"ok":225,"sent":231,"success_pct":97.40259740259741},"ocxo_on":{"ok":0,"sent":71,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":4,"ping":true,"running":true}
+1792967384.69 {"last_3s":{"median_rtt_ms":149,"n":19,"success_pct":100},"ocxo_off":{"ok":232,"sent":238,"success_pct":97.47899159663865},"ocxo_on":{"ok":0,"sent":71,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":4,"ping":true,"running":true}
+1792967385.78 {"last_3s":{"median_rtt_ms":150,"n":19,"success_pct":100},"ocxo_off":{"ok":239,"sent":245,"success_pct":97.55102040816327},"ocxo_on":{"ok":0,"sent":71,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":4,"ping":true,"running":true}
+1792967388.38 
+1792967391.01 
+1792967393.72 
+1792967396.33 
+1792967398.99 
+1792967401.23 {"last_3s":{"median_rtt_ms":null,"n":7,"success_pct":0},"ocxo_off":{"ok":241,"sent":247,"success_pct":97.57085020242916},"ocxo_on":{"ok":0,"sent":102,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":6,"ping":true,"running":true}
+1792967402.41 {"last_3s":{"median_rtt_ms":148,"n":6,"success_pct":16},"ocxo_off":{"ok":242,"sent":249,"success_pct":97.18875502008032},"ocxo_on":{"ok":0,"sent":102,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":6,"ping":true,"running":true}
+1792967403.55 {"last_3s":{"median_rtt_ms":150,"n":11,"success_pct":72},"ocxo_off":{"ok":249,"sent":256,"success_pct":97.265625},"ocxo_on":{"ok":0,"sent":102,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":6,"ping":true,"running":true}
+1792967404.71 {"last_3s":{"median_rtt_ms":148,"n":17,"success_pct":94},"ocxo_off":{"ok":257,"sent":264,"success_pct":97.34848484848484},"ocxo_on":{"ok":0,"sent":102,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":6,"ping":true,"running":true}
+1792967405.82 {"last_3s":{"median_rtt_ms":148,"n":19,"success_pct":100},"ocxo_off":{"ok":264,"sent":271,"success_pct":97.41697416974169},"ocxo_on":{"ok":0,"sent":102,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":6,"ping":true,"running":true}
+1792967406.96 {"last_3s":{"median_rtt_ms":148,"n":19,"success_pct":100},"ocxo_off":{"ok":271,"sent":278,"success_pct":97.4820143884892},"ocxo_on":{"ok":0,"sent":102,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":6,"ping":true,"running":true}
+1792967408.07 {"last_3s":{"median_rtt_ms":148,"n":19,"success_pct":100},"ocxo_off":{"ok":278,"sent":285,"success_pct":97.54385964912281},"ocxo_on":{"ok":0,"sent":102,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":6,"ping":true,"running":true}
+1792967409.23 {"last_3s":{"median_rtt_ms":148,"n":19,"success_pct":100},"ocxo_off":{"ok":286,"sent":293,"success_pct":97.61092150170649},"ocxo_on":{"ok":0,"sent":102,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":6,"ping":true,"running":true}
+1792967411.19 {"last_3s":{"median_rtt_ms":147,"n":19,"success_pct":100},"ocxo_off":{"ok":293,"sent":300,"success_pct":97.66666666666667},"ocxo_on":{"ok":0,"sent":102,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":6,"ping":true,"running":true}
+1792967412.37 {"last_3s":{"median_rtt_ms":147,"n":17,"success_pct":88},"ocxo_off":{"ok":302,"sent":311,"success_pct":97.10610932475885},"ocxo_on":{"ok":0,"sent":102,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":6,"ping":true,"running":true}
+1792967414.37 {"last_3s":{"median_rtt_ms":147,"n":18,"success_pct":88},"ocxo_off":{"ok":310,"sent":319,"success_pct":97.17868338557994},"ocxo_on":{"ok":0,"sent":102,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":6,"ping":true,"running":true}
+1792967415.54 {"last_3s":{"median_rtt_ms":148,"n":17,"success_pct":88},"ocxo_off":{"ok":318,"sent":329,"success_pct":96.65653495440729},"ocxo_on":{"ok":0,"sent":102,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":6,"ping":true,"running":true}
+1792967418.18 
+1792967444.9 
+1792967465.27 
+1792967476.344161 PING_OFF {"ok":true,"ping":false}
+1792967476.41 {"last_3s":{"median_rtt_ms":148,"n":19,"success_pct":100},"ocxo_off":{"ok":511,"sent":523,"success_pct":97.7055449330784},"ocxo_on":{"ok":0,"sent":215,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":10,"ping":false,"running":true}
+1792967479.1 
+1792967481.68 
+1792967484.36 
+1792967487.04 
+1792967489.68 
+1792967492.13 {"last_3s":{"median_rtt_ms":null,"n":0,"success_pct":0},"ocxo_off":{"ok":513,"sent":525,"success_pct":97.71428571428571},"ocxo_on":{"ok":0,"sent":215,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":12,"ping":false,"running":true}
+1792967493.29 {"last_3s":{"median_rtt_ms":null,"n":0,"success_pct":0},"ocxo_off":{"ok":513,"sent":525,"success_pct":97.71428571428571},"ocxo_on":{"ok":0,"sent":215,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":12,"ping":false,"running":true}
+1792967494.43 {"last_3s":{"median_rtt_ms":null,"n":0,"success_pct":0},"ocxo_off":{"ok":513,"sent":525,"success_pct":97.71428571428571},"ocxo_on":{"ok":0,"sent":215,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":12,"ping":false,"running":true}
+1792967495.51 {"last_3s":{"median_rtt_ms":null,"n":0,"success_pct":0},"ocxo_off":{"ok":513,"sent":525,"success_pct":97.71428571428571},"ocxo_on":{"ok":0,"sent":215,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":12,"ping":false,"running":true}
+1792967496.67 {"last_3s":{"median_rtt_ms":null,"n":0,"success_pct":0},"ocxo_off":{"ok":513,"sent":525,"success_pct":97.71428571428571},"ocxo_on":{"ok":0,"sent":215,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":12,"ping":false,"running":true}
+1792967497.81 {"last_3s":{"median_rtt_ms":null,"n":0,"success_pct":0},"ocxo_off":{"ok":513,"sent":525,"success_pct":97.71428571428571},"ocxo_on":{"ok":0,"sent":215,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":12,"ping":false,"running":true}
+1792967498.96 {"last_3s":{"median_rtt_ms":null,"n":0,"success_pct":0},"ocxo_off":{"ok":513,"sent":525,"success_pct":97.71428571428571},"ocxo_on":{"ok":0,"sent":215,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":12,"ping":false,"running":true}
+1792967500.13 {"last_3s":{"median_rtt_ms":null,"n":0,"success_pct":0},"ocxo_off":{"ok":513,"sent":525,"success_pct":97.71428571428571},"ocxo_on":{"ok":0,"sent":215,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":12,"ping":false,"running":true}
+1792967501.29 {"last_3s":{"median_rtt_ms":null,"n":0,"success_pct":0},"ocxo_off":{"ok":513,"sent":525,"success_pct":97.71428571428571},"ocxo_on":{"ok":0,"sent":215,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":12,"ping":false,"running":true}
+1792967502.47 {"last_3s":{"median_rtt_ms":null,"n":0,"success_pct":0},"ocxo_off":{"ok":513,"sent":525,"success_pct":97.71428571428571},"ocxo_on":{"ok":0,"sent":215,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":12,"ping":false,"running":true}
+1792967503.62 {"last_3s":{"median_rtt_ms":null,"n":0,"success_pct":0},"ocxo_off":{"ok":513,"sent":525,"success_pct":97.71428571428571},"ocxo_on":{"ok":0,"sent":215,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":12,"ping":false,"running":true}
+1792967504.78 {"last_3s":{"median_rtt_ms":null,"n":0,"success_pct":0},"ocxo_off":{"ok":513,"sent":525,"success_pct":97.71428571428571},"ocxo_on":{"ok":0,"sent":215,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":12,"ping":false,"running":true}
+1792967505.94 {"last_3s":{"median_rtt_ms":null,"n":0,"success_pct":0},"ocxo_off":{"ok":513,"sent":525,"success_pct":97.71428571428571},"ocxo_on":{"ok":0,"sent":215,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":12,"ping":false,"running":true}
+1792967507.1 {"last_3s":{"median_rtt_ms":null,"n":0,"success_pct":0},"ocxo_off":{"ok":513,"sent":525,"success_pct":97.71428571428571},"ocxo_on":{"ok":0,"sent":215,"success_pct":0.0},"period_s":15,"phase_on":false,"phases":12,"ping":false,"running":true}
+1792967509.73 
