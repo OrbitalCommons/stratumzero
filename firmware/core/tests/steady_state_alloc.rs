@@ -94,3 +94,14 @@ fn log_line_allocates_nothing() {
     }
     assert_eq!(allocs() - before, 0, "LogLine formatting allocated");
 }
+
+#[test]
+fn pps_anchors_allocate_nothing() {
+    use stratumzero_core::timemodel::TimeModel;
+    let mut m = TimeModel::new(10_000_000);
+    let before = allocs();
+    for k in 0..200u32 {
+        m.on_pps(k, k as u64 * 10_000_000);
+    }
+    assert_eq!(allocs() - before, 0, "TimeModel::on_pps must not allocate after construction");
+}

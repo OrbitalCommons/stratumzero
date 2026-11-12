@@ -123,8 +123,10 @@ impl TimeModel {
 
     pub fn with_config(nominal_hz: u32, cfg: Config) -> Self {
         TimeModel {
+            // sized once: growing on the 33rd PPS while HTTP held the heap aborted the
+            // firmware (OOM in on_pps, 2026-11-01)
+            anchors: VecDeque::with_capacity(cfg.window + 1),
             cfg,
-            anchors: VecDeque::new(),
             nominal_hz,
             slope: nominal_hz as f64,
             slope_sigma_ppb: 1e5,
