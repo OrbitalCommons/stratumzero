@@ -13,14 +13,16 @@ be calibrated against UTC. An ESP32-S2 provides Wi-Fi, a web interface, an
 HTTP API (time marks, events, trigger scheduling, calibration sessions) and an
 NTP server.
 
-The compute is the **gumstick** ESP32 + iCE40 module, designed in its own
-public repository: **[OrbitalCommons/gumstick](https://github.com/OrbitalCommons/gumstick)**
-([v1 module, DF40 connectors](https://github.com/OrbitalCommons/gumstick/tree/main/current-df40-connectors),
-[v1 interface control document](https://github.com/OrbitalCommons/gumstick/blob/main/current-df40-connectors/docs/ICD-v1.md),
-[programming carrier](https://github.com/OrbitalCommons/gumstick/tree/main/programming-carrier)).
-It is included here as a git submodule at `third_party/gumstick`
+The compute is the **Affogato** ESP32 + iCE40 module, designed in its own
+public repository: **[OrbitalCommons/affogato](https://github.com/OrbitalCommons/affogato)**
+([v1 module, DF40 connectors](https://github.com/OrbitalCommons/affogato/tree/main/current-df40-connectors),
+[v1 interface control document](https://github.com/OrbitalCommons/affogato/blob/main/current-df40-connectors/docs/ICD-v1.md),
+[programming carrier](https://github.com/OrbitalCommons/affogato/tree/main/programming-carrier)).
+It is included here as a git submodule at `third_party/affogato`
 (`git submodule update --init`) for the scripts that cross-check the carrier
-against the module.
+against the module. The module shares its name with
+[meawoppl/affogato](https://github.com/meawoppl/affogato), the iCE40 + ESP32 build and
+flash tool covered in `boards/stratumzero/docs/integration/affogato.md`.
 
 ## Repository map
 
@@ -35,7 +37,7 @@ against the module.
 | `tools/hardware/` | Python (KiCad `pcbnew`) scripts that generated and audit the board. |
 | [`libraries/datasheets/`](libraries/datasheets/README.md) | Datasheets cited by the design. |
 | [`docs/pcb-playbook/`](docs/pcb-playbook/README.md) | Layout preferences, review checklist and the kicadmium quality profile. |
-| `third_party/gumstick/` | Submodule: the ESP32 + iCE40 module designs. |
+| `third_party/affogato/` | Submodule: the ESP32 + iCE40 module designs. |
 
 ## Working on the board (kicadmium)
 
