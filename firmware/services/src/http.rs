@@ -35,6 +35,9 @@ pub type NameWorker = Arc<dyn Fn(Option<usize>) + Send + Sync>;
 pub struct Config {
     pub port: u16,
     pub max_connections: usize,
+    /// Accepted connections allowed to wait for a free worker before the accept loop
+    /// answers 503 (a browser fires several requests at once).
+    pub queue: usize,
     pub max_streams: usize,
     pub thread_stack: usize,
     pub extra: Option<Extra>,
@@ -44,7 +47,7 @@ pub struct Config {
 
 impl Default for Config {
     fn default() -> Self {
-        Config { port: 80, max_connections: 4, max_streams: 2, thread_stack: 16 * 1024, extra: None, upload: None, name_worker: None }
+        Config { port: 80, max_connections: 4, queue: 4, max_streams: 2, thread_stack: 16 * 1024, extra: None, upload: None, name_worker: None }
     }
 }
 
@@ -68,15 +71,16 @@ impl Drop for Guard {
 /// before the first accept, so their stacks come from the unfragmented boot-time heap
 /// and nothing per-connection ever allocates a stack. A thread-per-connection server
 /// fragmented the ESP32-S2 heap until no 12 KB block was left. Accepted connections
-/// reach the workers over a bounded channel; when every worker is busy the accept loop
-/// answers 503 itself (a few hundred bytes, no allocation beyond the response).
+/// reach the workers over a bounded channel; when every worker is busy and the queue is
+/// full the accept loop answers 503 itself (a few hundred bytes, no allocation beyond the response).
 pub fn serve(shared: Arc<Shared>, cfg: Config) -> std::io::Result<()> {
     let listener = TcpListener::bind(("0.0.0.0", cfg.port))?;
     let workers = cfg.max_connections.max(1);
-    // Bounded queue + in-flight admission: at most `workers` connections are queued or
-    // being served. (A zero-capacity rendezvous rejected bursts while a worker was idle
-    // but not yet back in recv().) INFLIGHT is released by the worker when it finishes.
-    let (tx, rx) = std::sync::mpsc::sync_channel::<TcpStream>(workers);
+    // Bounded queue + in-flight admission: at most `workers + cfg.queue` connections are
+    // queued or being served, so a burst waits for a worker instead of getting 503. (A
+    // zero-capacity rendezvous rejected bursts while a worker was idle but not yet back in
+    // recv().) INFLIGHT is released by the worker when it finishes.
+    let (tx, rx) = std::sync::mpsc::sync_channel::<TcpStream>(workers + cfg.queue);
     let rx = Arc::new(std::sync::Mutex::new(rx));
     let mut started = 0usize;
     for n in 0..workers {
@@ -116,7 +120,7 @@ pub fn serve(shared: Arc<Shared>, cfg: Config) -> std::io::Result<()> {
     if started == 0 {
         return Err(std::io::Error::other("http: no worker could be started"));
     }
-    let capacity = started;
+    let capacity = started + cfg.queue;
     log::info!("HTTP server on tcp/{} ({started}/{workers} workers, {} B stacks)", cfg.port, cfg.thread_stack);
     for stream in listener.incoming() {
         let Ok(mut stream) = stream else { continue };

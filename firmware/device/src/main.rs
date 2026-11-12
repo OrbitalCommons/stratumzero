@@ -140,10 +140,14 @@ fn main() {
         diag::autostart_toggle(shared.clone());
         // accept thread only accepts and hands off (or writes a short 503)
         spawn(c"http", 4 * 1024, move || {
-            // 2 pool workers, stacks allocated here at boot (see http::serve)
+            // 2 pool workers, stacks allocated here at boot (see http::serve). The UI's event
+            // stream holds one while the page is open; the 2-deep queue lets its overlapping
+            // fetches wait instead of getting 503. A third worker ran the heap to ~1.8 KB under
+            // load and wedged lwIP (no ping, no watchdog reset; 2026-11-01). 8 KB stacks:
+            // measured peak use is ~3.9 KB (6-way burst; OTA ~4 KB).
             const WORKER_NAMES: [&core::ffi::CStr; 4] = [c"http-w0", c"http-w1", c"http-w2", c"http-w3"];
             let name_worker: http::NameWorker = std::sync::Arc::new(|n| task_name(n.and_then(|i| WORKER_NAMES.get(i).copied())));
-            let cfg = http::Config { port: 80, max_connections: 2, max_streams: 1, thread_stack: 12 * 1024, extra: Some(extra), upload: Some(upload), name_worker: Some(name_worker) };
+            let cfg = http::Config { port: 80, max_connections: 2, queue: 2, max_streams: 1, thread_stack: 8 * 1024, extra: Some(extra), upload: Some(upload), name_worker: Some(name_worker) };
             if let Err(e) = http::serve(s, cfg) {
                 log::error!("http: {e}");
             }
