@@ -228,7 +228,7 @@ Once the board runs an OTA-capable build, update it over Wi-Fi and skip USB enti
 
 ```bash
 scripts/build_device.sh --require-bitstream    # SZ_FEATURES=bench for a board without the OCXO
-scripts/ota.sh 192.168.1.159                   # streams build/stratumzero-esp32s2-app.bin, waits for the reboot
+scripts/ota.sh <board-ip>                      # streams build/stratumzero-esp32s2-app.bin, waits for the reboot
 ```
 
 The upload must be the app image (not the merged one) and contain this firmware's

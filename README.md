@@ -69,10 +69,15 @@ silkscreen on the already-ordered beta boards.
   ball 35's IO cell, which is the GPS PPS input, so the ×8 PLL cannot be
   placed. Ticks are 100 ns; firmware reads `TICK_HZ`. Next revision: move PPS
   to ball 37, 43 or 45 (`gateware/ABI-NOTES.md`).
-- **ESP32-S2 RAM.** The firmware peaked at ~266 KB heap in the emulator (run as
-  an ESP32-S3 build; esp-emu and Espressif QEMU do not support the S2). The S2
-  has ~170 KB usable: profile with `GET /api/system` on the beta board and trim
-  buffers (`firmware/README.md`).
+- **ESP32-S2 RAM is tight.** After trimming buffers, an HTTP worker pool and
+  steady-state code that never allocates, the beta board keeps 33–37 KB of heap
+  free with the web UI open (low-water mark ~8 KB). The HTTP server has 2 workers
+  and a 2-deep queue; a third worker exhausted the heap. Watch `GET /api/system`
+  when adding endpoints (`firmware/README.md`).
+- **OCXO edges interfere with Wi-Fi.** The 10 MHz clock's harmonics reach the
+  2.4 GHz antenna. Antenna choice and placement recovered most of the loss
+  (91 % of pings with the OCXO on); next revision: filter and shield the clock
+  line (`validation/ocxo-wifi/`, issue #6).
 - **Back-power paths** at boot (GPIO43 into the unpowered GPS RXD, LED_OE_N
   pull-up into +3V3_LOGIC): scope at cold boot (`boards/stratumzero/fab/STATUS.md`).
 - **Holdover display**: the display blanks without PPS; holdover phase

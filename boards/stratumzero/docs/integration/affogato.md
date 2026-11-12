@@ -2,8 +2,7 @@
 
 Inspected [meawoppl/affogato](https://github.com/meawoppl/affogato) at
 [`530849ef2530967e09bf593597e0dd1b97ef824d`](https://github.com/meawoppl/affogato/tree/530849ef2530967e09bf593597e0dd1b97ef824d),
-and the predecessor [gps-time-calibrator](https://github.com/Exclosure/gps-time-calibrator)
-local checkout at `6354c0c9489a353109c27ee37584bb7b6f79b064`.
+and a local checkout of the predecessor gps-time-calibrator (a private repository) at `6354c0c9489a353109c27ee37584bb7b6f79b064`.
 These observations describe those source revisions, not a hardware-tested release.
 
 ## What is present and what still needs implementing
