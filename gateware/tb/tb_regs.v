@@ -14,7 +14,7 @@ initial begin
 
     // --- identity, before the timebase is up (control domain only) -------
     spi_read(R_ID, v);       check_eq(v, 32'h4743414C, "ID");
-    spi_read(R_ABI, v);      check_eq(v, 32'h00010000, "ABI_VERSION");
+    spi_read(R_ABI, v);      check_eq(v, 32'h00010001, "ABI_VERSION");
     spi_read(R_BUILD, v);    check_eq(v, 32'hDEADBEEF, "BUILD_ID");
     spi_read(R_TICK_HZ, v);  check_eq(v, 32'd10_000_000, "TICK_HZ");
 
@@ -28,7 +28,7 @@ initial begin
 
     // --- read-only and unknown addresses -----------------------------------
     spi_write(R_ID, 32'h0);           spi_read(R_ID, v);      check_eq(v, 32'h4743414C, "ID not writable");
-    spi_write(R_ABI, 32'h0);          spi_read(R_ABI, v);     check_eq(v, 32'h00010000, "ABI not writable");
+    spi_write(R_ABI, 32'h0);          spi_read(R_ABI, v);     check_eq(v, 32'h00010001, "ABI not writable");
     spi_write(R_TICK_HZ, 32'h1);      spi_read(R_TICK_HZ, v); check_eq(v, 32'd10_000_000, "TICK_HZ not writable");
     spi_read(7'h7F, v);  check_eq(v, 32'h0, "unknown 0x7F reads 0");
     spi_read(7'h14, v);  check_eq(v, 32'h0, "unknown 0x14 reads 0");

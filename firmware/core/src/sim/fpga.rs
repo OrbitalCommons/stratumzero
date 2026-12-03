@@ -215,7 +215,12 @@ impl FpgaModel {
             DisplayMode::Time => {
                 let since = self.now_tick.saturating_sub(self.pps_tick) as u128;
                 let acc = since * self.phase_inc as u128 + (self.phase_adj_total.max(0) as u128) * 65536;
-                ((acc >> 32) & 0xFFFF) as u16
+                let w = ((acc >> 32) & 0xFFFF) as u16;
+                if c.display_gray {
+                    w ^ (w >> 1)
+                } else {
+                    w
+                }
             }
         }
     }
@@ -263,7 +268,7 @@ impl FpgaModel {
                 if v & (1 << 5) == 0 {
                     self.out_armed = false; // clearing trig_out_enable disarms
                 }
-                self.control = v & 0x7F;
+                self.control = v & 0x17F;
             }
             reg::PATTERN => self.pattern = v & 0xFFFF,
             reg::PHASE_INC => self.phase_inc = v,

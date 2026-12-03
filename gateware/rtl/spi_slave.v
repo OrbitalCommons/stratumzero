@@ -1,4 +1,4 @@
-// SPI slave front end, SCK clock domain. ABI: docs/fpga-spi-abi.md (v1.0).
+// SPI slave front end, SCK clock domain. ABI: docs/fpga-spi-abi.md (v1.1).
 //
 // Mode 0 (CPOL=0, CPHA=0), MSB first. MOSI is sampled on rising SCK, MISO is
 // updated on falling SCK. CS high asynchronously resets the bit counters.

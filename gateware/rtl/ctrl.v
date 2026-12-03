@@ -44,7 +44,7 @@ module ctrl #(
 
     // Configuration to the timebase domain
     output reg  [1:0]         cfg_gen_gray,
-    output reg  [6:0]         cfg_control,
+    output reg  [7:0]         cfg_control,   // [6:0] = CONTROL bits 6..0, [7] = CONTROL bit 8 (display_gray)
     output reg  [15:0]        cfg_pattern,
     output reg  [31:0]        cfg_phase_inc,
     output reg  [31:0]        cfg_width,
@@ -87,7 +87,7 @@ module ctrl #(
                      A_TO_WIDTH = 7'h1A, A_TO_PERIOD = 7'h1B, A_FIFO_LEVEL = 7'h20,
                      A_FIFO_DATA = 7'h21, A_SCRATCH = 7'h30, A_WATCHDOG = 7'h31;
     localparam [31:0] ID_VALUE  = 32'h4743_414C;  // "GCAL"
-    localparam [31:0] ABI_VALUE = 32'h0001_0000;  // 1.0
+    localparam [31:0] ABI_VALUE = 32'h0001_0001;  // 1.1: CONTROL bit 8 display_gray
 
     // OCXO frequency window: count OCXO/8 rising edges over 2^W ctrl cycles.
     localparam integer OX_EXP = (OCXO_HZ / 8) / (CTRL_HZ >> OCXO_WIN_BITS);
@@ -217,7 +217,7 @@ module ctrl #(
             A_ABI:         rd_local = ABI_VALUE;
             A_BUILD:       rd_local = BUILD_ID;
             A_STATUS:      rd_local = status;
-            A_CONTROL:     rd_local = {25'd0, cfg_control};
+            A_CONTROL:     rd_local = {23'd0, cfg_control[7], 1'b0, cfg_control[6:0]};
             A_TICK_HI:     rd_local = tick_hi_l;
             A_TICK_HZ:     rd_local = TICK_HZ;
             A_PPS_TICK_HI: rd_local = ppst_hi_l;
@@ -270,7 +270,7 @@ module ctrl #(
         if (por) begin
             spi_rd_data <= 32'd0;
             cfg_gen_gray <= 2'd0; gen_bin <= 2'd0;
-            cfg_control <= 7'd0; cfg_pattern <= 16'd0; cfg_phase_inc <= 32'd0;
+            cfg_control <= 8'd0; cfg_pattern <= 16'd0; cfg_phase_inc <= 32'd0;
             cfg_width <= 32'd1; cfg_period <= 32'd0; cfg_phase_adj <= 32'd0;
             cfg_at <= 64'd0; adj_tog <= 1'b0; arm_tog <= 1'b0;
             wd_expired <= 1'b0; wd_cnt <= 32'd0;
@@ -312,7 +312,7 @@ module ctrl #(
             if (wr_ev && !spi_cmd[7]) begin
                 case (spi_cmd[6:0])
                     A_CONTROL: begin
-                        cfg_control <= spi_wdata[6:0];
+                        cfg_control <= {spi_wdata[8], spi_wdata[6:0]};
                         if (spi_wdata[7]) fifo_ovf <= 1'b0;
                         bump_d[0] <= 1'b1;
                     end

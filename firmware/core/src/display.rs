@@ -39,6 +39,42 @@ pub fn mcp4725_fast_write(code: u16) -> [u8; 2] {
     [(c >> 8) as u8 & 0x0F, c as u8]
 }
 
+/// How the LED time word is coded.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LedCode {
+    /// Natural binary: the word counts 0..65535 through the second (the default).
+    #[default]
+    Binary,
+    /// Reflected Gray code of the same count: one LED changes per step.
+    Gray,
+}
+
+impl LedCode {
+    pub fn parse(s: &str) -> Option<Self> {
+        match s {
+            "binary" => Some(LedCode::Binary),
+            "gray" => Some(LedCode::Gray),
+            _ => None,
+        }
+    }
+}
+
+/// Gray code of a display word, and back (for decoders and tests).
+pub fn to_gray(w: u16) -> u16 {
+    w ^ (w >> 1)
+}
+
+pub fn from_gray(g: u16) -> u16 {
+    let mut b = g;
+    let mut s = g >> 1;
+    while s != 0 {
+        b ^= s;
+        s >>= 1;
+    }
+    b
+}
+
 /// What the OLED shows. The LED array is unaffected.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -64,6 +100,8 @@ impl OledMode {
 pub struct DisplaySettings {
     /// Requested mode; actual enable is gated by the power state.
     pub mode: DisplayMode,
+    /// Coding of the time word (`mode == Time` only).
+    pub code: LedCode,
     pub pattern: u16,
     pub dac_code: u16,
     pub oled_on: bool,
@@ -75,7 +113,7 @@ pub struct DisplaySettings {
 
 impl Default for DisplaySettings {
     fn default() -> Self {
-        DisplaySettings { mode: DisplayMode::Time, pattern: 0x0001, dac_code: DAC_POWERUP_CODE, oled_on: true, oled_contrast: 0xCF, oled_mode: OledMode::Clock, pps_align: true }
+        DisplaySettings { mode: DisplayMode::Time, code: LedCode::Binary, pattern: 0x0001, dac_code: DAC_POWERUP_CODE, oled_on: true, oled_contrast: 0xCF, oled_mode: OledMode::Clock, pps_align: true }
     }
 }
 
@@ -93,6 +131,18 @@ pub fn optical_word(frac_ns: i64) -> u16 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn gray_code() {
+        assert_eq!(to_gray(0), 0);
+        assert_eq!(to_gray(0xFFFF), 0x8000); // so the wrap to 0 changes one LED
+        for w in 0..=u16::MAX {
+            assert_eq!(from_gray(to_gray(w)), w);
+            if w < u16::MAX {
+                assert_eq!((to_gray(w) ^ to_gray(w + 1)).count_ones(), 1, "step {w}");
+            }
+        }
+    }
 
     #[test]
     fn dac_mapping() {

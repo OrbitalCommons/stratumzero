@@ -248,6 +248,54 @@ initial begin
     check_eq(led, 16'h0, "LED 0 in mode 0");
     spi_read(R_STATUS, v); check(!v[S_DV], "mode 0 not valid");
 
+    // ------------------------------------------------------------------
+    // Gray-coded time word (CONTROL bit 8): g = b ^ (b >> 1), every tick;
+    // exactly one LED changes per step within the second. The re-zero at the
+    // PPS is a resynchronisation: it is one LED from 0xFFFF, more if the word
+    // had not quite reached 0xFFFF (it is 0xFFFE here: two LEDs).
+    // ------------------------------------------------------------------
+    spi_write(R_PHASE_INC, INC);
+    spi_write(R_CONTROL, C_DISP_EN | C_MODE_TIME | C_PPS_ALIGN | C_GRAY);
+    spi_read(R_CONTROL, v);
+    check_eq(v, C_DISP_EN | C_MODE_TIME | C_PPS_ALIGN | C_GRAY, "CONTROL reads back display_gray (bit 8)");
+    wait_pps; wait_pps;
+    begin : gray_blk
+        reg [15:0] b, prev, x;
+        integer nb, multi, steps;
+        e_loc = pps_e; nb = 0; multi = 0; steps = 0;
+        @(negedge tclk);
+        while (tb_tick < e_loc + DISP_LAT + 1) @(negedge tclk);
+        prev = led;
+        while (tb_tick < e_loc + SEC + DISP_LAT + 2) begin
+            if (tb_tick < e_loc + SEC + DISP_LAT) begin
+                b = model(tb_tick, e_loc, INC);
+                if (led !== (b ^ (b >> 1))) nb = nb + 1;
+            end
+            x = led ^ prev;
+            if (x != 16'h0) begin
+                steps = steps + 1;
+                if ((x & (x - 16'h1)) != 16'h0 && tb_tick < e_loc + SEC) multi = multi + 1;   // >1 bit, inside the second
+            end
+            prev = led;
+            @(negedge tclk);
+        end
+        check_eq(nb, 0, "gray: word = model ^ (model >> 1) every tick");
+        check_eq(multi, 0, "gray: one LED changes per step within the second");
+        check_eq(led, 16'h0, "gray: word 0 after the PPS");
+        check(steps >= 65535, "gray: every step of the second is shown");
+    end
+    spi_read(R_DISPLAY_WORD, v);
+    check(v[15:0] !== 16'hx, "DISPLAY_WORD readable in gray mode");
+    // pattern and walking-one are not Gray-coded
+    spi_write(R_PATTERN, 32'h0000_A5C3);
+    spi_write(R_CONTROL, C_DISP_EN | C_MODE_PAT | C_GRAY);
+    repeat (20) @(posedge tclk); #(300);
+    check_eq(led, 16'hA5C3, "gray bit leaves pattern mode alone");
+    // back to binary
+    spi_write(R_CONTROL, C_DISP_EN | C_MODE_TIME | C_PPS_ALIGN);
+    wait_pps; wait_pps;
+    check_second(INC, DISP_LAT + 1, 2000, "binary again after clearing display_gray");
+
     // time mode loses validity when PPS stops for > 1.5 s
     spi_write(R_CONTROL, C_DISP_EN | C_MODE_TIME | C_PPS_ALIGN);
     wait_pps;

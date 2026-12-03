@@ -425,7 +425,9 @@ curl -s -XPOST http://DEV/api/display -d '{"mode":"pattern","pattern":"0xFFFF","
 curl -s -XPOST http://DEV/api/display -d '{"mode":"time","led_vdd":3.8,"oled":false}'
 ```
 
-Fields: `mode` (`time|pattern|walk|blank`), `pattern` (int or hex string),
+Fields: `mode` (`time|pattern|walk|blank`), `code` (`binary`, the default, or `gray`:
+the time word as its reflected Gray code; 409 if the FPGA image predates ABI 1.1,
+see `gray_supported` in the response), `pattern` (int or hex string),
 `brightness_pct` (0–100, linear in LED_VDD) **or** `dac_code` (0–4095, 0 brightest)
 **or** `led_vdd` (2.89–4.67 V), `oled` (bool), `oled_contrast` (0–255),
 `oled_mode` (`clock`, the default large `hh:mm:ss` with rotating status rows, or `stack`,
