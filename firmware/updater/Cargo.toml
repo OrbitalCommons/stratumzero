@@ -1,0 +1,9 @@
+[package]
+name = "sz-update"
+description = "Update a StratumZero over the network: checks the image, uploads it, and confirms the device came back on it."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde_json = { workspace = true, features = ["std"] }

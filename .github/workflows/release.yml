@@ -1,0 +1,180 @@
+name: Release
+
+# A tag vX.Y.Z builds and publishes one GitHub release with:
+#   stratumzero-firmware-vX.Y.Z.bin         the update image (firmware + its FPGA image)
+#   stratumzero-full-flash-vX.Y.Z.bin       bootloader + partitions + firmware, for USB flashing
+#   stratumzero-firmware-vX.Y.Z.elf         symbols, for decoding crash dumps
+#   sz-update-vX.Y.Z-<platform>             the network update tool (macOS, Linux, Windows)
+#   StratumZero-manual-vX.Y.Z.pdf           the user manual
+#   SHA256SUMS
+# The tag must match the version in firmware/Cargo.toml and firmware/device/Cargo.toml.
+#
+# Pull requests that touch the release machinery or the update tool run the same builds
+# and keep the results as run artifacts, without publishing.
+
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths: [".github/workflows/release.yml", "firmware/updater/**", "firmware/Cargo.toml", "firmware/Cargo.lock"]
+
+permissions:
+  contents: write
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: v
+        run: |
+          ws=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' firmware/Cargo.toml)
+          dev=$(sed -n '/^\[package\]/,/^\[/s/^version = "\(.*\)"/\1/p' firmware/device/Cargo.toml)
+          [ "$ws" = "$dev" ] || { echo "::error::firmware/Cargo.toml is $ws but firmware/device/Cargo.toml is $dev"; exit 1; }
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            [ "$GITHUB_REF_NAME" = "v$ws" ] || { echo "::error::tag $GITHUB_REF_NAME does not match the firmware version $ws (bump both Cargo.toml files first)"; exit 1; }
+            echo "version=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=v$ws-pr-$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+          fi
+
+  firmware:
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: YosysHQ/setup-oss-cad-suite@v4
+      - name: Gateware tests and bitstream
+        run: make -C gateware test bin
+      - uses: esp-rs/xtensa-toolchain@v1.7.0
+        with:
+          default: true
+          buildtargets: esp32s2
+          ldproxy: true
+      - name: Install espflash
+        run: |
+          curl -fsSL -o /tmp/espflash.zip https://github.com/esp-rs/espflash/releases/download/v4.7.0/espflash-x86_64-unknown-linux-musl.zip
+          unzip -q /tmp/espflash.zip -d "$HOME/.cargo/bin" && chmod +x "$HOME/.cargo/bin/espflash" && espflash --version
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: firmware/device
+      - name: Build the firmware image
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq python3-venv
+          firmware/scripts/build_device.sh --require-bitstream
+          mkdir -p dist
+          cp firmware/build/stratumzero-esp32s2-app.bin    "dist/stratumzero-firmware-$VERSION.bin"
+          cp firmware/build/stratumzero-esp32s2-merged.bin "dist/stratumzero-full-flash-$VERSION.bin"
+          cp firmware/build/stratumzero-esp32s2.elf        "dist/stratumzero-firmware-$VERSION.elf"
+          ls -la dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: firmware
+          path: dist/*
+          if-no-files-found: error
+
+  updater:
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, platform: linux-x86_64, targets: x86_64-unknown-linux-musl }
+          - { os: ubuntu-latest, platform: linux-arm64, targets: aarch64-unknown-linux-musl }
+          - { os: macos-latest, platform: macos-universal, targets: "aarch64-apple-darwin x86_64-apple-darwin" }
+          - { os: windows-latest, platform: windows-x86_64, targets: x86_64-pc-windows-msvc }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      PLATFORM: ${{ matrix.platform }}
+      TARGETS: ${{ matrix.targets }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: firmware
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Add targets
+        run: for t in $TARGETS; do rustup target add "$t"; done
+      - name: Test (host workspace)
+        if: matrix.platform == 'linux-x86_64'
+        run: cargo test --workspace
+      - name: Build
+        run: |
+          # musl targets link themselves with rust-lld: no cross C toolchain needed
+          case "$TARGETS" in *musl*) export RUSTFLAGS="-C linker=rust-lld -C target-feature=+crt-static";; esac
+          for t in $TARGETS; do cargo build --release -p sz-update --target "$t"; done
+      - name: Package
+        run: |
+          name="sz-update-$VERSION-$PLATFORM"; mkdir -p "../dist/$name"
+          case "$PLATFORM" in
+            macos-universal) lipo -create -output "../dist/$name/sz-update" target/aarch64-apple-darwin/release/sz-update target/x86_64-apple-darwin/release/sz-update ;;
+            windows-*)       cp "target/$TARGETS/release/sz-update.exe" "../dist/$name/" ;;
+            *)               cp "target/$TARGETS/release/sz-update" "../dist/$name/" ;;
+          esac
+          cp updater/README.md "../dist/$name/README.md"
+          cd ../dist
+          if [ "$PLATFORM" = windows-x86_64 ]; then 7z a -bso0 "$name.zip" "$name"; else tar czf "$name.tar.gz" "$name"; fi
+          rm -r "$name"; ls -la
+      - name: Smoke test
+        if: matrix.platform != 'linux-arm64'
+        run: |
+          cd ../dist && mkdir t && cd t
+          if [ "$PLATFORM" = windows-x86_64 ]; then 7z x -bso0 ../*.zip; else tar xzf ../*.tar.gz; fi
+          ./sz-update-*/sz-update --version
+          rm -r ../t
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sz-update-${{ matrix.platform }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    needs: [version, firmware, updater]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Build the manual
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq pandoc
+          tools/docs/build_manual.sh "$VERSION" "dist/StratumZero-manual-$VERSION.pdf"
+      - name: Checksums
+        run: cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-${{ env.VERSION }}
+          path: dist/*
+      - name: Publish
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<EOF
+          ## Updating a device
+
+          1. Download \`stratumzero-firmware-$VERSION.bin\` and the \`sz-update\` archive for your computer.
+          2. Run \`sz-update <device address> stratumzero-firmware-$VERSION.bin\`.
+
+          The tool checks the file, uploads it, and confirms the device restarted on the new firmware.
+          If the new firmware fails to start, the device returns to the previous one by itself.
+          See the manual (\`StratumZero-manual-$VERSION.pdf\`), section 10.
+
+          \`stratumzero-full-flash-$VERSION.bin\` is only for programming a blank module over USB.
+          EOF
+          gh release create "$GITHUB_REF_NAME" dist/* --title "StratumZero $VERSION" --notes-file notes.md --generate-notes

@@ -2,13 +2,10 @@ name: User manual PDF
 
 # Builds docs/manual.md into a versioned PDF.
 # - Pull requests that touch the manual: the PDF is attached to the run as an artifact.
-# - A version tag (v1.2.3): the PDF is attached to that tag's GitHub release as
-#   StratumZero-manual-v1.2.3.pdf (the release is created if it does not exist).
-# - Manual run: builds with the version you type; attaches to a release only if asked.
+# - Manual run: builds with the version you type, and can attach it to an existing release.
+# Releases get their PDF from release.yml, which runs the same script on a version tag.
 
 on:
-  push:
-    tags: ["v*"]
   pull_request:
     paths: ["docs/manual.md", "docs/img/manual/**", "tools/docs/**", ".github/workflows/manual.yml"]
   workflow_dispatch:
@@ -38,8 +35,7 @@ jobs:
         env:
           INPUT_VERSION: ${{ inputs.version }}
         run: |
-          if [ "$GITHUB_REF_TYPE" = tag ]; then version="$GITHUB_REF_NAME"
-          elif [ -n "$INPUT_VERSION" ]; then version="$INPUT_VERSION"
+          if [ -n "$INPUT_VERSION" ]; then version="$INPUT_VERSION"
           else version="$(git describe --tags --always)"; fi
           out="build/docs/StratumZero-manual-$version.pdf"
           tools/docs/build_manual.sh "$version" "$out"
@@ -51,14 +47,10 @@ jobs:
           path: ${{ steps.build.outputs.pdf }}
           if-no-files-found: error
       - name: Attach to the release
-        if: github.ref_type == 'tag' || inputs.release_tag != ''
+        if: inputs.release_tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag }}
+          TAG: ${{ inputs.release_tag }}
           PDF: ${{ steps.build.outputs.pdf }}
         run: |
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$PDF" --clobber
-          else
-            gh release create "$TAG" "$PDF" --title "StratumZero $TAG" --generate-notes
-          fi
+          gh release upload "$TAG" "$PDF" --clobber

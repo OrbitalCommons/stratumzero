@@ -104,7 +104,9 @@ fn main() {
         time: if cfg!(feature = "bench") { timemodel::Config { tol_ppm: 20_000.0, ..Default::default() } } else { Default::default() },
         bench: cfg!(feature = "bench"),
         pd_min_ma: if cfg!(feature = "bench") { 1500 } else { 3000 },
-        fw_version: concat!("stratumzero-device ", env!("CARGO_PKG_VERSION"), "+", env!("SZ_GIT")),
+        // The literal ends in a NUL so tools reading the image (sz-update) can tell where the
+        // version stops; without it the linker ran the next string straight on.
+        fw_version: concat!("stratumzero-device ", env!("CARGO_PKG_VERSION"), "+", env!("SZ_GIT"), "\0").trim_end_matches('\0'),
         hw_tag: if cfg!(feature = "sim") { "simulated (emulator)" } else { "gps-calibrator-rfc-v1 / ESP32-S2FH4+iCE40UP5K v1" },
         bitstream: BITSTREAM,
         simulated: cfg!(feature = "sim"),
