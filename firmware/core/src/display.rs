@@ -39,6 +39,27 @@ pub fn mcp4725_fast_write(code: u16) -> [u8; 2] {
     [(c >> 8) as u8 & 0x0F, c as u8]
 }
 
+/// What the OLED shows. The LED array is unaffected.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum OledMode {
+    /// Large `hh:mm:ss` with rotating status rows (the default).
+    #[default]
+    Clock,
+    /// `hh:mm:ss` in small text on every row, twice per row: sixteen copies down the panel.
+    Stack,
+}
+
+impl OledMode {
+    pub fn parse(s: &str) -> Option<Self> {
+        match s {
+            "clock" => Some(OledMode::Clock),
+            "stack" => Some(OledMode::Stack),
+            _ => None,
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Serialize)]
 pub struct DisplaySettings {
     /// Requested mode; actual enable is gated by the power state.
@@ -47,13 +68,14 @@ pub struct DisplaySettings {
     pub dac_code: u16,
     pub oled_on: bool,
     pub oled_contrast: u8,
+    pub oled_mode: OledMode,
     /// Zero the display phase on PPS (ABI CONTROL bit 6).
     pub pps_align: bool,
 }
 
 impl Default for DisplaySettings {
     fn default() -> Self {
-        DisplaySettings { mode: DisplayMode::Time, pattern: 0x0001, dac_code: DAC_POWERUP_CODE, oled_on: true, oled_contrast: 0xCF, pps_align: true }
+        DisplaySettings { mode: DisplayMode::Time, pattern: 0x0001, dac_code: DAC_POWERUP_CODE, oled_on: true, oled_contrast: 0xCF, oled_mode: OledMode::Clock, pps_align: true }
     }
 }
 

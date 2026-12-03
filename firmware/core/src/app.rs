@@ -297,6 +297,8 @@ pub struct App {
     last_oled_ms: u64,
     /// UTC second shown on the OLED, so it redraws once per second, on the edge.
     oled_shown_s: Option<i64>,
+    /// Mode of the frame on the panel, so a mode change redraws at once.
+    oled_mode_shown: Option<crate::display::OledMode>,
     /// Duration of the last full OLED write (~95 ms at 100 kHz I2C); the redraw starts
     /// early by part of this so the digits change on the second edge, not after it.
     oled_write_us: u64,
@@ -376,6 +378,7 @@ impl App {
             oled_on_applied: None,
             last_oled_ms: 0,
             oled_shown_s: None,
+            oled_mode_shown: None,
             oled_write_us: 100_000,
             trig_in: TrigIn { enabled: true, both_edges: true },
             trig_out: TrigOutRt::default(),
@@ -1080,13 +1083,16 @@ impl App {
         // early: the digit pages (the first 6 of 8) land centred on the second edge.
         let at_us = hal.now_us() + self.oled_write_us * 3 / 8;
         let shown = self.time_now(at_us).and_then(|t| t.utc).map(|u| u.unix_ns.div_euclid(NS_PER_S));
+        let mode_changed = self.oled_mode_shown != Some(self.display.oled_mode);
         match shown {
+            _ if mode_changed => {}
             Some(s) if self.oled_shown_s == Some(s) => return,
             None if now_ms < self.last_oled_ms + 1_000 => return,
             _ => {}
         }
         self.last_oled_ms = now_ms;
         self.oled_shown_s = shown;
+        self.oled_mode_shown = Some(self.display.oled_mode);
         let fb = self.render_oled(at_us);
         let t0 = hal.now_us();
         if !fb.for_each_write(|w| hal.display_i2c_write(oled::ADDR, w).is_ok()) {
@@ -1110,6 +1116,29 @@ impl App {
         let warming = self.seq.fault.is_none()
             && (matches!(st, State::WaitPower | State::FpgaSafe | State::PowerAuthorized | State::LoadOn | State::GpsOn | State::OcxoWarming)
                 || (st == State::TimeAcquire && utc.is_none()));
+        if self.display.oled_mode == crate::display::OledMode::Stack {
+            // hh:mm:ss in the 5x7 font on all eight rows, two per row (21 columns): 16 copies.
+            let mut l = LogLine::new();
+            let _ = match utc {
+                Some((_, u)) => {
+                    let c = gpstime::civil(u);
+                    write!(l, " {0:02}:{1:02}:{2:02}   {0:02}:{1:02}:{2:02}", c.hour, c.min, c.sec)
+                }
+                None => write!(l, " --:--:--   --:--:--"),
+            };
+            for r in 0..oled::PAGES {
+                fb.text(0, r, l.as_str());
+            }
+            if let Some(f) = self.seq.fault {
+                // a fault still takes the bottom row
+                let mut l = LogLine::new();
+                let _ = write!(l, "FAULT {f:?}");
+                fb.buf[7 * oled::WIDTH..].fill(0);
+                fb.text(0, 7, l.as_str());
+                fb.invert_row(7);
+            }
+            return fb;
+        }
         fb.big_clock(utc.map(|(_, u)| {
             let c = gpstime::civil(u);
             (c.hour, c.min, c.sec)

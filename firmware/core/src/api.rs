@@ -491,6 +491,7 @@ fn display_json(app: &App) -> Value {
         "brightness_pct": display::dac_to_percent(d.dac_code),
         "oled": d.oled_on,
         "oled_contrast": d.oled_contrast,
+        "oled_mode": d.oled_mode,
         "pps_align": d.pps_align,
         "fpga_display_enabled": app.fpga.control.display_enable,
         "calibrated_display": app.fpga.control.display_enable && app.fpga.control.display_mode == DisplayMode::Time && app.seq.state == State::Run,
@@ -541,6 +542,12 @@ fn post_display(app: &mut App, req: &Request) -> Response {
     }
     if let Some(v) = b.get("oled_contrast").and_then(Value::as_u64) {
         d.oled_contrast = v.min(255) as u8;
+    }
+    if let Some(v) = b.get("oled_mode") {
+        match v.as_str().and_then(display::OledMode::parse) {
+            Some(m) => d.oled_mode = m,
+            None => return Response::err(400, "oled_mode must be \"clock\" or \"stack\""),
+        }
     }
     if let Some(v) = b.get("pps_align").and_then(Value::as_bool) {
         d.pps_align = v;
