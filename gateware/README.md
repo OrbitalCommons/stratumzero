@@ -4,7 +4,7 @@ Verilog for the calibrator FPGA: a free-running 64-bit OCXO timebase, PPS and
 trigger timestamping into an event FIFO, the 16-bit optical time word, a
 tick-scheduled trigger output, and the SPI register interface to the ESP32-S2.
 
-- **Register ABI:** [`../docs/fpga-spi-abi.md`](../docs/fpga-spi-abi.md) v1.0,
+- **Register ABI:** [`../docs/fpga-spi-abi.md`](../docs/fpga-spi-abi.md) v1.1,
   implemented as written.
 - **Deviations and clarifications:** [`ABI-NOTES.md`](ABI-NOTES.md). Read
   this before writing firmware. In short, `TICK_HZ` is **10 MHz**: the UP5K

@@ -49,7 +49,9 @@ pub mod reg {
 }
 
 pub const ID_VALUE: u32 = 0x4743_414C; // "GCAL"
-pub const ABI_VERSION: u32 = 0x0001_0000;
+pub const ABI_VERSION: u32 = 0x0001_0001;
+/// First ABI with CONTROL bit 8 (`display_gray`).
+pub const ABI_DISPLAY_GRAY: u32 = 0x0001_0001;
 pub const ABI_MAJOR: u16 = 1;
 pub const READ: u8 = 0x80;
 pub const RECORD_WORDS: usize = 4;
@@ -123,6 +125,8 @@ pub struct Control {
     pub trig_in_both_edges: bool,
     pub trig_out_enable: bool,
     pub pps_align: bool,
+    /// Show the time word in reflected Gray code (CONTROL bit 8, ABI 1.1+).
+    pub display_gray: bool,
 }
 
 impl Control {
@@ -134,6 +138,7 @@ impl Control {
             | ((self.trig_in_both_edges as u32) << 4)
             | ((self.trig_out_enable as u32) << 5)
             | ((self.pps_align as u32) << 6)
+            | ((self.display_gray as u32) << 8)
     }
     pub fn from_bits(b: u32) -> Self {
         Control {
@@ -143,6 +148,7 @@ impl Control {
             trig_in_both_edges: b & (1 << 4) != 0,
             trig_out_enable: b & (1 << 5) != 0,
             pps_align: b & (1 << 6) != 0,
+            display_gray: b & (1 << 8) != 0,
         }
     }
     /// The safe state: everything off (reset value).
@@ -446,8 +452,9 @@ mod tests {
         let c = Control { display_enable: true, display_mode: DisplayMode::Time, pps_align: true, ..Default::default() };
         assert_eq!(c.bits(), 0b100_0011);
         assert_eq!(Control::from_bits(c.bits()), c);
-        let all = Control { display_enable: true, display_mode: DisplayMode::Walk, trig_in_enable: true, trig_in_both_edges: true, trig_out_enable: true, pps_align: true };
-        assert_eq!(all.bits(), 0x7F);
+        let all = Control { display_enable: true, display_mode: DisplayMode::Walk, trig_in_enable: true, trig_in_both_edges: true, trig_out_enable: true, pps_align: true, display_gray: true };
+        assert_eq!(all.bits(), 0x17F); // bit 7 is clear_overflow (write-only), bit 8 display_gray
+        assert_eq!(Control::from_bits(all.bits()), all);
     }
 
     #[test]

@@ -183,8 +183,31 @@ is `floor(65536 × fraction of the UTC second)`:
 
 At the top of each second all 64 LEDs go dark together (`0xFFFF → 0x0000`).
 
+**Binary or Gray code.** The word can be shown two ways (`code` in the display settings):
+
+| Code | What the LEDs show | Choose it when |
+|---|---|---|
+| `binary` (default) | The count itself. Several LEDs often change together; at `0x7FFF → 0x8000` all sixteen do. | You want to read the word directly, or use the all-dark instant at the top of the second as a landmark. |
+| `gray` | The reflected Gray code of the count, `w ^ (w >> 1)`. **One LED changes per step.** | A frame may straddle a change (long exposures, rolling shutters) and you want a decode that is never off by more than one step. |
+
+In Gray code each LED changes half as often for the same 15.26 µs resolution, and only
+four LEDs (one column) switch at a time instead of up to 64. To get the count back:
+
+```python
+def from_gray(g):          # g: the 16 LEDs read as a number, bit 15 on the left
+    b = g
+    while g := g >> 1:
+        b ^= g
+    return b
+```
+
+At the top of the second the word is re-zeroed on the GNSS pulse. In Gray code that is a
+single-LED change when the count has reached `0xFFFF`, and can be two or three LEDs when
+the pulse arrives a step early. Test patterns are never Gray-coded.
+
 Display settings (`POST /api/display`, or the web page):
 
+- `code`: `binary` or `gray` (above).
 - `mode`: `time` (the calibrated word; lit only in RUN), `pattern` (a fixed word),
   `walk` (one bit walking), `blank`. Patterns are labelled `UNCALIBRATED TEST PATTERN`.
 - `brightness_pct` (0–100), or `led_vdd` (2.89–4.67 V), or `dac_code` (0–4095, 0 is
@@ -222,6 +245,7 @@ voltage underneath.
 |---|---|---|
 | Mode | `time`, `pattern`, `walk`, `blank` | What the LED array shows. `time` is the calibrated word and lights only in RUN. `pattern` shows the fixed word in *Pattern*; `walk` steps one lit bit across; `blank` is off. |
 | Pattern | `0x0000`–`0xFFFF` | The word for `pattern` mode. |
+| Code | `binary`, `gray` | How the time word is shown ([5.2](#52-the-led-word)). `gray` needs FPGA image 1.1 or later; older images refuse it. |
 | Brightness % | 0–100 | LED brightness (sets the LED supply voltage). |
 | OLED | on / off | Blanks the OLED, for optical measurements. |
 | OLED mode | `clock (large)`, `stack (time x16, small)` | The OLED layouts in [5.1](#51-the-oled). |
@@ -306,6 +330,9 @@ Put the LED array in the camera's view and every frame carries its own UTC times
 - Fit one exposure start time to all sixteen brightnesses instead of thresholding and
   reading a binary number. The fit handles carries (many bits changing at once) and
   delivers sub-step precision.
+- With `code` set to `gray`, thresholding is safe: read the sixteen LEDs, convert with
+  `from_gray`, and the result is within one step even if the frame caught a change. The
+  brightness fit works the same way, with each LED's waveform taken from the Gray code.
 
 Simulated precision per row, per frame, from `validation/webcam-method.md`:
 
@@ -792,7 +819,7 @@ The complete field-by-field reference is in [`firmware/README.md`](../firmware/R
 | `GET` / `POST` / `DELETE /api/trigger/out` | Read, schedule, cancel output pulses. |
 | `GET` / `POST /api/trigger/in` | Input capture on/off, one or both edges. |
 | `GET` / `POST /api/calibration/session` | Start, stop and fetch a measurement session. |
-| `GET` / `POST /api/display` | LED mode, pattern and brightness; OLED on/off, contrast and mode. |
+| `GET` / `POST /api/display` | LED mode, code (binary or Gray), pattern and brightness; OLED on/off, contrast and mode. |
 | `POST /api/power` | `clear_fault`, `shutdown`, `start`. |
 | `GET` / `POST /api/wifi` | Saved networks. |
 | `GET /api/log`, `GET /api/oled` | Log and state history; a text picture of the OLED. |

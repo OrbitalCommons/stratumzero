@@ -28,7 +28,7 @@ module timebase #(
     // Configuration from the control domain. All quasi-static: they change
     // only together with cfg_gen_gray / *_tog, which are synchronised here.
     input  wire [1:0]         cfg_gen_gray,
-    input  wire [6:0]         cfg_control,
+    input  wire [7:0]         cfg_control,
     input  wire [15:0]        cfg_pattern,
     input  wire [31:0]        cfg_phase_inc,
     input  wire [31:0]        cfg_width,
@@ -110,7 +110,7 @@ module timebase #(
     // Local copies of configuration
     // ------------------------------------------------------------------
     reg        cfg_init;
-    reg [6:0]  ctl;
+    reg [7:0]  ctl;
     reg [15:0] pattern;
     reg [31:0] phase_inc;
     reg [31:0] width;
@@ -121,7 +121,7 @@ module timebase #(
         if (rst) begin
             cfg_init  <= 1'b1;
             gen_last  <= 2'd0;
-            ctl       <= 7'd0;
+            ctl       <= 8'd0;
             pattern   <= 16'd0;
             phase_inc <= 32'd0;
             width     <= 32'd1;
@@ -143,6 +143,7 @@ module timebase #(
     wire       trig_both    = ctl[4];
     wire       trig_out_en  = ctl[5] & ~wd_s2;
     wire       pps_align    = ctl[6];
+    wire       disp_gray    = ctl[7];   // time word shown in reflected Gray code
 
     // ------------------------------------------------------------------
     // 64-bit tick counter, four 16-bit segments with registered carry
@@ -525,7 +526,9 @@ module timebase #(
     reg  [15:0] word;
     always @* begin
         case (disp_mode)
-            2'd1:    word = acc_hi;
+            // Gray: g = b ^ (b >> 1). One LED changes per step, and the wrap at the
+            // second (0x8000 -> 0x0000) is a single-bit change too.
+            2'd1:    word = disp_gray ? (acc_hi ^ {1'b0, acc_hi[15:1]}) : acc_hi;
             2'd2:    word = pattern;
             2'd3:    word = 16'h8000 >> walk_pos;
             default: word = 16'd0;

@@ -483,6 +483,8 @@ fn display_json(app: &App) -> Value {
     let d = &app.display;
     json!({
         "mode": d.mode,
+        "code": d.code,
+        "gray_supported": app.gray_supported(),
         "pattern": format!("0x{:04x}", d.pattern),
         "dac_code": d.dac_code,
         "dac_applied": app.dac_applied,
@@ -542,6 +544,13 @@ fn post_display(app: &mut App, req: &Request) -> Response {
     }
     if let Some(v) = b.get("oled_contrast").and_then(Value::as_u64) {
         d.oled_contrast = v.min(255) as u8;
+    }
+    if let Some(v) = b.get("code") {
+        match v.as_str().and_then(display::LedCode::parse) {
+            Some(display::LedCode::Gray) if !app.gray_supported() => return Response::err(409, "this FPGA image has no Gray-code display (needs ABI 1.1)"),
+            Some(c) => d.code = c,
+            None => return Response::err(400, "code must be \"binary\" or \"gray\""),
+        }
     }
     if let Some(v) = b.get("oled_mode") {
         match v.as_str().and_then(display::OledMode::parse) {
@@ -911,6 +920,36 @@ mod tests {
         step(&mut app, &mut board, now + 3_000_000);
         let (_, ev) = call(&mut app, board.now_us(), "GET", "/api/events?since=0&type=trig_out&limit=500", "");
         assert_eq!(ev["events"].as_array().unwrap().len(), 7, "{ev} sim armed={} at={} ctrl={:?}", board.fpga.out_armed, board.fpga.out_at, board.fpga.ctrl());
+    }
+
+    #[test]
+    fn gray_code_display() {
+        let (mut app, mut board) = running();
+        let (s, v) = call(&mut app, board.now_us(), "GET", "/api/display", "");
+        assert_eq!((s, v["code"].as_str(), v["gray_supported"].as_bool()), (200, Some("binary"), Some(true)));
+        let (s, v) = call(&mut app, board.now_us(), "POST", "/api/display", r#"{"code":"gray"}"#);
+        assert_eq!((s, v["code"].as_str()), (200, Some("gray")));
+        let t = board.now_us() + 300_000;
+        step(&mut app, &mut board, t);
+        assert!(app.fpga.control.display_gray && app.fpga.control.display_enable);
+        // the LEDs show the Gray code of the count: decode it and compare with the fraction of the second
+        let shown = display::from_gray(board.fpga.display_word());
+        let frac = (app.time_now(board.now_us()).unwrap().gps_ns.rem_euclid(1_000_000_000) as f64 / 1e9 * 65536.0) as i64;
+        assert!((shown as i64 - frac).abs() < 200, "shown {shown} vs {frac}");
+        // test patterns are never Gray-coded
+        let (s, _) = call(&mut app, board.now_us(), "POST", "/api/display", r#"{"mode":"pattern","pattern":"0xA5C3"}"#);
+        assert_eq!(s, 200);
+        let t = board.now_us() + 300_000;
+        step(&mut app, &mut board, t);
+        assert_eq!(board.fpga.display_word(), 0xA5C3);
+        let (s, _) = call(&mut app, board.now_us(), "POST", "/api/display", r#"{"code":"grey"}"#);
+        assert_eq!(s, 400);
+        // an FPGA image from before ABI 1.1 has no Gray bit: the setting is refused, not ignored
+        app.fpga.info.as_mut().unwrap().abi_version = 0x0001_0000;
+        let (s, v) = call(&mut app, board.now_us(), "POST", "/api/display", r#"{"code":"gray"}"#);
+        assert_eq!(s, 409, "{v}");
+        let (_, v) = call(&mut app, board.now_us(), "GET", "/api/display", "");
+        assert_eq!(v["gray_supported"].as_bool(), Some(false));
     }
 
     #[test]

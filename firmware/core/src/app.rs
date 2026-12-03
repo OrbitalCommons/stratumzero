@@ -869,6 +869,11 @@ impl App {
         }
     }
 
+    /// Whether the loaded FPGA image can Gray-code the time word (ABI 1.1+).
+    pub fn gray_supported(&self) -> bool {
+        self.fpga.info.is_some_and(|i| i.abi_version >= fpga::ABI_DISPLAY_GRAY)
+    }
+
     fn desired_control(&self, o: &Outputs) -> Control {
         let mut c = Control::safe();
         if !self.fpga.ready {
@@ -884,6 +889,8 @@ impl App {
             c.display_mode = self.display.mode;
         }
         c.pps_align = self.display.pps_align;
+        // only on gateware that has the bit; post_display refuses the setting otherwise
+        c.display_gray = self.display.code == crate::display::LedCode::Gray && self.gray_supported();
         c.trig_in_enable = o.trig_in_available && self.trig_in.enabled;
         c.trig_in_both_edges = self.trig_in.both_edges;
         let out_ok = o.trig_out_allowed || self.trig_out.plan.is_some_and(|p| p.uncalibrated_ok && o.test_display_allowed);

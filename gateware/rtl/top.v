@@ -1,5 +1,5 @@
 // StratumZero gateware, iCE40UP5K-SG48.
-// Register ABI: docs/fpga-spi-abi.md v1.0. Pins: boards/stratumzero/
+// Register ABI: docs/fpga-spi-abi.md v1.1. Pins: boards/stratumzero/
 // docs/integration/calibrator.pcf (port names below match it).
 //
 // Clock domains
@@ -114,7 +114,7 @@ module top #(
     // ------------------------------------------------------------------
     wire        tick_rst, tick_hb;
     wire [1:0]  cfg_gen_gray;
-    wire [6:0]  cfg_control;
+    wire [7:0]  cfg_control;
     wire [15:0] cfg_pattern;
     wire [31:0] cfg_phase_inc, cfg_width, cfg_period, cfg_phase_adj;
     wire [63:0] cfg_at, snap;

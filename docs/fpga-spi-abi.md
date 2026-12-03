@@ -47,10 +47,10 @@ read:   MOSI  [0x80|addr] [0x00]    [x] [x] [x] [x]
 | Addr | Name | R/W | Description |
 |---|---|---|---|
 | 0x00 | `ID` | R | Constant `0x4743414C` (`"GCAL"`) |
-| 0x01 | `ABI_VERSION` | R | `0x00010000` (major 1, minor 0) |
+| 0x01 | `ABI_VERSION` | R | `0x00010001` (major 1, minor 1). Minor 1 added `CONTROL` bit 8; firmware checks the minor before using it. |
 | 0x02 | `BUILD_ID` | R | 32-bit build identifier (git short hash) baked in at synthesis |
 | 0x03 | `STATUS` | R | bit0 `ocxo_ok`, bit1 `pll_locked`, bit2 `pps_seen` (any PPS since reset), bit3 `fifo_overflow` (sticky), bit4 `display_valid`, bit5 `watchdog_expired` (sticky until next kick), bit6 `pps_recent` (PPS within the last 1.5 s) |
-| 0x04 | `CONTROL` | R/W | bit0 `display_enable`, bits2..1 `display_mode` (0 blank, 1 time word, 2 pattern, 3 walking one), bit3 `trig_in_enable`, bit4 `trig_in_both_edges` (0 = rising only), bit5 `trig_out_enable`, bit6 `pps_align` (zero the display phase on each PPS edge), bit7 `clear_overflow` (write 1, self-clearing). Reset value 0. |
+| 0x04 | `CONTROL` | R/W | bit0 `display_enable`, bits2..1 `display_mode` (0 blank, 1 time word, 2 pattern, 3 walking one), bit3 `trig_in_enable`, bit4 `trig_in_both_edges` (0 = rising only), bit5 `trig_out_enable`, bit6 `pps_align` (zero the display phase on each PPS edge), bit7 `clear_overflow` (write 1, self-clearing), bit8 `display_gray` (ABI 1.1: in display mode 1 the LEDs show the reflected Gray code of the word, `w ^ (w >> 1)`; modes 2 and 3 are unaffected). Reset value 0. |
 | 0x05 | `TICK_LO` | R | Free-running 64-bit timebase counter, low word; latches `TICK_HI` |
 | 0x06 | `TICK_HI` | R | High word latched by the last `TICK_LO` read |
 | 0x07 | `TICK_HZ` | R | Nominal tick frequency in Hz |
@@ -62,7 +62,7 @@ read:   MOSI  [0x80|addr] [0x00]    [x] [x] [x] [x]
 | 0x10 | `PATTERN` | R/W | 16-bit word shown in display mode 2 (bits 15..0 = LED columns 15..0) |
 | 0x11 | `PHASE_INC` | R/W | Display phase increment per tick: `round(2^48 / ticks_per_second)`. The display word is bits 47..32 of a 48-bit accumulator, so it counts 0..65535 once per second (one LSB = 1/65536 s = 15.2588 µs). The ESP writes this from the measured `PPS_PERIOD`. |
 | 0x12 | `PHASE_ADJ` | W | Signed 32-bit value added once to the accumulator's bits 47..16 (fine phase trim) |
-| 0x13 | `DISPLAY_WORD` | R | Word currently driven on the LEDs |
+| 0x13 | `DISPLAY_WORD` | R | Word currently driven on the LEDs (Gray-coded when `display_gray` is set) |
 | 0x18 | `TRIG_OUT_AT_LO` | R/W | Tick at which the next output pulse starts, low |
 | 0x19 | `TRIG_OUT_AT_HI` | R/W | High; writing this word arms the scheduler |
 | 0x1A | `TRIG_OUT_WIDTH` | R/W | Pulse width in ticks (min 1) |

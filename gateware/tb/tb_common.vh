@@ -25,7 +25,8 @@ localparam [6:0] R_ID = 7'h00, R_ABI = 7'h01, R_BUILD = 7'h02, R_STATUS = 7'h03,
 // CONTROL bits
 localparam [31:0] C_DISP_EN = 32'h01, C_MODE_TIME = 32'h02, C_MODE_PAT = 32'h04,
                   C_MODE_WALK = 32'h06, C_TRIG_IN = 32'h08, C_TRIG_BOTH = 32'h10,
-                  C_TRIG_OUT = 32'h20, C_PPS_ALIGN = 32'h40, C_CLR_OVF = 32'h80;
+                  C_TRIG_OUT = 32'h20, C_PPS_ALIGN = 32'h40, C_CLR_OVF = 32'h80,
+                  C_GRAY = 32'h100;
 // STATUS bits
 localparam S_OCXO = 0, S_PLL = 1, S_PPS_SEEN = 2, S_OVF = 3, S_DV = 4, S_WDT = 5, S_RECENT = 6;
 localparam integer LAT_CAPTURE = 2;   // documented capture latency, ticks
