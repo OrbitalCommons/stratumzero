@@ -1,5 +1,6 @@
 [package]
 name = "stratumzero-sim"
+default-run = "stratumzero-sim"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

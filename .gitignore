@@ -13,3 +13,6 @@ __pycache__/
 *.lck
 *~
 .history/
+
+# manual PDF build output
+/build/

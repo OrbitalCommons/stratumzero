@@ -1,0 +1,64 @@
+name: User manual PDF
+
+# Builds docs/manual.md into a versioned PDF.
+# - Pull requests that touch the manual: the PDF is attached to the run as an artifact.
+# - A version tag (v1.2.3): the PDF is attached to that tag's GitHub release as
+#   StratumZero-manual-v1.2.3.pdf (the release is created if it does not exist).
+# - Manual run: builds with the version you type; attaches to a release only if asked.
+
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths: ["docs/manual.md", "docs/img/manual/**", "tools/docs/**", ".github/workflows/manual.yml"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to stamp on the PDF (default: git describe)"
+        required: false
+      release_tag:
+        description: "Attach the PDF to this existing tag's release (optional)"
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0          # git describe needs the tags
+      - name: Install pandoc
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq pandoc
+      - name: Build the PDF
+        id: build
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then version="$GITHUB_REF_NAME"
+          elif [ -n "$INPUT_VERSION" ]; then version="$INPUT_VERSION"
+          else version="$(git describe --tags --always)"; fi
+          out="build/docs/StratumZero-manual-$version.pdf"
+          tools/docs/build_manual.sh "$version" "$out"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "pdf=$out" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: StratumZero-manual-${{ steps.build.outputs.version }}
+          path: ${{ steps.build.outputs.pdf }}
+          if-no-files-found: error
+      - name: Attach to the release
+        if: github.ref_type == 'tag' || inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag }}
+          PDF: ${{ steps.build.outputs.pdf }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$PDF" --clobber
+          else
+            gh release create "$TAG" "$PDF" --title "StratumZero $TAG" --generate-notes
+          fi
