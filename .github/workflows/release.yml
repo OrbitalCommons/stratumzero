@@ -51,6 +51,7 @@ jobs:
       - uses: YosysHQ/setup-oss-cad-suite@v4
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
+          version: "2026-12-01"     # pinned: release bitstreams should not change with the nightly tools
       - name: Gateware tests and bitstream
         run: make -C gateware test bin
       - uses: esp-rs/xtensa-toolchain@v1.7.0
