@@ -720,17 +720,43 @@ Other symptoms:
 **Restart.** `POST /api/system/reboot` shuts down in order, then restarts. Allow three
 minutes for warm-up.
 
-**Firmware update.** Over Wi-Fi, from a checkout of this repository:
+**Firmware update.** Each release has a firmware image and a small update tool,
+`sz-update`, for macOS, Linux and Windows:
 
 ```bash
-cd firmware
-scripts/build_device.sh --require-bitstream
-scripts/ota.sh DEV build/stratumzero-esp32s2-app.bin
+sz-update DEV stratumzero-firmware-v1.2.3.bin
 ```
 
-The FPGA image is part of the firmware image, so one update covers both. If the new
-firmware does not reach the network, the device rolls back to the previous image on its
-own. `GET /api/ota` shows which image is running.
+Example output:
+
+```text
+Image: stratumzero-device 1.2.3+524c0ff (1359 KB)
+Device 192.168.1.159:
+  firmware  stratumzero-device 1.2.2+01a5cae
+  slot      ota_0 (valid)
+  state     RUN
+Uploading  100 %
+Uploaded and verified by the device in 21 s. It is restarting.
+Updated. Device 192.168.1.159:
+  firmware  stratumzero-device 1.2.3+524c0ff
+  slot      ota_1 (valid)
+  state     OCXO_WARMING
+Allow about 3 minutes for the oscillator to warm up before the time is valid.
+```
+
+- The tool checks that the file is StratumZero firmware before sending anything, and does
+  nothing if the device already runs that version.
+- The firmware image includes its matching FPGA image, so one file updates both.
+- The device keeps two firmware slots. The update goes into the spare one; if the new
+  firmware does not reach the network, the device **goes back to the previous firmware by
+  itself** at its next restart, and the tool reports that.
+- `sz-update DEV` on its own shows what a device is running.
+- Saved Wi-Fi networks survive an update. Display and trigger settings return to their
+  defaults, as after any restart.
+
+Without the tool, the same update is one request:
+`curl --data-binary @stratumzero-firmware-v1.2.3.bin http://DEV/api/ota`.
+To build the image yourself, see `firmware/README.md`.
 
 **Diagnostics.** `GET /api/system` reports free memory, the last reset reason and
 counters. If the firmware has crashed, `GET /api/coredump` holds the dump for analysis

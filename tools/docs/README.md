@@ -6,9 +6,10 @@
 | `manual.css` | Print stylesheet. |
 | `oled_png.py SRC DST` | Turns the OLED screens written by `oled_gallery` into PNGs. |
 
-**Releasing the manual.** Push a tag `vX.Y.Z`. The workflow builds
-`StratumZero-manual-vX.Y.Z.pdf` and attaches it to that tag's GitHub release, creating the
-release if needed. Pull requests that touch the manual get the PDF as a run artifact.
+**Releasing the manual.** It ships with every release: a tag `vX.Y.Z` runs
+`.github/workflows/release.yml`, which builds `StratumZero-manual-vX.Y.Z.pdf` alongside the
+firmware image and the update tool. Pull requests that touch the manual get the PDF as a
+run artifact.
 
 **Refreshing the pictures** after a display or web-page change:
 
