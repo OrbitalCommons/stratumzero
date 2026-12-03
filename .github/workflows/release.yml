@@ -9,14 +9,15 @@ name: Release
 #   SHA256SUMS
 # The tag must match the version in firmware/Cargo.toml and firmware/device/Cargo.toml.
 #
-# Pull requests that touch the release machinery or the update tool run the same builds
-# and keep the results as run artifacts, without publishing.
+# Pull requests that touch the firmware, the gateware or this workflow run the same builds
+# (including the gateware testbenches and the host tests) and keep the results as run
+# artifacts, without publishing.
 
 on:
   push:
     tags: ["v*"]
   pull_request:
-    paths: [".github/workflows/release.yml", "firmware/updater/**", "firmware/Cargo.toml", "firmware/Cargo.lock"]
+    paths: [".github/workflows/release.yml", "firmware/**", "gateware/**"]
 
 permissions:
   contents: write
