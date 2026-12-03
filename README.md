@@ -30,6 +30,7 @@ flash tool covered in `boards/stratumzero/docs/integration/affogato.md`.
 |---|---|
 | [`boards/stratumzero/`](boards/stratumzero/README.md) | StratumZero carrier board (KiCad files keep the historical `calibrator.*` names), KiCad 10 (2-layer, 180 × 100 mm). Schematic, PCB, libraries, fab outputs ([status](boards/stratumzero/fab/STATUS.md)), design reviews, test points, [bring-up/integration guide](boards/stratumzero/docs/integration/README.md). |
 | [`boards/stratumzero/case/`](boards/stratumzero/case/README.md) | Two-colour 3D-printed case (yapCAD DSL source, STL/3MF exports). |
+| [`docs/manual.md`](docs/manual.md) | **User manual**: setup, synchronising cameras and triggered equipment, retrieving GNSS-referenced data, faults, API quick reference. |
 | [`docs/fpga-spi-abi.md`](docs/fpga-spi-abi.md) | The FPGA ↔ ESP32 SPI register ABI shared by firmware and gateware. |
 | [`firmware/`](firmware/README.md) | Rust firmware for the ESP32-S2: bring-up state machine, FPGA loader, GNSS (UBX) handling, web UI, HTTP API, NTP server, emulator support. |
 | [`gateware/`](gateware/README.md) | Verilog for the iCE40UP5K: 64-bit timebase, PPS/trigger capture FIFO, optical word display, trigger-out scheduler, SPI slave. |
