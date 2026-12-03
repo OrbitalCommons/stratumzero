@@ -49,6 +49,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: YosysHQ/setup-oss-cad-suite@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Gateware tests and bitstream
         run: make -C gateware test bin
       - uses: esp-rs/xtensa-toolchain@v1.7.0
