@@ -148,7 +148,22 @@ curl -s -XPOST http://DEV/api/display -d '{"oled":false}'           # blank the 
 ```
 
 The mode is also in the web page's Display section. It is not saved: the device boots in
-`clock`. A fault always takes a row, in inverse video.
+`clock`.
+
+**Every screen the OLED can show.** These are drawn by the firmware's own display code
+(`firmware/host-sim/src/bin/oled_gallery.rs`), so they match the panel pixel for pixel.
+
+| Screen | When you see it |
+|---|---|
+| ![Warm-up screen: dashes and WARMING UP ETA 1:58](img/manual/oled/warmup-1.png) | **Start-up.** Dashes in place of the time. `WARMING UP  ETA m:ss` counts down the 3-minute oscillator warm-up; the ETA disappears while the device then waits for GNSS time. The bottom row rotates through the status lines below. |
+| ![Clock with date and uncertainty](img/manual/oled/clock-1.png) | **Clock, page 1.** The date, then the lock state and time uncertainty. `UTC` means locked and in RUN; `ACQUIRING` and `HOLDOVER` appear in those states. |
+| ![Clock with state and GNSS](img/manual/oled/clock-2.png) | **Clock, page 2.** The firmware state, then the GNSS fix (`3D`), satellites in use (`9sv`), and `OCXO` when the 10 MHz clock is present (`----` when not). |
+| ![Clock with last trigger and power](img/manual/oled/clock-3.png) | **Clock, page 3.** The last trigger-input edge: its count and its time within the second (`IN --` if none yet). Then the USB-C contract and the switched load current. |
+| ![Clock with network address](img/manual/oled/clock-4.png) | **Clock, page 4.** The network line: `IP a.b.c.d` when joined, `AP StratumZero-XXXXXX 192.168.71.1` in access-point mode, `STA <name> connecting` while joining. Pages change every 3 seconds. |
+| ![Stack mode: the time sixteen times](img/manual/oled/stack.png) | **Stack mode.** `hh:mm:ss` sixteen times. |
+| ![Stack mode before time is valid](img/manual/oled/stack-no-time.png) | **Stack mode, no valid time** (start-up, or GNSS lost). |
+| ![Fault in clock mode](img/manual/oled/clock-fault.png) | **Fault, clock mode.** The fault name in inverse video replaces the first status row and stays until the fault clears. See [9](#9-faults-and-troubleshooting). |
+| ![Fault in stack mode](img/manual/oled/stack-fault.png) | **Fault, stack mode.** The fault takes the bottom row. |
 
 ### 5.2 The LED word
 
@@ -179,9 +194,75 @@ Display settings (`POST /api/display`, or the web page):
 
 ### 5.3 The web page
 
-`http://DEV/` shows the state, time and uncertainty, GNSS and timing detail, power, the
-FPGA, a live copy of the LED word, the time marks and event log, and forms for the
-display, the trigger output, calibration sessions and power.
+`http://DEV/` is the control panel. It refreshes once a second.
+
+![The web page: status header and panels](img/manual/web-overview.png)
+
+The header shows the state (green `RUN`), UTC, the time uncertainty, the firmware version,
+uptime and network address. The read-only panels are:
+
+| Panel | Shows |
+|---|---|
+| GNSS receiver | Fix type and satellites, whether the receiver's time is valid, its firmware, and message counters. |
+| PPS / OCXO discipline | Lock state, the oscillator's measured frequency and offset in ppb, PPS jitter, and PPS counts. |
+| Power | The USB-C contract, the switched load current, which rails are on, and warm-up time elapsed. |
+| FPGA | Whether it is loaded, its tick rate, clock and PPS status, and event counts. |
+
+The **Power** panel's buttons: **Clear fault** resets a latched fault, **Shutdown loads**
+turns the GNSS, oscillator and display rails off in order, and **Start** brings them back.
+
+**Optical display panel**
+
+![Optical display panel](img/manual/web-display.png)
+
+The row of dots is a live copy of the LED word, with its hex value and the LED supply
+voltage underneath.
+
+| Control | Options | Effect |
+|---|---|---|
+| Mode | `time`, `pattern`, `walk`, `blank` | What the LED array shows. `time` is the calibrated word and lights only in RUN. `pattern` shows the fixed word in *Pattern*; `walk` steps one lit bit across; `blank` is off. |
+| Pattern | `0x0000`–`0xFFFF` | The word for `pattern` mode. |
+| Brightness % | 0–100 | LED brightness (sets the LED supply voltage). |
+| OLED | on / off | Blanks the OLED, for optical measurements. |
+| OLED mode | `clock (large)`, `stack (time x16, small)` | The OLED layouts in [5.1](#51-the-oled). |
+| PPS align | on / off | Re-zero the word on every PPS. Leave on. |
+
+Nothing changes until you press **Apply**. A test pattern is labelled
+`UNCALIBRATED TEST PATTERN` under the dots.
+
+**Trigger output panel**
+
+![Trigger output panel](img/manual/web-trigger-out.png)
+
+| Control | Effect |
+|---|---|
+| At UTC | An absolute start time, for example `2026-12-03T02:40:00.250Z`. Leave empty to use *or in ms*. |
+| or in ms | Start this many milliseconds from now. |
+| Width µs | Pulse width. |
+| Period µs | Repeat period; `0` is a single pulse. |
+| Count | Number of pulses in a train; empty runs until cancelled. |
+| allow uncalibrated | Permit test pulses outside RUN. |
+
+**Schedule** arms it and shows the confirmed plan; **Cancel** disarms. Details in
+[6.3](#63-firing-external-equipment-at-a-utc-time-trigger-out).
+
+**Calibration session panel**
+
+![Calibration session panel](img/manual/web-session.png)
+
+*Name* labels the run and *Edges* chooses `rising`, `falling` or `both`. **Start** begins
+recording trigger-input edges, **Stop** ends it and shows the first events, and **JSON**
+opens the stored record. Details in
+[6.4](#64-measuring-a-devices-latency-calibration-sessions).
+
+**Logs**
+
+![Trigger capture log](img/manual/web-timemarks.png)
+
+The *Trigger capture log* lists receiver time marks beside the FPGA's timestamp of the
+same edge, with their difference in nanoseconds ([7.4](#74-receiver-time-marks)).
+*FPGA event records* lists every PPS and trigger event ([7.5](#75-every-timestamped-event)),
+and *Log* shows the firmware's state changes.
 
 ## 6. Synchronising external equipment
 
