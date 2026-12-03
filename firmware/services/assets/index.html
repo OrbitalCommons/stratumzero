@@ -41,7 +41,7 @@ small{color:var(--mut)}pre{white-space:pre-wrap;margin:0;font-size:11px}
 <div class="row"><label>Mode <select id="dmode"><option>time</option><option>pattern</option><option>walk</option><option>blank</option></select></label>
 <label>Pattern <input id="dpat" size="7" value="0x8001"></label></div>
 <div class="row"><label>Brightness % <input id="dbri" type="number" min="0" max="100" value="50" style="width:5em"></label>
-<label><input type="checkbox" id="doled" checked> OLED</label> <label><input type="checkbox" id="dalign" checked> PPS align</label></div>
+<label><input type="checkbox" id="doled" checked> OLED</label> <label>OLED mode <select id="domode"><option value="clock">clock (large)</option><option value="stack">stack (time x16, small)</option></select></label> <label><input type="checkbox" id="dalign" checked> PPS align</label></div>
 <button onclick="setDisplay()">Apply</button> <small id="dres"></small>
 </section>
 <section><h2>Trigger output (J7)</h2>
@@ -93,7 +93,7 @@ let evNext=0;
 function addMark(m){const tr=document.createElement('tr');tr.innerHTML=`<td>${m.seq}</td><td>${m.status}</td><td>${m.count}</td><td>${m.rising.utc??'—'}</td><td>${m.fpga.utc??'—'}</td><td>${m.fpga.delta_ns??'—'}</td><td>${m.acc_est_ns}</td><td>${m.skipped_edges??''}</td>`;const tb=$('marks');tb.insertBefore(tr,tb.firstChild);while(tb.children.length>200)tb.removeChild(tb.lastChild)}
 async function marks(){const j=await api('GET','/api/timemarks?since=0&limit=50');j.timemarks.forEach(addMark);
  const es=new EventSource('/api/stream?since='+j.next);es.addEventListener('timemark',ev=>addMark(JSON.parse(ev.data)))}
-function setDisplay(){api('POST','/api/display',{mode:$('dmode').value,pattern:$('dpat').value,brightness_pct:+$('dbri').value,oled:$('doled').checked,pps_align:$('dalign').checked}).then(j=>{$('dres').textContent=j.error||'ok'})}
+function setDisplay(){api('POST','/api/display',{mode:$('dmode').value,pattern:$('dpat').value,brightness_pct:+$('dbri').value,oled:$('doled').checked,oled_mode:$('domode').value,pps_align:$('dalign').checked}).then(j=>{$('dres').textContent=j.error||'ok'})}
 function trigOut(){const b={width_us:+$('tw').value,period_us:+$('tp').value,allow_uncalibrated:$('tun').checked};if($('tat').value)b.at=$('tat').value;else b.in_ms=+$('tin').value;if($('tc').value)b.count=+$('tc').value;api('POST','/api/trigger/out',b).then(show('tres'))}
 function session(a){api('POST','/api/calibration/session',{action:a,name:$('sname').value,edges:$('sedge').value}).then(j=>{if(j.events){j.events=j.events.slice(0,20).map(e=>`${e.index} ${e.edge} ${e.utc} ±${f(e.uncertainty_ns,0)}ns`)}show('sres')(j)})}
 function power(a){api('POST','/api/power',{action:a})}

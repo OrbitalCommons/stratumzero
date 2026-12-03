@@ -428,7 +428,8 @@ curl -s -XPOST http://DEV/api/display -d '{"mode":"time","led_vdd":3.8,"oled":fa
 Fields: `mode` (`time|pattern|walk|blank`), `pattern` (int or hex string),
 `brightness_pct` (0–100, linear in LED_VDD) **or** `dac_code` (0–4095, 0 brightest)
 **or** `led_vdd` (2.89–4.67 V), `oled` (bool), `oled_contrast` (0–255),
-`pps_align` (bool). Response adds `dac_applied`, `led_vdd`, `fpga_display_enabled`,
+`oled_mode` (`clock`, the default large `hh:mm:ss` with rotating status rows, or `stack`,
+`hh:mm:ss` in small text sixteen times; not saved across a restart), `pps_align` (bool). Response adds `dac_applied`, `led_vdd`, `fpga_display_enabled`,
 `calibrated_display`, `label`. Brightness changes are a single DAC fast write; the LEDs
 are not blanked (a blank around the write was a visible flicker on every step). Time mode lights only in RUN; patterns from
 OCXO_WARMING on.
