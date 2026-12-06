@@ -1,0 +1,2 @@
+serial,mac,hardware,module,built,firmware_at_last_contact,status,notes
+SZ-A-0001,e8:3d:c1:42:35:80,revision A carrier,Affogato v1,2026-10,0.1.0+01a5cae with the OLED stack mode (as commit 9cb859f); flashed 2026-12-02,sold (reported 2026-12-05),"First unit. No serial stored on the device: it identifies by MAC. Bring-up unit: R173 reworked to 150 ohm + 33 pF on the OCXO clock line; Wi-Fi antenna repositioned (validation/ocxo-wifi). Its access point is StratumZero-423581."
