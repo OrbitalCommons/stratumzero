@@ -110,7 +110,7 @@ SAFE -> WAIT_POWER -> FPGA_SAFE -> POWER_AUTHORIZED -> LOAD_ON -> GPS_ON -> OCXO
 | SAFE | GPIO4/5/6 driven low *before* becoming outputs; CRESET_N low; GPIO43/44, GPIO1/2 hi-Z; GPIO42 open-drain released; GPIO35/40 inputs without pulls | — |
 | WAIT_POWER | HUSB238 readable (I2C 0x08, double reads) | 5 s → `pd_unreadable` (auto-recovers) |
 | FPGA_SAFE | load bitstream with switched rails **off**; CONTROL = 0; ID, ABI major, SCRATCH patterns; watchdog kicked | load/ABI failure → `fpga_load` / `fpga_abi` |
-| POWER_AUTHORIZED | 3 stable 5 V/3 A samples (STATUS0 = 0x1A, attached) ≥100 ms apart | blocks (low-load diagnostics) |
+| POWER_AUTHORIZED | 3 stable samples of a 5 V contract at 1.5 A or more (attached) ≥100 ms apart | blocks (low-load diagnostics) |
 | LOAD_ON | GPIO4 = 1; after 30 ms ramp + 50 ms settle: OLED/DAC bus enabled, idle current < 0.5 A | `load_rail_anomaly` |
 | GPS_ON | GPIO6 = 1, UART stays hi-Z for 1 s, then 38400 + configuration transaction; retries pulse GPIO42 low 5 ms | 3 × 21 s → `gps_no_response` |
 | OCXO_WARMING | GPIO5 = 1; requires `ocxo_ok && pll_locked` within 2 s, then 180 s warm-up | `ocxo_no_clock` |
@@ -118,7 +118,7 @@ SAFE -> WAIT_POWER -> FPGA_SAFE -> POWER_AUTHORIZED -> LOAD_ON -> GPS_ON -> OCXO
 | RUN | calibrated display (time mode) and trigger output allowed | loses qualification → TIME_ACQUIRE (blank); clock loss > 2 s → OCXO_WARMING |
 
 Global guards: PD > 5 V (`pd_over_voltage`), detach/downgrade (`pd_lost`, auto
-retry after 2 s of stable contract), switched current > 2.2 A (`over_current`,
+retry after 2 s of stable contract), switched current > 1.0 A (`over_current`,
 latched), FPGA link/watchdog failure (`fpga_lost`, latched). Every fault applies
 the shutdown order from the integration README: blank and disarm (CONTROL) →
 GPS UART detached and GPIO43 hi-Z → RESET released → GPIO6 low → time marked

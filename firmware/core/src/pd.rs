@@ -127,7 +127,7 @@ impl PdQualifier {
         self.feed_min(now_ms, a, b, 3000)
     }
 
-    /// `feed` with a lower contract floor (bench builds only; see `AppConfig::pd_min_ma`).
+    /// `feed` with a chosen contract floor (see `AppConfig::pd_min_ma`; the device uses 1500).
     pub fn feed_min(&mut self, now_ms: u64, a: PdRaw, b: PdRaw, min_ma: u16) -> bool {
         let st = PdStatus::decode(a);
         let ok = a == b && st.is_5v_at_least(min_ma) && !st.response_error();

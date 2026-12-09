@@ -50,7 +50,7 @@ All connectors are on the right-hand edge, top to bottom:
 
 | Connector | Use | Electrical |
 |---|---|---|
-| **USB-C** (J3) | Power, and USB data to the ESP32-S2. | Needs a source that offers **5 V / 3 A**. The device never requests more than 5 V. It will not turn on its loads from a source that offers less current. |
+| **USB-C** (J3) | Power, and USB data to the ESP32-S2. | Needs a USB Power Delivery source that offers **5 V at 1.5 A or more**. The device never requests more than 5 V. It will not turn on its loads from a source that offers less current. |
 | **INPUT** (J6, SMA) | Trigger input. | 0–5 V logic, threshold 2.5 V. An RC filter (about 0.7 µs, cut-off ~160 kHz) rejects very short pulses. Not a protected industrial input: stay within 0–5 V. |
 | **OUTPUT** (J7, SMA) | Trigger output. | 5 V logic for a **high-impedance** load. It will not drive 5 V into 50 Ω. |
 | **GPS ANT** (J5, SMA) | Active GNSS antenna. | Supplies antenna bias (3.3 V, 50 mA maximum). Give the antenna a clear view of the sky. |
@@ -84,7 +84,7 @@ The firmware state is shown on the OLED and in `GET /api/status`:
 
 | State | Meaning |
 |---|---|
-| `WAIT_POWER`, `POWER_AUTHORIZED` | Checking the USB-C source. Stays here if the source does not offer 5 V / 3 A. |
+| `WAIT_POWER`, `POWER_AUTHORIZED` | Checking the USB-C source. Stays here if the source does not offer 5 V at 1.5 A or more. |
 | `LOAD_ON`, `GPS_ON` | Switched 5 V on, receiver powered and configured. |
 | `OCXO_WARMING` | Oscillator on; 3-minute warm-up. |
 | `TIME_ACQUIRE` | Waiting for 10 good PPS intervals, a confirmed second, and the leap-second count. |
@@ -720,11 +720,11 @@ curl -s -XPOST http://DEV/api/power -d '{"action":"clear_fault"}'
 
 | Fault | Meaning | What to do |
 |---|---|---|
-| `pd_unreadable`, `pd_lost` | The USB-C source went away or cannot be read. | Clears itself when a stable 5 V / 3 A source returns. Try another supply or cable. |
+| `pd_unreadable`, `pd_lost` | The USB-C source went away or cannot be read. | Clears itself when a stable 5 V source of 1.5 A or more returns. Try another supply or cable. |
 | `pd_over_voltage` | The source is supplying more than 5 V. | Use a different supply. |
 | `ocxo_no_clock` | No 10 MHz at the FPGA within 2 s of turning the oscillator on. | Most often the compute module is not fully seated on the FPGA-end connector. Power off, press both ends of the module down, power on. |
 | `gps_no_response` | The receiver did not answer. | Power-cycle. If it persists, the receiver or its supply needs attention. |
-| `over_current` *(latched)* | Switched current above 2.2 A. | Disconnect anything on the ports, clear the fault. |
+| `over_current` *(latched)* | Switched current above 1.0 A. | Disconnect anything on the ports, clear the fault. |
 | `load_rail_anomaly` | The switched rail drew too much at turn-on. | Power-cycle; check for shorts. |
 | `fpga_load`, `fpga_abi`, `fpga_lost` *(lost is latched)* | The FPGA did not load, or stopped answering. | Reseat the module; power-cycle. |
 
@@ -732,7 +732,7 @@ Other symptoms:
 
 | Symptom | Likely cause |
 |---|---|
-| Stuck in `POWER_AUTHORIZED` | The USB-C source does not offer 5 V / 3 A. |
+| Stuck in `POWER_AUTHORIZED` | The USB-C source does not offer 5 V at 1.5 A or more over USB Power Delivery. |
 | Stuck in `TIME_ACQUIRE`, LED word dark | No GNSS time yet. Check the antenna and its sky view; a cold start can take several minutes. |
 | Not on the network; `StratumZero-XXXXXX` is visible | None of the saved networks is in range, or a password is wrong ([4](#4-network-setup)). |
 | Wi-Fi drops when the oscillator turns on | The oscillator's 10 MHz edges interfere with the 2.4 GHz antenna. Move the Wi-Fi antenna and its cable away from the oscillator end of the board. |

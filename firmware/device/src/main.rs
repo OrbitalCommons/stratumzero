@@ -93,7 +93,6 @@ fn main() {
     let cfg = AppConfig {
         power: power::Config {
             ocxo_warmup_ms: if cfg!(feature = "sim") { 10_000 } else if cfg!(feature = "bench") { 2_000 } else { 180_000 },
-            overcurrent_a: if cfg!(feature = "bench") { 1.0 } else { power::Config::default().overcurrent_a },
             // Bring-up diagnostic: SZ_OCXO_TIMEOUT_MS at build holds OCXO_EN on that long
             // without a clock (default 2 s), so TP8/TP6 can be probed with a meter.
             ocxo_clock_timeout_ms: option_env!("SZ_OCXO_TIMEOUT_MS").and_then(|v| v.parse().ok()).unwrap_or(power::Config::default().ocxo_clock_timeout_ms),
@@ -103,7 +102,7 @@ fn main() {
         // carrier; the 100 ppm interval tolerance meant for the OCXO rejected every PPS.
         time: if cfg!(feature = "bench") { timemodel::Config { tol_ppm: 20_000.0, ..Default::default() } } else { Default::default() },
         bench: cfg!(feature = "bench"),
-        pd_min_ma: if cfg!(feature = "bench") { 1500 } else { 3000 },
+        pd_min_ma: 1500,
         // The literal ends in a NUL so tools reading the image (sz-update) can tell where the
         // version stops; without it the linker ran the next string straight on.
         fw_version: concat!("stratumzero-device ", env!("CARGO_PKG_VERSION"), "+", env!("SZ_GIT"), "\0").trim_end_matches('\0'),

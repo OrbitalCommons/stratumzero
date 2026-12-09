@@ -6,7 +6,7 @@
 //! machine is pure: the application gathers [`Inputs`], calls [`Sequencer::step`]
 //! and applies the returned [`Outputs`] in the safe order (see `app.rs`).
 //! Timeouts enter a fault rather than enabling loads on expiry. Conditions that
-//! are legitimately open-ended (no PD 3 A contract, no sky view) block with a
+//! are legitimately open-ended (no adequate PD contract, no sky view) block with a
 //! visible reason instead.
 
 use alloc::collections::VecDeque;
@@ -81,7 +81,7 @@ impl Default for Config {
             gps_reset_pulse_ms: 5,
             ocxo_clock_timeout_ms: 2_000,
             ocxo_warmup_ms: 180_000,
-            overcurrent_a: 2.2,
+            overcurrent_a: 1.0,
             load_idle_max_a: 0.5,
             clock_loss_grace_ms: 2_000,
         }
@@ -274,9 +274,9 @@ impl Sequencer {
             }
             State::PowerAuthorized => {
                 if i.pd_authorized {
-                    self.go(now, State::LoadOn, None, "stable PD 5V/3A");
+                    self.go(now, State::LoadOn, None, "stable PD 5V contract");
                 } else {
-                    self.blocked = Some("waiting for stable PD 5V/3A contract (low-load diagnostics)");
+                    self.blocked = Some("waiting for a stable PD 5V contract of 1.5A or more (low-load diagnostics)");
                 }
             }
             State::LoadOn => {

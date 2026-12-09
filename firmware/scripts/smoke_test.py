@@ -118,7 +118,7 @@ def main():
         check(s["simulated"] is True, "status reports simulated hardware")
     check(s["fpga"]["info"]["id"] == 0x4743414C, "FPGA ID reads 'GCAL' over the SPI ABI")
     check(s["gps"]["configured"] and s["gps"]["baud"] == 115200, "receiver configured (VALSET+ACK+VALGET) and switched to 115200")
-    check(s["power"]["pd_authorized"], "PD 5V/3A contract authorised")
+    check(s["power"]["pd_authorized"], "PD 5V contract (1.5A or more) authorised")
 
     st, t = req(base, "GET", "/api/time")
     check(st == 200 and t["valid"], f"GET /api/time valid: {t.get('utc')} ±{t.get('uncertainty_ns', 0):.0f} ns")
