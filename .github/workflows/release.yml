@@ -58,6 +58,7 @@ jobs:
       - uses: esp-rs/xtensa-toolchain@v1.7.0
         with:
           default: true
+          version: "1.97.0.0"       # pinned: 1.100 moved cargo's build directories and broke the partition-table path
           buildtargets: esp32s2
           ldproxy: true
       - name: Install espflash

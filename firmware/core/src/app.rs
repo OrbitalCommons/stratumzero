@@ -51,7 +51,8 @@ pub struct AppConfig {
     /// Bench build: relaxed power policy for a partially populated board. Reported
     /// in /api/status so a bench image is never mistaken for a time reference.
     pub bench: bool,
-    /// Minimum PD 5 V contract current to authorise power (3000 = the 5 V/3 A rule).
+    /// Minimum PD 5 V contract current to authorise power. The board asks for 3 A and
+    /// takes what the source offers; 1.5 A covers the measured load with margin.
     pub pd_min_ma: u16,
 }
 
@@ -71,7 +72,7 @@ impl Default for AppConfig {
             raw_cap: 24,
             nominal_tick_hz: 10_000_000,
             bench: false,
-            pd_min_ma: 3000,
+            pd_min_ma: 1500,
         }
     }
 }
@@ -1418,12 +1419,24 @@ mod tests {
     fn low_pd_contract_keeps_loads_off() {
         let cfg = AppConfig { simulated: true, ..Default::default() };
         let mut app = App::new(cfg);
-        let mut board = SimBoard::new(SimConfig { pd: PdRaw { status0: 0x14, status1: 0x4C, src_pdo_5v: 0x84 }, ..Default::default() });
+        // 5 V / 1 A: below the 1.5 A floor
+        let mut board = SimBoard::new(SimConfig { pd: PdRaw { status0: 0x12, status1: 0x4C, src_pdo_5v: 0x82 }, ..Default::default() });
         app.init(&mut board);
         run(&mut app, &mut board, 10_000_000);
         assert_eq!(app.seq.state, State::PowerAuthorized);
         assert!(!board.load_en && !board.display_bus);
         assert!(board.fpga.configured, "FPGA loaded while switched rails are off");
+    }
+
+    #[test]
+    fn pd_contract_of_1500_ma_is_enough() {
+        let cfg = AppConfig { simulated: true, ..Default::default() };
+        let mut app = App::new(cfg);
+        let mut board = SimBoard::new(SimConfig { pd: PdRaw { status0: 0x14, status1: 0x4C, src_pdo_5v: 0x84 }, ..Default::default() });
+        app.init(&mut board);
+        run(&mut app, &mut board, 10_000_000);
+        assert!(board.load_en, "loads on at 5 V / 1.5 A: {:?}", app.seq.state);
+        assert_ne!(app.seq.state, State::PowerAuthorized);
     }
 
     #[test]

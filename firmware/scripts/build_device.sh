@@ -10,6 +10,10 @@ feat=()
 # extra cargo features, e.g. SZ_FEATURES=bench for a partially populated board
 [ -n "${SZ_FEATURES:-}" ] && feat+=(--features "$SZ_FEATURES")
 cd "$FW_DIR/device"
+# sdkconfig.defaults names the partition table by a path relative to esp-idf-sys's build
+# directory. Newer cargo nests that directory one level deeper, where the same path lands
+# in target/, so keep a copy there too.
+mkdir -p target && cp partitions_4mb.csv target/partitions_4mb.csv
 MCU=esp32s2 cargo build --release --target xtensa-esp32s2-espidf "${feat[@]}"
 out=target/xtensa-esp32s2-espidf/release
 mkdir -p "$SZ_BUILD_DIR"
