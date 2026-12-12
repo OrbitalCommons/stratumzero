@@ -1,0 +1,60 @@
+# Changelog
+
+Changes that matter to someone using or updating a StratumZero. The newest release is
+first. The section for a version becomes that release's notes on GitHub, so a version
+cannot be tagged until it has a section here (see `tools/release/README.md`).
+
+Versions follow [Semantic Versioning](https://semver.org/): the firmware, the `sz-update`
+tool and the manual share one version number.
+
+## [0.2.0] - 2026-12-11
+
+### Changed
+
+- **Power source:** the device now starts on any USB Power Delivery source that offers
+  5 V at 1.5 A or more. Before, it required exactly 5 V / 3 A and stayed in
+  `POWER_AUTHORIZED` on anything else.
+- **Over-current trip:** the switched rails now trip at 1.0 A, down from 2.2 A, so the
+  limit sits inside the smallest accepted supply. Measured peak draw at a cold start is
+  0.47 A.
+
+### Known gaps
+
+- **No macOS build of `sz-update` in this release.** GitHub's macOS build machines were
+  unavailable when it was cut. On a Mac, build the tool yourself (needs
+  [Rust](https://rustup.rs)):
+
+  ```sh
+  git clone --branch v0.2.0 --depth 1 https://github.com/OrbitalCommons/stratumzero
+  cd stratumzero/firmware
+  cargo build --release -p sz-update
+  ./target/release/sz-update <device address> stratumzero-firmware-v0.2.0.bin
+  ```
+
+  The Linux and Windows builds are attached as usual.
+
+### Upgrade notes
+
+- No settings are lost. Saved Wi-Fi networks and display options carry over.
+- The FPGA image is unchanged (ABI 1.1).
+
+## [0.1.0] - 2026-12-06
+
+First public release.
+
+### Added
+
+- GNSS-disciplined time on a 16-bit LED word (15.26 µs per step), with trigger input
+  timestamps and a trigger output.
+- LED word in binary or Gray code.
+- OLED clock with rotating status rows, a warm-up countdown, and a `stack` mode that
+  repeats the time down the screen.
+- Web interface and HTTP API, including live events.
+- Up to four saved Wi-Fi networks; the device joins the strongest one in range and
+  falls back to its own access point.
+- Network updates with automatic rollback, and the `sz-update` tool for macOS, Linux
+  and Windows.
+- User manual as a versioned PDF.
+
+[0.2.0]: https://github.com/OrbitalCommons/stratumzero/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/OrbitalCommons/stratumzero/releases/tag/v0.1.0

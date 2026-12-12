@@ -89,7 +89,7 @@ dependencies = [
 
 [[package]]
 name = "stratumzero-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "libm",
  "serde",
@@ -98,7 +98,7 @@ dependencies = [
 
 [[package]]
 name = "stratumzero-services"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "log",
  "serde_json",
@@ -107,7 +107,7 @@ dependencies = [
 
 [[package]]
 name = "stratumzero-sim"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "log",
  "stratumzero-core",
@@ -127,7 +127,7 @@ dependencies = [
 
 [[package]]
 name = "sz-update"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde_json",
 ]
