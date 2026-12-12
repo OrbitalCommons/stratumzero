@@ -1215,7 +1215,7 @@ checksum = "6ce2be8dc25455e1f91df71bfa12ad37d7af1092ae736f3a6cd0e37bc7810596"
 
 [[package]]
 name = "stratumzero-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "libm",
  "serde",
@@ -1224,7 +1224,7 @@ dependencies = [
 
 [[package]]
 name = "stratumzero-device"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "embuild",
  "esp-idf-svc",
@@ -1237,7 +1237,7 @@ dependencies = [
 
 [[package]]
 name = "stratumzero-services"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "log",
  "serde_json",

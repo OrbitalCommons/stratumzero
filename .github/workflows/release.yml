@@ -4,10 +4,12 @@ name: Release
 #   stratumzero-firmware-vX.Y.Z.bin         the update image (firmware + its FPGA image)
 #   stratumzero-full-flash-vX.Y.Z.bin       bootloader + partitions + firmware, for USB flashing
 #   stratumzero-firmware-vX.Y.Z.elf         symbols, for decoding crash dumps
-#   sz-update-vX.Y.Z-<platform>             the network update tool (macOS, Linux, Windows)
+#   sz-update-vX.Y.Z-<platform>             the network update tool (Linux, Windows; macOS is off, see below)
 #   StratumZero-manual-vX.Y.Z.pdf           the user manual
 #   SHA256SUMS
-# The tag must match the version in firmware/Cargo.toml and firmware/device/Cargo.toml.
+# The tag must match the version in firmware/Cargo.toml and firmware/device/Cargo.toml, and
+# CHANGELOG.md must have a section for it: that section opens the release notes.
+# See tools/release/README.md.
 #
 # Pull requests that touch the firmware, the gateware or this workflow run the same builds
 # (including the gateware testbenches and the host tests) and keep the results as run
@@ -17,7 +19,7 @@ on:
   push:
     tags: ["v*"]
   pull_request:
-    paths: [".github/workflows/release.yml", "firmware/**", "gateware/**"]
+    paths: [".github/workflows/release.yml", "firmware/**", "gateware/**", "CHANGELOG.md", "tools/release/**"]
 
 permissions:
   contents: write
@@ -34,6 +36,7 @@ jobs:
           ws=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' firmware/Cargo.toml)
           dev=$(sed -n '/^\[package\]/,/^\[/s/^version = "\(.*\)"/\1/p' firmware/device/Cargo.toml)
           [ "$ws" = "$dev" ] || { echo "::error::firmware/Cargo.toml is $ws but firmware/device/Cargo.toml is $dev"; exit 1; }
+          tools/release/changelog_section.sh "$ws" > /dev/null || { echo "::error file=CHANGELOG.md::no changelog section for $ws"; exit 1; }
           if [ "$GITHUB_REF_TYPE" = tag ]; then
             [ "$GITHUB_REF_NAME" = "v$ws" ] || { echo "::error::tag $GITHUB_REF_NAME does not match the firmware version $ws (bump both Cargo.toml files first)"; exit 1; }
             echo "version=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
@@ -91,7 +94,10 @@ jobs:
         include:
           - { os: ubuntu-latest, platform: linux-x86_64, targets: x86_64-unknown-linux-musl }
           - { os: ubuntu-latest, platform: linux-arm64, targets: aarch64-unknown-linux-musl }
-          - { os: macos-latest, platform: macos-universal, targets: "aarch64-apple-darwin x86_64-apple-darwin" }
+          # macOS is off for now: GitHub's macOS runners were not picking jobs up (cancelled unstarted
+          # after 15 minutes, 2026-12-09 and -10), which blocked the whole release. Re-enable when they
+          # are back. Until then macOS users build sz-update themselves (see CHANGELOG.md).
+          # - { os: macos-latest, platform: macos-universal, targets: "aarch64-apple-darwin x86_64-apple-darwin" }
           - { os: windows-latest, platform: windows-x86_64, targets: x86_64-pc-windows-msvc }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
@@ -170,7 +176,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cat > notes.md <<EOF
+          prev=$(git tag --list 'v[0-9]*' --sort=-v:refname | grep -vx "$GITHUB_REF_NAME" | head -n 1)
+          {
+            echo "## What's new"
+            echo
+            tools/release/changelog_section.sh "$VERSION"
+            echo
+            cat <<EOF
           ## Updating a device
 
           1. Download \`stratumzero-firmware-$VERSION.bin\` and the \`sz-update\` archive for your computer.
@@ -182,4 +194,10 @@ jobs:
 
           \`stratumzero-full-flash-$VERSION.bin\` is only for programming a blank module over USB.
           EOF
-          gh release create "$GITHUB_REF_NAME" dist/* --title "StratumZero $VERSION" --notes-file notes.md --generate-notes
+            if [ -n "$prev" ]; then
+              echo
+              echo "**Every commit:** https://github.com/$GITHUB_REPOSITORY/compare/$prev...$GITHUB_REF_NAME"
+            fi
+          } > notes.md
+          cat notes.md
+          gh release create "$GITHUB_REF_NAME" dist/* --title "StratumZero $VERSION" --notes-file notes.md
