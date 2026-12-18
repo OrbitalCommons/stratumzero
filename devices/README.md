@@ -17,5 +17,11 @@ addresses are public.
 To read a unit's MAC, look at the access-point name, or at your router's client list while
 the unit is on your network.
 
+`tools/factory/flash_new_module.sh` flashes a blank module on the programming carrier and
+prints its MAC address and access-point name.
+
+`SZ-A-0002` is held for a unit that is still in bring-up (MAC `e8:3d:c1:42:35:ae`); its row
+will be added when it is through.
+
 Add a row when a unit is brought up, and update `firmware_at_last_contact` and `status`
 when they change. Customer details do not belong here.
