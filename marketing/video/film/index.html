@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>StratumZero launch film</title>
+    <style>
+      html, body { margin: 0; background: #05070d; overflow: hidden; }
+      #stage { position: relative; width: 1920px; height: 1080px; }
+      #stage canvas { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+    </style>
+    <script type="importmap">
+      { "imports": { "three": "../build/assets/three.module.min.js" } }
+    </script>
+    <script type="module" src="film.js"></script>
+  </head>
+  <body>
+    <div id="stage"><canvas id="bg" width="1920" height="1080"></canvas><canvas id="gl"></canvas><canvas id="ui" width="1920" height="1080"></canvas></div>
+  </body>
+</html>
