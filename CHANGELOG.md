@@ -7,6 +7,22 @@ cannot be tagged until it has a section here (see `tools/release/README.md`).
 Versions follow [Semantic Versioning](https://semver.org/): the firmware, the `sz-update`
 tool and the manual share one version number.
 
+## [Unreleased]
+
+### Added
+
+- **Case files in every release**, as `stratumzero-case-vX.Y.Z.zip`: the print-ready
+  3D-printed case, the STEP files for a machined aluminium case, and the adapter for the
+  25 x 27 mm display.
+
+### Changed
+
+- **Printed case:** the LED light guide is now a separate block that screws in behind the
+  front and clamps a sheet of diffuser. The LED and PPS holes are open, so the case
+  prints in one material.
+- **Display opening** moved 0.85 mm down, so the bottom of the picture is no longer cut
+  off on the 25 x 27 mm display.
+
 ## [0.2.0] - 2026-12-11
 
 ### Changed

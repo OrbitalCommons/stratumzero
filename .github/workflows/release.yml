@@ -6,6 +6,7 @@ name: Release
 #   stratumzero-firmware-vX.Y.Z.elf         symbols, for decoding crash dumps
 #   sz-update-vX.Y.Z-<platform>             the network update tool (Linux, Windows; macOS is off, see below)
 #   StratumZero-manual-vX.Y.Z.pdf           the user manual
+#   stratumzero-case-vX.Y.Z.zip             the case: print files, CNC STEP files, display adapter
 #   SHA256SUMS
 # The tag must match the version in firmware/Cargo.toml and firmware/device/Cargo.toml, and
 # CHANGELOG.md must have a section for it: that section opens the release notes.
@@ -19,7 +20,7 @@ on:
   push:
     tags: ["v*"]
   pull_request:
-    paths: [".github/workflows/release.yml", "firmware/**", "gateware/**", "CHANGELOG.md", "tools/release/**"]
+    paths: [".github/workflows/release.yml", "firmware/**", "gateware/**", "CHANGELOG.md", "tools/release/**", "boards/stratumzero/case/**"]
 
 permissions:
   contents: write
@@ -165,6 +166,8 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq pandoc
           tools/docs/build_manual.sh "$VERSION" "dist/StratumZero-manual-$VERSION.pdf"
+      - name: Case files
+        run: tools/release/case_bundle.sh "$VERSION" "dist/stratumzero-case-$VERSION.zip"
       - name: Checksums
         run: cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS
       - uses: actions/upload-artifact@v7

@@ -11,9 +11,13 @@ module calibrator_case
 #   SHELL   dark body: flat top (print face-down), walls, round LED light
 #           tubes, corner bosses for M3 heat-set inserts, round SMA holes,
 #           USB-C opening, side window for the PPS LED (D74)
-#   WINDOWS clear inserts: thin discs over the 64 display LEDs and a disc in
-#           the right wall between J7 and J5 for the edge-facing PPS LED;
-#           print with SHELL as a second material
+#   LEDBLOCK dark light guide for the 64 display LEDs, a separate block held
+#           under the front skin by four M2 screws at its corners; it clamps a
+#           plain rectangle of diffuser sheet
+#   DIFFUSER the diffuser sheet, 98 x 44 mm (not a printed part)
+#   WINDOWS optional clear inserts, all off by default: discs over the display
+#           LEDs, a disc in the PPS hole in the right wall, a pane over the
+#           OLED; print with SHELL as a second material
 #   PLATE   dark back plate: countersunk M3 holes, standoffs, vent slots
 #   PREVIEW shell + windows + plate + a board/connector envelope, exploded,
 #           as a list so each part keeps its material colour
@@ -71,6 +75,35 @@ command led_x(i: int) -> float:
 
 command led_y(j: int) -> float:
     emit 0.0 - (48.0 + 12.0 * j)
+
+# LED block (the light guide as its own part). The diffuser sheet is a plain
+# rectangle, blk_x0..blk_x1 by blk_y0..blk_y1 (98 x 44 mm). The block is held by
+# four M2 screws in tabs at its corners, outside the sheet. The tabs sit in the
+# gaps between the 2.5 mm tall 100 uF capacitors that line both ends of the LED
+# field, and the lower right one stops 0.9 mm short of the display.
+command blk_x0() -> float:
+    emit 28.0
+
+command blk_x1() -> float:
+    emit 126.0
+
+command blk_y0() -> float:
+    emit -88.0
+
+command blk_y1() -> float:
+    emit -44.0
+
+command blk_sx(k: int) -> float:
+    let v: float = 25.0
+    if k % 2 == 1:
+        v = 129.0
+    emit v
+
+command blk_sy(k: int) -> float:
+    let v: float = -45.0
+    if k >= 2:
+        v = -86.5
+    emit v
 
 # Corner mounting holes H2..H5 (KiCad 24/196, 14/106).
 command hole_x(k: int) -> float:
@@ -173,6 +206,10 @@ command SHELL(
     insert_d: float @ui(label="Heat-set insert hole", min=2.5, max=5.0, group="Fasteners") = 4.0,
     insert_depth: float @ui(label="Insert hole depth", min=3.0, max=7.0, group="Fasteners") = 6.5,
     oled_open: bool @ui(label="Open OLED aperture (else clear window)", group="Windows") = true,
+    led_block: bool @ui(label="Separate screwed-in LED block with a diffuser (else printed-in tubes)", group="LED block") = true,
+    boss_d: float @ui(label="Block screw boss diameter", min=4.0, max=6.0, group="LED block") = 5.0,
+    boss_h: float @ui(label="Block screw boss height below the skin", min=2.5, max=4.5, group="LED block") = 3.2,
+    pilot_d: float @ui(label="M2 pilot hole (self-tapping or to tap)", min=1.5, max=2.0, group="LED block") = 1.7,
     labels: bool @ui(label="Engraved labels (non-manifold)", group="Body") = false,
     vents: bool @ui(label="Honeycomb around the edge walls", group="Vents") = true,
     vent_r: float @ui(label="Hex circumradius", min=1.0, max=3.0, group="Vents") = 1.75,
@@ -216,30 +253,45 @@ command SHELL(
         let hy: float = hole_y(k)
         body = difference(union(body, vcyl(hx, hy, 3.5, 0.0, h_in + 0.5)), vcyl(hx, hy, hole_r, -1.0, hole_d))
 
-    # Round light tubes over the 64 display LEDs: one solid bar per row with a
-    # bore per LED (6 mm pitch leaves at least a tube_wall web between bores).
     let bore: float = win / 2.0 + 0.2
     let half: float = bore + tube_wall
-    for j in range(4):
-        let ly: float = led_y(j)
-        let row: solid = bx(led_x(0) - 3.0, ly - half, tube_gap, led_x(15) + 3.0, ly + half, h_in + 0.5)
-        body = union(body, row)
+    if led_block:
+        # The light guide is the separate LEDBLOCK part. The shell keeps only the
+        # window holes through the skin, and four bosses under the skin that the
+        # block's M2 screws thread into. A plain rectangle of diffuser is clamped
+        # between the block and the skin.
+        require boss_h + 0.8 < h_in - tube_gap
         for i in range(16):
-            let lx: float = led_x(i)
-            body = difference(body, vcyl(lx, ly, bore, tube_gap - 1.0, h_in + 0.1),
-                              vcyl(lx, ly, win / 2.0, h_in, zt + 1.0))
+            for j in range(4):
+                body = difference(body, vcyl(led_x(i), led_y(j), win / 2.0, h_in - 1.0, zt + 1.0))
+        for k in range(4):
+            body = difference(union(body, vcyl(blk_sx(k), blk_sy(k), boss_d / 2.0, h_in - boss_h, h_in + 0.5)),
+                              vcyl(blk_sx(k), blk_sy(k), pilot_d / 2.0, h_in - boss_h - 1.0, h_in + 0.8))
+    if not led_block:
+        # Round light tubes over the 64 display LEDs: one solid bar per row with a
+        # bore per LED (6 mm pitch leaves at least a tube_wall web between bores).
+        for j in range(4):
+            let ly: float = led_y(j)
+            let row: solid = bx(led_x(0) - 3.0, ly - half, tube_gap, led_x(15) + 3.0, ly + half, h_in + 0.5)
+            body = union(body, row)
+            for i in range(16):
+                let lx: float = led_x(i)
+                body = difference(body, vcyl(lx, ly, bore, tube_gap - 1.0, h_in + 0.1),
+                                  vcyl(lx, ly, win / 2.0, h_in, zt + 1.0))
 
     # PPS LED D74 (198.7, -79.975) sits at the board edge between J7 and J5 and
     # is viewed from the side: a round window through the right wall.
     let ind: solid = difference(body, xcyl(pps_y(), pps_z(), pps_r(), ix1 - 1.0, ix1 + wall + 1.0))
 
     # OLED (DS1) glass: X 136.1..157.9, Y -89.8..-79.0, 5.8 mm above the board.
+    # The opening sits 0.85 mm lower than that glass: on a built unit (2026-12-23 photo) the lit
+    # area was cut off at the bottom and had 1.25 mm spare at the top.
     let oled_top: float = zt - 0.6
-    let cut: solid = difference(ind, bx(135.5, -90.4, h_in - 1.0, 158.5, -78.4, oled_top),
+    let cut: solid = difference(ind, bx(135.5, -91.25, h_in - 1.0, 158.5, -79.25, oled_top),
                                 bx(141.0, -76.9, h_in - 1.0, 153.0, -73.9, 9.0))
     let opened: solid = cut
     if oled_open:
-        opened = difference(cut, bx(135.5, -90.4, h_in - 1.0, 158.5, -78.4, zt + 1.0))
+        opened = difference(cut, bx(135.5, -91.25, h_in - 1.0, 158.5, -79.25, zt + 1.0))
 
     # Round SMA holes in the right wall (barrel envelope 6.36 mm).
     let sma_z: float = 0.5
@@ -307,20 +359,94 @@ command WINDOWS(
     win: float = 4.0,
     win_t: float @ui(label="Clear window thickness", min=0.4, max=2.0, group="Windows") = 0.6,
     oled_open: bool = true,
-    wall: float = 2.4
+    wall: float = 2.4,
+    led_windows: bool @ui(label="Clear discs over the LEDs (off when a diffuser sheet is used)", group="Windows") = false,
+    pps_window: bool @ui(label="Clear disc in the PPS hole (off: the hole is left open)", group="Windows") = false
 ) -> solid:
     require win_t <= top
     require win_t <= wall
     let zt: float = h_in + top
     # PPS side window: flush with the outside of the right wall.
     let wx1: float = 201.66 + 0.25 + wall
-    let w: solid = xcyl(pps_y(), pps_z(), pps_r(), wx1 - win_t, wx1)
-    for j in range(4):
-        for i in range(16):
-            w = union(w, vcyl(led_x(i), led_y(j), win / 2.0, zt - win_t, zt))
+    let w: solid = empty_solid()
+    if pps_window:
+        w = xcyl(pps_y(), pps_z(), pps_r(), wx1 - win_t, wx1)
+    if led_windows:
+        for j in range(4):
+            for i in range(16):
+                w = union(w, vcyl(led_x(i), led_y(j), win / 2.0, zt - win_t, zt))
     if not oled_open:
-        w = union(w, bx(135.5, -90.4, zt - win_t, 158.5, -78.4, zt))
+        w = union(w, bx(135.5, -91.25, zt - win_t, 158.5, -79.25, zt))
     emit w
+
+# The LED light guide as its own part: one block with a bore per LED. It hangs
+# under the front skin on four M2 screws, in tabs at its corners, driven from the
+# board side into the shell's bosses. It clamps a plain rectangle of diffuser
+# against the skin: the tabs' raised tops and two low lips along each long edge
+# keep the sheet in place while the block goes on. Print it with the diffuser
+# face on the bed: the bores are then vertical and need no support.
+@meta(material={"name": "dark PETG", "color": [0.10, 0.10, 0.12]})
+command LEDBLOCK(
+    h_in: float = 7.6,
+    win: float = 4.0,
+    tube_gap: float @ui(label="Block underside above the board", min=1.2, max=3.0, group="LED block") = 1.6,
+    diff_t: float @ui(label="Diffuser sheet thickness", min=0.3, max=2.0, group="LED block") = 0.5,
+    lip: float @ui(label="Locating lip height (thinnest sheet that still clamps)", min=0.0, max=0.5, group="LED block") = 0.3,
+    bore_extra: float @ui(label="Bore larger than the window by", min=0.0, max=1.0, group="LED block") = 0.4,
+    boss_d: float = 5.0,
+    boss_h: float = 3.2,
+    screw_d: float @ui(label="M2 clearance hole", min=2.1, max=2.6, group="LED block") = 2.3,
+    head_d: float @ui(label="M2 countersunk head diameter", min=3.6, max=4.4, group="LED block") = 4.0
+) -> solid:
+    let ztop: float = h_in - diff_t
+    let ztab: float = ztop + lip
+    let pocket: float = boss_h + 0.2
+    let csk: float = (head_d - screw_d) / 2.0 + 0.2
+    let m: float = 1.2
+    require lip <= diff_t
+    require ztop - tube_gap > 3.5
+    require ztab - pocket - (tube_gap + csk) > 1.0
+    require win + bore_extra < 5.0
+    # body: the sheet's rectangle plus a margin along the two long edges
+    let b: solid = rbox(blk_x0(), blk_y0() - m, tube_gap, blk_x1(), blk_y1() + m, ztop, 0.6)
+    # two lips along each long edge, just outside the sheet
+    for q in range(2):
+        let lx: float = blk_x0() + 20.0 + 48.0 * q
+        b = union(b, bx(lx, blk_y1() + 0.15, ztop - 0.5, lx + 10.0, blk_y1() + m, ztab),
+                  bx(lx, blk_y0() - m, ztop - 0.5, lx + 10.0, blk_y0() - 0.15, ztab))
+    # corner tabs: outside the sheet in x, top raised by the lip so they locate its ends
+    for k in range(4):
+        let sx: float = blk_sx(k)
+        let sy: float = blk_sy(k)
+        let tx0: float = sx - 3.4
+        let tx1: float = blk_x0() + 0.5
+        if k % 2 == 1:
+            tx0 = blk_x1() - 0.5
+            tx1 = sx + 3.4
+        b = union(b, rbox(tx0, sy - 3.8, tube_gap, tx1, sy + 3.8, ztop, 0.6))
+        let ux0: float = tx0
+        let ux1: float = blk_x0() - 0.15
+        if k % 2 == 1:
+            ux0 = blk_x1() + 0.15
+            ux1 = tx1
+        b = union(b, rbox(ux0, sy - 3.8, ztop - 0.5, ux1, sy + 3.8, ztab, 0.6))
+    b = difference_all(b, [vcyl(led_x(i), led_y(j), (win + bore_extra) / 2.0, tube_gap - 1.0, ztab + 1.0) for i in range(16) for j in range(4)])
+    for k in range(4):
+        let sx: float = blk_sx(k)
+        let sy: float = blk_sy(k)
+        # pocket for the shell's boss (top), clearance hole, and a 90 degree countersink (underside)
+        b = difference(b, vcyl(sx, sy, boss_d / 2.0 + 0.2, ztab - pocket, ztab + 1.0),
+                       vcyl(sx, sy, screw_d / 2.0, tube_gap - 1.0, ztab),
+                       translate(cone(head_d / 2.0 + 0.1, screw_d / 2.0 - 0.1, csk), sx, sy, tube_gap - 0.05))
+    emit b
+
+# The diffuser sheet, for the preview: a plain rectangle.
+@meta(material={"name": "diffuser", "color": [0.92, 0.92, 0.88]})
+command DIFFUSER(
+    h_in: float = 7.6,
+    diff_t: float = 0.5
+) -> solid:
+    emit bx(blk_x0() + 0.1, blk_y0() + 0.1, h_in - diff_t, blk_x1() - 0.1, blk_y1() - 0.1, h_in)
 
 @meta(material={"name": "dark PETG", "color": [0.26, 0.27, 0.31]})
 command PLATE(
@@ -378,5 +504,6 @@ command BOARD() -> solid:
 
 command PREVIEW(explode: float @ui(widget="slider", label="Explode", min=0.0, max=40.0, step=1.0) = 20.0) -> list<solid>:
     # A list keeps each part's @meta material colour in the viewer.
-    emit [translate(SHELL(), 0.0, 0.0, explode), translate(WINDOWS(), 0.0, 0.0, explode),
+    emit [translate(SHELL(), 0.0, 0.0, explode),
+          translate(DIFFUSER(), 0.0, 0.0, explode * 0.66), translate(LEDBLOCK(), 0.0, 0.0, explode * 0.33),
           translate(PLATE(), 0.0, 0.0, 0.0 - explode), BOARD()]
