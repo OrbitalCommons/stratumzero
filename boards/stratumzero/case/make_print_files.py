@@ -5,9 +5,8 @@ Run in the yapCAD plugin environment after exporting STLs:
   bin/yapcad tool --cwd REPO -- boards/stratumzero/case/make_print_files.py
 
 Inputs: case/stl/*.stl (model frame). Outputs in case/export/:
-- calibrator_case_front_shell.3mf: shell (dark) + windows (clear) as ONE
-  object with two parts, flipped face-down onto the bed so the clear windows
-  are the first layers. Each part carries a material colour.
+- calibrator_case_front_shell.3mf: the shell, flipped face-down onto the bed.
+- calibrator_case_ledblock.3mf: the LED block, underside on the bed (as modelled).
 - calibrator_case_backplate.3mf: back plate, outside face down.
 - matching print-oriented STLs, and calibrator_case_print_files.zip.
 """
@@ -63,21 +62,23 @@ def write_3mf(path, parts, name):
         z.writestr('[Content_Types].xml', ct); z.writestr('_rels/.rels', rels); z.writestr('3D/3dmodel.model', model)
 
 
-shell, windows = flip_face_down([load('calibrator_case_shell_dark.stl'), load('calibrator_case_windows_clear.stl')])
+(shell,) = flip_face_down([load('calibrator_case_shell_dark.stl')])
+# The LED block's underside is flat and already its lowest face: no flip.
+block = load('calibrator_case_ledblock_dark.stl'); block.apply_translation([-block.bounds[:, 0].mean(), -block.bounds[:, 1].mean(), -block.bounds[0][2]])
 # The plate's outside (countersunk) face is already its lowest face: no flip.
 plate = load('calibrator_case_backplate_dark.stl'); plate.apply_translation([-plate.bounds[:, 0].mean(), -plate.bounds[:, 1].mean(), -plate.bounds[0][2]])
 
 write_3mf(OUT / 'calibrator_case_front_shell.3mf',
-          [(shell, 'shell', '#2B2E36FF', 'dark PETG'), (windows, 'windows', '#73D9FFFF', 'clear PETG')],
-          'StratumZero case - shell + clear windows')
+          [(shell, 'shell', '#2B2E36FF', 'dark PETG')], 'StratumZero case - shell')
+write_3mf(OUT / 'calibrator_case_ledblock.3mf', [(block, 'LED block', '#1A1A1FFF', 'dark PETG')], 'StratumZero case - LED block')
 write_3mf(OUT / 'calibrator_case_backplate.3mf', [(plate, 'back plate', '#43464FFF', 'dark PETG')],
           'StratumZero case - back plate')
 shell.export(OUT / 'calibrator_case_shell_dark_print.stl')
-windows.export(OUT / 'calibrator_case_windows_clear_print.stl')
+block.export(OUT / 'calibrator_case_ledblock_dark_print.stl')
 plate.export(OUT / 'calibrator_case_backplate_dark_print.stl')
 with zipfile.ZipFile(OUT / 'calibrator_case_print_files.zip', 'w', zipfile.ZIP_DEFLATED) as z:
-    for f in ['calibrator_case_front_shell.3mf', 'calibrator_case_backplate.3mf', 'calibrator_case_shell_dark_print.stl',
-              'calibrator_case_windows_clear_print.stl', 'calibrator_case_backplate_dark_print.stl']:
+    for f in ['calibrator_case_front_shell.3mf', 'calibrator_case_ledblock.3mf', 'calibrator_case_backplate.3mf',
+              'calibrator_case_shell_dark_print.stl', 'calibrator_case_ledblock_dark_print.stl', 'calibrator_case_backplate_dark_print.stl']:
         z.write(OUT / f, f)
     z.write(D / 'README.md', 'README.md')
 for f in sorted(OUT.iterdir()): print(f.name, f.stat().st_size)
