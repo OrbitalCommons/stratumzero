@@ -7,15 +7,15 @@ cannot be tagged until it has a section here (see `tools/release/README.md`).
 Versions follow [Semantic Versioning](https://semver.org/): the firmware, the `sz-update`
 tool and the manual share one version number.
 
-## [Unreleased]
+## [0.3.0] - 2026-12-25
 
 ### Added
 
 - **Per-unit hardware timing calibration:** each unit now stores five calibrated physical
   delays (GNSS antenna cable, LED turn-ON/turn-OFF, trigger-out, trigger-in) durably in
-  ESP32-S2 NVS (`sz_cal` namespace, survives OTA and USB app flashes) with `/api/calibration`
-  and `tools/calibrate_device.py`. Uncalibrated units automatically use computed stackup
-  defaults.
+  ESP32-S2 NVS (`sz_cal` namespace, survives OTA and USB app flashes) with `/api/calibration`,
+  a web UI calibration card, and `tools/calibrate_device.py`. Uncalibrated units automatically
+  use computed stackup defaults.
 - **Calibration-aware flashing & OTA provisioning:** added `tools/flash_device.py` (reads
   the unit's ESP32-S2 MAC, resolves `devices/ledger.csv` → `devices/calibration/<serial>.json`,
   and generates/flashes an ESP-IDF NVS v2 calibration partition alongside full or app images)
@@ -36,6 +36,15 @@ tool and the manual share one version number.
   prints in one material.
 - **Display opening** moved 0.85 mm down, so the bottom of the picture is no longer cut
   off on the 25 x 27 mm display.
+
+### Upgrade notes
+
+- No settings are lost. Saved Wi-Fi networks, display options, and any stored per-unit
+  calibration carry over across OTA updates.
+- Units without stored per-unit calibration automatically apply computed stackup defaults
+  on boot until measured values are written via `/api/calibration` or `sz-update --calibration`.
+- The embedded FPGA image advances to **ABI 1.2** (`ALIGN_PRESET` at `0x14`); it is loaded
+  automatically by the new firmware image.
 
 ## [0.2.0] - 2026-12-11
 
@@ -86,5 +95,6 @@ First public release.
   and Windows.
 - User manual as a versioned PDF.
 
+[0.3.0]: https://github.com/OrbitalCommons/stratumzero/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/OrbitalCommons/stratumzero/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/OrbitalCommons/stratumzero/releases/tag/v0.1.0

@@ -1,6 +1,6 @@
 [package]
 name = "stratumzero-device"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
 description = "ESP32-S2 firmware for the StratumZero (ESP-IDF std)"
 license = "MIT"
