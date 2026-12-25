@@ -35,10 +35,12 @@ jobs:
         run: cargo test --manifest-path firmware/Cargo.toml --workspace
       - name: Host simulator smoke test
         run: ./firmware/scripts/host_smoke.sh
-      - name: Calibration CLI syntax check
+      - name: Calibration & flasher CLI checks
         run: |
-          python3 -m py_compile tools/calibrate_device.py
-          python3 tools/calibrate_device.py --help > /dev/null
+          PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile tools/calibrate_device.py tools/flash_device.py
+          PYTHONDONTWRITEBYTECODE=1 python3 tools/calibrate_device.py --help > /dev/null
+          PYTHONDONTWRITEBYTECODE=1 python3 tools/flash_device.py --help > /dev/null
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tools -p 'test_*.py' -v
 
   gateware:
     name: Gateware sim & PnR

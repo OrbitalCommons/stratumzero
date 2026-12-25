@@ -71,3 +71,41 @@ Use [`tools/calibrate_device.py`](../../tools/calibrate_device.py) to push and v
    ```bash
    python3 tools/calibrate_device.py apply http://<device> --file devices/calibration/SZ-A-0003.json
    ```
+
+## Provisioning During Firmware Flashes
+
+Two tools can provision per-unit calibration alongside firmware flashing:
+
+### 1. USB Factory Flash (`tools/flash_device.py`)
+
+[`tools/flash_device.py`](../../tools/flash_device.py) generates a verified 16 KiB (`0x4000`) ESP-IDF NVS v2 partition containing namespace `"sz_cal"` / key `"cal_v1"` (exact 156-byte `SZC1` + CRC32 blob) using only the Python standard library, and flashes via `esptool` (default, matching the ESP32-S2 USB-OTG ROM notes in `firmware/README.md`) or `espflash`.
+
+If neither `--serial` nor `--calibration` is passed, it queries the attached ESP32-S2's MAC address and resolves the unit in `devices/ledger.csv` → `devices/calibration/<serial>.json`:
+
+```bash
+# Full factory flash: auto-detect MAC -> patch NVS at 0x9000 -> flash at 0x0
+python3 tools/flash_device.py -p /dev/cu.usbmodem* \
+  --full-flash firmware/build/stratumzero-esp32s2-merged.bin
+
+# App-only USB flash (leaves existing NVS calibration untouched)
+python3 tools/flash_device.py -p /dev/cu.usbmodem* \
+  --app firmware/build/stratumzero-esp32s2-app.bin
+
+# Write ONLY the calibration NVS partition at 0x9000
+python3 tools/flash_device.py -p /dev/cu.usbmodem* --serial SZ-A-0001 --nvs-only
+
+# Offline: emit the standalone 16 KiB NVS binary without touching hardware
+python3 tools/flash_device.py --serial SZ-A-0001 --emit-nvs /tmp/SZ-A-0001-nvs.bin
+```
+
+### 2. Network OTA + Calibration (`sz-update --calibration`)
+
+`sz-update` validates the calibration JSON up-front before uploading firmware, then posts it to `/api/calibration` and verifies NVS persistence once the device restarts on the new slot:
+
+```bash
+sz-update 192.168.1.42 stratumzero-firmware-v0.3.0.bin \
+  --calibration devices/calibration/SZ-A-0003.json
+
+# Or apply calibration over the network without reflashing firmware:
+sz-update 192.168.1.42 --calibration devices/calibration/SZ-A-0003.json
+```

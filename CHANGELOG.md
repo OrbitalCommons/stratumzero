@@ -16,6 +16,11 @@ tool and the manual share one version number.
   ESP32-S2 NVS (`sz_cal` namespace, survives OTA and USB app flashes) with `/api/calibration`
   and `tools/calibrate_device.py`. Uncalibrated units automatically use computed stackup
   defaults.
+- **Calibration-aware flashing & OTA provisioning:** added `tools/flash_device.py` (reads
+  the unit's ESP32-S2 MAC, resolves `devices/ledger.csv` → `devices/calibration/<serial>.json`,
+  and generates/flashes an ESP-IDF NVS v2 calibration partition alongside full or app images)
+  and `sz-update --calibration <file.json>` (validates and applies calibration over HTTP
+  after an OTA update).
 - **Hardware delay alignment (FPGA ABI 1.2):** firmware configures the MAX-M10S
   `CFG-TP-ANT_CABLEDELAY` register, advances the LED timebar via FPGA `ALIGN_PRESET` (`0x14`)
   to cancel digital pipeline lag and LED electro-optical midpoint delay, and compensates
