@@ -12,15 +12,15 @@ name: Release
 # CHANGELOG.md must have a section for it: that section opens the release notes.
 # See tools/release/README.md.
 #
-# Pull requests that touch the firmware, the gateware or this workflow run the same builds
-# (including the gateware testbenches and the host tests) and keep the results as run
-# artifacts, without publishing.
+# Pull requests that touch release packaging, versioning, the updater or the case
+# dry-run the full release pipeline and keep the results as run artifacts, without
+# publishing. Regular firmware/gateware PR checks run in ci.yml.
 
 on:
   push:
     tags: ["v*"]
   pull_request:
-    paths: [".github/workflows/release.yml", "firmware/**", "gateware/**", "CHANGELOG.md", "tools/release/**", "boards/stratumzero/case/**"]
+    paths: [".github/workflows/release.yml", "firmware/Cargo.toml", "firmware/device/Cargo.toml", "firmware/updater/**", "CHANGELOG.md", "tools/release/**", "boards/stratumzero/case/**"]
 
 permissions:
   contents: write

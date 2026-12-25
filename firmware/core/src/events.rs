@@ -162,12 +162,17 @@ impl Joiner {
     }
 
     pub fn on_tm2(&mut self, tm2: TimTm2, rx_us: u64) -> TimeMark {
-        let rising = tm2.rising_gps_ns();
+        self.on_tm2_calibrated(tm2, rx_us, 0)
+    }
+
+    pub fn on_tm2_calibrated(&mut self, tm2: TimTm2, rx_us: u64, trig_in_delay_ns: i64) -> TimeMark {
+        let rising = tm2.rising_gps_ns().map(|g| g - trig_in_delay_ns);
+        let falling = tm2.falling_gps_ns().map(|g| g - trig_in_delay_ns);
         let skipped = self.last_count.map(|c| tm2.count.wrapping_sub(c).wrapping_sub(1));
         if tm2.new_rising() {
             self.last_count = Some(tm2.count);
         }
-        let mut m = TimeMark { rx_us, tm2, rising_gps_ns: rising, falling_gps_ns: tm2.falling_gps_ns(), status: JoinStatus::NoValidTime, fpga_seq: None, fpga_tick: None, fpga_gps_ns: None, delta_ns: None, skipped_edges: if tm2.new_rising() { skipped } else { None } };
+        let mut m = TimeMark { rx_us, tm2, rising_gps_ns: rising, falling_gps_ns: falling, status: JoinStatus::NoValidTime, fpga_seq: None, fpga_tick: None, fpga_gps_ns: None, delta_ns: None, skipped_edges: if tm2.new_rising() { skipped } else { None } };
         let Some(r) = rising else {
             self.stats.no_valid_time += 1;
             return m;

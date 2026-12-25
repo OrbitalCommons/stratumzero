@@ -230,8 +230,8 @@ pub fn run(mut wifi: Wifi, nvs: Option<Nvs>, shared: Arc<Shared>) {
     }
 }
 
-/// `/api/wifi`, `/api/system`, `/api/coredump` and `/api/system/reboot` handler for the HTTP server.
-pub fn api(nvs: Option<Nvs>, shared: Arc<Shared>) -> stratumzero_services::http::Extra {
+/// `/api/wifi`, `/api/calibration` (NVS write/delete), `/api/system`, `/api/coredump` and `/api/system/reboot` handler for the HTTP server.
+pub fn api(nvs: Option<Nvs>, cal_nvs: Option<crate::cal::CalNvs>, shared: Arc<Shared>) -> stratumzero_services::http::Extra {
     Arc::new(move |method: &str, path: &str, body: &[u8]| -> Option<Response> {
         let json = |status: u16, v: serde_json::Value| Some(Response { status, content_type: "application/json", body: v.to_string() });
         #[cfg(not(feature = "sim"))]
@@ -265,6 +265,42 @@ pub fn api(nvs: Option<Nvs>, shared: Arc<Shared>) -> stratumzero_services::http:
             #[cfg(not(feature = "sim"))]
             ("GET", "/api/diag/ocxo_toggle") => Some(crate::diag::toggle_report()),
             ("DELETE", "/api/coredump") => json(200, serde_json::json!({ "erased": crate::coredump::erase() })),
+            ("POST", "/api/calibration") => {
+                let parsed = {
+                    let app = shared.lock();
+                    stratumzero_core::api::apply_calibration_patch(&app, body)
+                };
+                match parsed {
+                    Ok(cal) => match crate::cal::save(&cal_nvs, &cal) {
+                        Ok(()) => {
+                            let mut app = shared.lock();
+                            app.set_calibration(cal, true);
+                            log::info!(
+                                "calibration saved ({:?}, serial={}, ant={}ns, led={}/{}ns, out={}ns, in={}ns)",
+                                cal.source,
+                                cal.unit_serial.as_str(),
+                                cal.ant_cable_delay_ns,
+                                cal.led_ton_ns,
+                                cal.led_toff_ns,
+                                cal.trig_out_delay_ns,
+                                cal.trig_in_delay_ns
+                            );
+                            Some(Response::json(200, &stratumzero_core::api::calibration_json(&app)))
+                        }
+                        Err(e) => Some(Response::err(500, e)),
+                    },
+                    Err(r) => Some(r),
+                }
+            }
+            ("DELETE", "/api/calibration") => {
+                if let Err(e) = crate::cal::clear(&cal_nvs) {
+                    return Some(Response::err(500, e));
+                }
+                let mut app = shared.lock();
+                app.set_calibration(stratumzero_core::cal::Calibration::computed_default(), false);
+                log::info!("calibration cleared from NVS; reverted to computed defaults");
+                Some(Response::json(200, &stratumzero_core::api::calibration_json(&app)))
+            }
             ("GET", "/api/wifi") => {
                 let list = nets(&nvs);
                 let current = STA_UP.load(Ordering::Relaxed).then(|| shared.lock().net_line.clone());

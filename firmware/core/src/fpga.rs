@@ -38,6 +38,7 @@ pub mod reg {
     pub const PHASE_INC: u8 = 0x11;
     pub const PHASE_ADJ: u8 = 0x12;
     pub const DISPLAY_WORD: u8 = 0x13;
+    pub const ALIGN_PRESET: u8 = 0x14;
     pub const TRIG_OUT_AT_LO: u8 = 0x18;
     pub const TRIG_OUT_AT_HI: u8 = 0x19;
     pub const TRIG_OUT_WIDTH: u8 = 0x1A;
@@ -49,9 +50,11 @@ pub mod reg {
 }
 
 pub const ID_VALUE: u32 = 0x4743_414C; // "GCAL"
-pub const ABI_VERSION: u32 = 0x0001_0001;
+pub const ABI_VERSION: u32 = 0x0001_0002;
 /// First ABI with CONTROL bit 8 (`display_gray`).
 pub const ABI_DISPLAY_GRAY: u32 = 0x0001_0001;
+/// First ABI with `ALIGN_PRESET` (0x14).
+pub const ABI_ALIGN_PRESET: u32 = 0x0001_0002;
 pub const ABI_MAJOR: u16 = 1;
 pub const READ: u8 = 0x80;
 pub const RECORD_WORDS: usize = 4;

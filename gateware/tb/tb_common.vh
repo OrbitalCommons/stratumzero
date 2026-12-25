@@ -19,7 +19,8 @@ localparam [6:0] R_ID = 7'h00, R_ABI = 7'h01, R_BUILD = 7'h02, R_STATUS = 7'h03,
                  R_TICK_HZ = 7'h07, R_PPS_COUNT = 7'h08, R_PPS_TICK_LO = 7'h09,
                  R_PPS_TICK_HI = 7'h0A, R_PPS_PERIOD = 7'h0B, R_TRIG_COUNT = 7'h0C,
                  R_PATTERN = 7'h10, R_PHASE_INC = 7'h11, R_PHASE_ADJ = 7'h12,
-                 R_DISPLAY_WORD = 7'h13, R_TO_AT_LO = 7'h18, R_TO_AT_HI = 7'h19,
+                 R_DISPLAY_WORD = 7'h13, R_ALIGN_PRESET = 7'h14,
+                 R_TO_AT_LO = 7'h18, R_TO_AT_HI = 7'h19,
                  R_TO_WIDTH = 7'h1A, R_TO_PERIOD = 7'h1B, R_FIFO_LEVEL = 7'h20,
                  R_FIFO_DATA = 7'h21, R_SCRATCH = 7'h30, R_WATCHDOG = 7'h31;
 // CONTROL bits
