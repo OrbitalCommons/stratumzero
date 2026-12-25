@@ -296,6 +296,58 @@ initial begin
     wait_pps; wait_pps;
     check_second(INC, DISP_LAT + 1, 2000, "binary again after clearing display_gray");
 
+    // ------------------------------------------------------------------
+    // ALIGN_PRESET (ABI 1.2): reloads acc_lo <= preset on PPS, advances
+    // every tick's word by floor((preset + (T-e-5)*INC) / 2^32), and
+    // bypasses the 0xFFFF early-wrap hold so 0xFFFF -> 0x0000 can roll
+    // over ahead of the PPS and reload cleanly.
+    // ------------------------------------------------------------------
+    begin : preset_blk
+        localparam [31:0] PRESET = 32'h8000_0000;   // +0.5 LSB advance
+        reg [95:0] p;
+        integer nbad, wrapped_early, glitch;
+        spi_write(R_PHASE_INC, INC);
+        spi_write(R_ALIGN_PRESET, PRESET);
+        spi_write(R_CONTROL, C_DISP_EN | C_MODE_TIME | C_PPS_ALIGN);
+        wait_pps; wait_pps;
+        e_loc = pps_e;
+        nbad = 0;
+        @(negedge tclk);
+        while (tb_tick < e_loc + DISP_LAT + 1) @(negedge tclk);
+        while (tb_tick < e_loc + SEC + DISP_LAT) begin
+            p = {64'd0, PRESET} + (tb_tick - e_loc - DISP_LAT - 1) * INC;
+            if (led !== p[47:32]) begin
+                if (nbad < 3)
+                    $display("    preset led %h exp %h at +%0d", led, p[47:32], tb_tick - e_loc);
+                nbad = nbad + 1;
+            end
+            @(negedge tclk);
+        end
+        check_eq(nbad, 0, "ALIGN_PRESET: word = floor((preset + (T-e-5)*INC)/2^32) every tick");
+
+        // Verify 0xFFFF hold is bypassed when ALIGN_PRESET != 0 (compare with fast-inc test above
+        // which used the exact same INC + INC/16000 and held at 0xFFFF until PPS):
+        inc = INC + INC / 16000;
+        spi_write(R_PHASE_INC, inc);
+        spi_write(R_ALIGN_PRESET, 32'h0AAB_88A5);
+        wait_pps; wait_pps;
+        e_loc = pps_e;
+        wrapped_early = 0; glitch = 0;
+        @(negedge tclk);
+        while (tb_tick < e_loc + SEC - 40) @(negedge tclk);
+        while (tb_tick < e_loc + SEC + DISP_LAT + 2) begin
+            if (tb_tick < e_loc + SEC + DISP_LAT + 1 && led == 16'h0000)
+                wrapped_early = wrapped_early + 1;
+            if (tb_tick == e_loc + SEC + DISP_LAT + 1 && led !== 16'h0000)
+                glitch = glitch + 1;
+            @(negedge tclk);
+        end
+        check(wrapped_early > 0, "ALIGN_PRESET: 0xFFFF -> 0x0000 wraps ahead of PPS (no hold)");
+        check_eq(glitch, 0, "ALIGN_PRESET: PPS reloads cleanly to 0x0000");
+        spi_write(R_PHASE_INC, INC);
+        spi_write(R_ALIGN_PRESET, 32'd0);
+    end
+
     // time mode loses validity when PPS stops for > 1.5 s
     spi_write(R_CONTROL, C_DISP_EN | C_MODE_TIME | C_PPS_ALIGN);
     wait_pps;

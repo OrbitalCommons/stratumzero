@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "computed_default",
+  "unit_serial": "SZ-A-0001",
+  "measured_utc": "",
+  "notes": "Computed stackup nominal (shipped unit; 3m puck, LED_VDD 3.8V)",
+  "ant_cable_delay_ns": 35,
+  "led_ton_ns": 87,
+  "led_toff_ns": 182,
+  "trig_out_delay_ns": 20,
+  "trig_in_delay_ns": 705
+}

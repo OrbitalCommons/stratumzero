@@ -13,6 +13,7 @@
 //! API handlers ([`crate::api`]) mutate only request fields here; all hardware
 //! access happens in `poll`, so a single owner touches the buses.
 
+use crate::cal::Calibration;
 use crate::display::{self, DisplaySettings};
 use crate::events::{FpgaEvent, JoinConfig, Joiner, TimeMark};
 use crate::fpga::{self, Control, DisplayMode, EventKind, Fpga, FpgaError, FpgaInfo, PpsSnapshot, Status};
@@ -39,6 +40,9 @@ pub struct AppConfig {
     pub power: power::Config,
     pub time: timemodel::Config,
     pub join: JoinConfig,
+    pub calibration: Calibration,
+    /// True if `calibration` was loaded from durable non-volatile storage (NVS).
+    pub calibration_persisted: bool,
     pub fw_version: &'static str,
     pub hw_tag: &'static str,
     pub bitstream: &'static [u8],
@@ -62,6 +66,8 @@ impl Default for AppConfig {
             power: power::Config::default(),
             time: timemodel::Config::default(),
             join: JoinConfig::default(),
+            calibration: Calibration::computed_default(),
+            calibration_persisted: false,
             fw_version: "dev",
             hw_tag: "gps-calibrator-rfc-v1",
             bitstream: &[],
@@ -94,6 +100,7 @@ pub struct FpgaRt {
     pub pps: PpsSnapshot,
     pub trig_count: u32,
     pub phase_inc: u32,
+    pub align_preset: u32,
     pub display_word: u16,
     pub tick: u64,
     #[serde(skip)]
@@ -248,6 +255,8 @@ pub struct TimeNow {
 
 pub struct App {
     pub cfg: AppConfig,
+    pub cal: Calibration,
+    pub cal_persisted: bool,
     pub seq: Sequencer,
     pub inputs: Inputs,
     pub outputs: Outputs,
@@ -319,13 +328,23 @@ pub struct App {
     pub trig_isr: (u32, u64),
 }
 
-/// Time of an FPGA record: input captures directly in the model's tick space,
-/// trigger-out starts shifted by the input capture latency.
-pub fn event_estimate(tm: &TimeModel, kind: EventKind, tick: u64) -> Option<timemodel::Estimate> {
-    if kind == EventKind::TrigOut {
-        tm.tick_to_gps_shifted(tick, fpga::INPUT_CAPTURE_LATENCY_TICKS)
-    } else {
-        tm.tick_to_gps(tick)
+/// Time of an FPGA record referenced to the external SMA connectors (`J6` / `J7`):
+/// - `TrigOut`: shifted by `INPUT_CAPTURE_LATENCY_TICKS`, plus `cal.trig_out_delay_ns`.
+/// - `TrigRise`/`TrigFall`: input-capture tick space, minus `cal.trig_in_delay_ns`.
+/// - `Pps`/`Unknown`: direct input-capture tick space.
+pub fn event_estimate(tm: &TimeModel, cal: &Calibration, kind: EventKind, tick: u64) -> Option<timemodel::Estimate> {
+    match kind {
+        EventKind::TrigOut => {
+            let mut e = tm.tick_to_gps_shifted(tick, fpga::INPUT_CAPTURE_LATENCY_TICKS)?;
+            e.gps_ns += cal.trig_out_delay_ns as i64;
+            Some(e)
+        }
+        EventKind::TrigRise | EventKind::TrigFall => {
+            let mut e = tm.tick_to_gps(tick)?;
+            e.gps_ns -= cal.trig_in_delay_ns as i64;
+            Some(e)
+        }
+        EventKind::Pps | EventKind::Unknown => tm.tick_to_gps(tick),
     }
 }
 
@@ -341,7 +360,11 @@ pub fn hex(b: &[u8]) -> String {
 
 impl App {
     pub fn new(cfg: AppConfig) -> Self {
+        let cal = cfg.calibration;
+        let cal_persisted = cfg.calibration_persisted;
         App {
+            cal,
+            cal_persisted,
             seq: Sequencer::new(cfg.power),
             inputs: Inputs::default(),
             outputs: Outputs::default(),
@@ -526,12 +549,20 @@ impl App {
                         self.fpga.ready = true;
                         self.fpga.comm_ok = true;
                         self.fpga.control = Control::safe();
+                        self.fpga.phase_inc = 0;
+                        self.fpga.align_preset = 0;
+                        if info.abi_version >= fpga::ABI_ALIGN_PRESET {
+                            let preset = self.cal.display_align_preset(info.tick_hz);
+                            if f.write(fpga::reg::ALIGN_PRESET, preset).is_ok() {
+                                self.fpga.align_preset = preset;
+                            }
+                        }
                         self.tm.set_nominal_hz(info.tick_hz);
                         self.tm.reset();
                         self.mono.clear();
                         self.joiner.reset();
                         self.sessions.note_discontinuity();
-                        self.log_line(now, &format!("FPGA ABI {:08x} build {:08x} tick_hz {}", info.abi_version, info.build_id, info.tick_hz));
+                        self.log_line(now, &format!("FPGA ABI {:08x} build {:08x} tick_hz {} align_preset {}", info.abi_version, info.build_id, info.tick_hz, self.fpga.align_preset));
                     }
                     Err(e) => {
                         self.fpga.verify_error = Some(e);
@@ -575,6 +606,12 @@ impl App {
         if ok && now_ms >= self.fpga.last_id_ms + 2_000 {
             self.fpga.last_id_ms = now_ms;
             ok &= matches!(f.read(fpga::reg::ID), Ok(fpga::ID_VALUE));
+        }
+        if ok && self.align_preset_supported() {
+            let desired = self.cal.display_align_preset(self.tm.nominal_hz());
+            if desired != self.fpga.align_preset && f.write(fpga::reg::ALIGN_PRESET, desired).is_ok() {
+                self.fpga.align_preset = desired;
+            }
         }
         // drain the FIFO (bounded per loop)
         let mut drained = Vec::new();
@@ -633,7 +670,7 @@ impl App {
             if r.kind == EventKind::TrigOut {
                 self.trig_out.pulses_seen += 1;
             }
-            let est = event_estimate(&self.tm, r.kind, r.tick);
+            let est = event_estimate(&self.tm, &self.cal, r.kind, r.tick);
             let ev = FpgaEvent::new(&r, now_us, est);
             self.joiner.on_fpga(&ev);
             self.sessions.on_event(&ev);
@@ -642,11 +679,12 @@ impl App {
         }
         if new_pps {
             let tm = &self.tm;
-            self.joiner.refine_with(|t| tm.tick_to_gps(t));
-            self.sessions.refine_with(|t| tm.tick_to_gps(t));
+            let cal = &self.cal;
+            self.joiner.refine_with(|t| event_estimate(tm, cal, EventKind::TrigRise, t));
+            self.sessions.refine_with(|t| event_estimate(tm, cal, EventKind::TrigRise, t));
             for (_, e) in self.events.iter_mut() {
                 if !e.final_time {
-                    e.refine(event_estimate(tm, e.kind, e.tick));
+                    e.refine(event_estimate(tm, cal, e.kind, e.tick));
                 }
             }
             // optical phase increment from the filtered tick rate
@@ -705,8 +743,12 @@ impl App {
         let now_ms = now_us / 1000;
         if self.outputs.gps_configure && self.gps.conf_for != self.seq.gps_config_id {
             self.gps.conf_for = self.seq.gps_config_id;
-            let acts = self.gps.conf.start(now_ms);
-            self.log_line(now_us, "GPS: configuration transaction started (MON-VER probe at 38400)");
+            let acts = self.gps.conf.start_with_cable_delay(now_ms, Some(self.cal.ant_cable_delay_ns));
+            self.log_line(now_us, &format!("GPS: configuration transaction started (cable_delay={} ns)", self.cal.ant_cable_delay_ns));
+            self.apply_gps_actions(hal, acts);
+        } else if self.gps.conf.done() && self.gps.conf.target_ant_cable_delay_ns != Some(self.cal.ant_cable_delay_ns) {
+            let acts = self.gps.conf.apply_cable_delay(now_ms, self.cal.ant_cable_delay_ns);
+            self.log_line(now_us, &format!("GPS: applying live cable delay {} ns", self.cal.ant_cable_delay_ns));
             self.apply_gps_actions(hal, acts);
         }
         let mut buf = [0u8; 512];
@@ -823,7 +865,8 @@ impl App {
                             if !was && self.tm.is_associated() {
                                 self.log_line(now_us, &format!("PPS epoch associated: offset {:?}", self.tm.stats().offset));
                                 let tm = &self.tm;
-                                self.joiner.refine_with(|t| tm.tick_to_gps(t));
+                                let cal = &self.cal;
+                                self.joiner.refine_with(|t| event_estimate(tm, cal, EventKind::TrigRise, t));
                             }
                         }
                     }
@@ -832,7 +875,7 @@ impl App {
             (ubx::class::TIM, ubx::id::TIM_TM2) => {
                 if let Ok(t) = TimTm2::decode(f) {
                     self.gps.tm2_count += 1;
-                    let m = self.joiner.on_tm2(t, now_us);
+                    let m = self.joiner.on_tm2_calibrated(t, now_us, self.cal.trig_in_delay_ns as i64);
                     self.timemarks.push(m);
                     self.data_seq += 1;
                 }
@@ -873,6 +916,19 @@ impl App {
     /// Whether the loaded FPGA image can Gray-code the time word (ABI 1.1+).
     pub fn gray_supported(&self) -> bool {
         self.fpga.info.is_some_and(|i| i.abi_version >= fpga::ABI_DISPLAY_GRAY)
+    }
+
+    /// Whether the loaded FPGA image supports `ALIGN_PRESET` (ABI 1.2+).
+    pub fn align_preset_supported(&self) -> bool {
+        self.fpga.info.is_some_and(|i| i.abi_version >= fpga::ABI_ALIGN_PRESET)
+    }
+
+    /// Replace the active calibration artifact. On the next poll, `ALIGN_PRESET`
+    /// and MAX-M10S `CFG-TP-ANT_CABLEDELAY` are synced automatically if changed.
+    pub fn set_calibration(&mut self, cal: Calibration, persisted: bool) {
+        self.cal = cal;
+        self.cal_persisted = persisted;
+        self.data_seq += 1;
     }
 
     fn desired_control(&self, o: &Outputs) -> Control {

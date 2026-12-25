@@ -14,7 +14,7 @@ initial begin
 
     // --- identity, before the timebase is up (control domain only) -------
     spi_read(R_ID, v);       check_eq(v, 32'h4743414C, "ID");
-    spi_read(R_ABI, v);      check_eq(v, 32'h00010001, "ABI_VERSION");
+    spi_read(R_ABI, v);      check_eq(v, 32'h00010002, "ABI_VERSION");
     spi_read(R_BUILD, v);    check_eq(v, 32'hDEADBEEF, "BUILD_ID");
     spi_read(R_TICK_HZ, v);  check_eq(v, 32'd10_000_000, "TICK_HZ");
 
@@ -28,10 +28,10 @@ initial begin
 
     // --- read-only and unknown addresses -----------------------------------
     spi_write(R_ID, 32'h0);           spi_read(R_ID, v);      check_eq(v, 32'h4743414C, "ID not writable");
-    spi_write(R_ABI, 32'h0);          spi_read(R_ABI, v);     check_eq(v, 32'h00010001, "ABI not writable");
+    spi_write(R_ABI, 32'h0);          spi_read(R_ABI, v);     check_eq(v, 32'h00010002, "ABI not writable");
     spi_write(R_TICK_HZ, 32'h1);      spi_read(R_TICK_HZ, v); check_eq(v, 32'd10_000_000, "TICK_HZ not writable");
     spi_read(7'h7F, v);  check_eq(v, 32'h0, "unknown 0x7F reads 0");
-    spi_read(7'h14, v);  check_eq(v, 32'h0, "unknown 0x14 reads 0");
+    spi_read(7'h15, v);  check_eq(v, 32'h0, "unknown 0x15 reads 0");
     spi_read(7'h22, v);  check_eq(v, 32'h0, "unknown 0x22 reads 0");
     spi_write(7'h7F, 32'hFFFFFFFF);
     spi_read(R_SCRATCH, v); check_eq(v, 32'h12345678, "unknown write has no effect");
@@ -41,6 +41,9 @@ initial begin
     // --- writable config readback -----------------------------------------
     spi_write(R_PATTERN, 32'hFFFF1234);  spi_read(R_PATTERN, v);   check_eq(v, 32'h1234, "PATTERN 16 bit");
     spi_write(R_PHASE_INC, 32'hCAFEF00D); spi_read(R_PHASE_INC, v); check_eq(v, 32'hCAFEF00D, "PHASE_INC");
+    spi_read(R_ALIGN_PRESET, v); check_eq(v, 32'h0, "ALIGN_PRESET reset 0");
+    spi_write(R_ALIGN_PRESET, 32'h0AAB88A5); spi_read(R_ALIGN_PRESET, v); check_eq(v, 32'h0AAB88A5, "ALIGN_PRESET");
+    spi_write(R_ALIGN_PRESET, 32'h0);
     spi_write(R_TO_WIDTH, 32'd77);  spi_read(R_TO_WIDTH, v);  check_eq(v, 32'd77, "TRIG_OUT_WIDTH");
     spi_write(R_TO_PERIOD, 32'd99); spi_read(R_TO_PERIOD, v); check_eq(v, 32'd99, "TRIG_OUT_PERIOD");
     spi_write(R_CONTROL, 32'hFF);   spi_read(R_CONTROL, v);   check_eq(v, 32'h7F, "CONTROL bit7 self-clears");

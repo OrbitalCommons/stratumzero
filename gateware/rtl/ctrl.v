@@ -47,6 +47,7 @@ module ctrl #(
     output reg  [7:0]         cfg_control,   // [6:0] = CONTROL bits 6..0, [7] = CONTROL bit 8 (display_gray)
     output reg  [15:0]        cfg_pattern,
     output reg  [31:0]        cfg_phase_inc,
+    output reg  [31:0]        cfg_align_preset,
     output reg  [31:0]        cfg_width,
     output reg  [31:0]        cfg_period,
     output reg  [31:0]        cfg_phase_adj,
@@ -83,11 +84,12 @@ module ctrl #(
                      A_TICK_HZ = 7'h07, A_PPS_COUNT = 7'h08, A_PPS_TICK_LO = 7'h09,
                      A_PPS_TICK_HI = 7'h0A, A_PPS_PERIOD = 7'h0B, A_TRIG_COUNT = 7'h0C,
                      A_PATTERN = 7'h10, A_PHASE_INC = 7'h11, A_PHASE_ADJ = 7'h12,
-                     A_DISPLAY_WORD = 7'h13, A_TO_AT_LO = 7'h18, A_TO_AT_HI = 7'h19,
+                     A_DISPLAY_WORD = 7'h13, A_ALIGN_PRESET = 7'h14,
+                     A_TO_AT_LO = 7'h18, A_TO_AT_HI = 7'h19,
                      A_TO_WIDTH = 7'h1A, A_TO_PERIOD = 7'h1B, A_FIFO_LEVEL = 7'h20,
                      A_FIFO_DATA = 7'h21, A_SCRATCH = 7'h30, A_WATCHDOG = 7'h31;
     localparam [31:0] ID_VALUE  = 32'h4743_414C;  // "GCAL"
-    localparam [31:0] ABI_VALUE = 32'h0001_0001;  // 1.1: CONTROL bit 8 display_gray
+    localparam [31:0] ABI_VALUE = 32'h0001_0002;  // 1.2: ALIGN_PRESET (0x14)
 
     // OCXO frequency window: count OCXO/8 rising edges over 2^W ctrl cycles.
     localparam integer OX_EXP = (OCXO_HZ / 8) / (CTRL_HZ >> OCXO_WIN_BITS);
@@ -221,15 +223,16 @@ module ctrl #(
             A_TICK_HI:     rd_local = tick_hi_l;
             A_TICK_HZ:     rd_local = TICK_HZ;
             A_PPS_TICK_HI: rd_local = ppst_hi_l;
-            A_PATTERN:     rd_local = {16'd0, cfg_pattern};
-            A_PHASE_INC:   rd_local = cfg_phase_inc;
-            A_TO_AT_LO:    rd_local = cfg_at[31:0];
-            A_TO_AT_HI:    rd_local = cfg_at[63:32];
-            A_TO_WIDTH:    rd_local = cfg_width;
-            A_TO_PERIOD:   rd_local = cfg_period;
-            A_FIFO_LEVEL:  rd_local = {{(31-FIFO_AW){1'b0}}, level};
-            A_SCRATCH:     rd_local = scratch;
-            default:       rd_local = 32'd0;
+            A_PATTERN:      rd_local = {16'd0, cfg_pattern};
+            A_PHASE_INC:    rd_local = cfg_phase_inc;
+            A_ALIGN_PRESET: rd_local = cfg_align_preset;
+            A_TO_AT_LO:     rd_local = cfg_at[31:0];
+            A_TO_AT_HI:     rd_local = cfg_at[63:32];
+            A_TO_WIDTH:     rd_local = cfg_width;
+            A_TO_PERIOD:    rd_local = cfg_period;
+            A_FIFO_LEVEL:   rd_local = {{(31-FIFO_AW){1'b0}}, level};
+            A_SCRATCH:      rd_local = scratch;
+            default:        rd_local = 32'd0;
         endcase
     end
 
@@ -271,6 +274,7 @@ module ctrl #(
             spi_rd_data <= 32'd0;
             cfg_gen_gray <= 2'd0; gen_bin <= 2'd0;
             cfg_control <= 8'd0; cfg_pattern <= 16'd0; cfg_phase_inc <= 32'd0;
+            cfg_align_preset <= 32'd0;
             cfg_width <= 32'd1; cfg_period <= 32'd0; cfg_phase_adj <= 32'd0;
             cfg_at <= 64'd0; adj_tog <= 1'b0; arm_tog <= 1'b0;
             wd_expired <= 1'b0; wd_cnt <= 32'd0;
@@ -316,14 +320,15 @@ module ctrl #(
                         if (spi_wdata[7]) fifo_ovf <= 1'b0;
                         bump_d[0] <= 1'b1;
                     end
-                    A_PATTERN:   begin cfg_pattern   <= spi_wdata[15:0]; bump_d[0] <= 1'b1; end
-                    A_PHASE_INC: begin cfg_phase_inc <= spi_wdata;       bump_d[0] <= 1'b1; end
-                    A_PHASE_ADJ: begin cfg_phase_adj <= spi_wdata;       adj_d[0]  <= 1'b1; end
-                    A_TO_AT_LO:  cfg_at[31:0]  <= spi_wdata;
-                    A_TO_AT_HI:  begin cfg_at[63:32] <= spi_wdata;       arm_d[0]  <= 1'b1; end
-                    A_TO_WIDTH:  begin cfg_width     <= spi_wdata;       bump_d[0] <= 1'b1; end
-                    A_TO_PERIOD: begin cfg_period    <= spi_wdata;       bump_d[0] <= 1'b1; end
-                    A_SCRATCH:   scratch <= spi_wdata;
+                    A_PATTERN:      begin cfg_pattern      <= spi_wdata[15:0]; bump_d[0] <= 1'b1; end
+                    A_PHASE_INC:    begin cfg_phase_inc    <= spi_wdata;       bump_d[0] <= 1'b1; end
+                    A_ALIGN_PRESET: begin cfg_align_preset <= spi_wdata;       bump_d[0] <= 1'b1; end
+                    A_PHASE_ADJ:    begin cfg_phase_adj    <= spi_wdata;       adj_d[0]  <= 1'b1; end
+                    A_TO_AT_LO:     cfg_at[31:0]  <= spi_wdata;
+                    A_TO_AT_HI:     begin cfg_at[63:32] <= spi_wdata;          arm_d[0]  <= 1'b1; end
+                    A_TO_WIDTH:     begin cfg_width     <= spi_wdata;          bump_d[0] <= 1'b1; end
+                    A_TO_PERIOD:    begin cfg_period    <= spi_wdata;          bump_d[0] <= 1'b1; end
+                    A_SCRATCH:      scratch <= spi_wdata;
                     default: ;
                 endcase
             end

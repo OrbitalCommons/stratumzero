@@ -1,0 +1,99 @@
+name: CI
+
+# Required checks on every pull request targeting main (and pushes to main).
+# Runs without path filters so required branch-protection checks always report.
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  host:
+    name: Host tests, clippy & smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: firmware
+      - name: Clippy
+        run: cargo clippy --manifest-path firmware/Cargo.toml --workspace --all-targets -- -D warnings
+      - name: Unit & allocation tests
+        run: cargo test --manifest-path firmware/Cargo.toml --workspace
+      - name: Host simulator smoke test
+        run: ./firmware/scripts/host_smoke.sh
+      - name: Calibration CLI syntax check
+        run: |
+          python3 -m py_compile tools/calibrate_device.py
+          python3 tools/calibrate_device.py --help > /dev/null
+
+  gateware:
+    name: Gateware sim & PnR
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: YosysHQ/setup-oss-cad-suite@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          version: "2026-12-01"     # pinned: match release.yml
+      - name: Gateware testbenches, PnR & bitstream
+        run: make -C gateware test bin
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gateware-bitstream
+          path: gateware/build/top.bin
+          if-no-files-found: error
+          retention-days: 7
+
+  esp32:
+    name: ESP32-S2 firmware build
+    needs: gateware
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: gateware-bitstream
+          path: gateware/build
+      - uses: esp-rs/xtensa-toolchain@v1.7.0
+        with:
+          default: true
+          version: "1.97.0.0"       # pinned: match release.yml
+          buildtargets: esp32s2
+          ldproxy: true
+      - name: Install espflash
+        run: |
+          curl -fsSL -o /tmp/espflash.zip https://github.com/esp-rs/espflash/releases/download/v4.7.0/espflash-x86_64-unknown-linux-musl.zip
+          unzip -q /tmp/espflash.zip -d "$HOME/.cargo/bin" && chmod +x "$HOME/.cargo/bin/espflash" && espflash --version
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: firmware/device
+      - name: Build ESP32-S2 firmware
+        run: |
+          ls -la gateware/build/top.bin
+          sudo apt-get update -qq && sudo apt-get install -y -qq python3-venv
+          firmware/scripts/build_device.sh --require-bitstream
+      - uses: actions/upload-artifact@v7
+        with:
+          name: esp32-firmware
+          path: |
+            firmware/build/stratumzero-esp32s2-app.bin
+            firmware/build/stratumzero-esp32s2-merged.bin
+            firmware/build/stratumzero-esp32s2.elf
+          if-no-files-found: error
+          retention-days: 14

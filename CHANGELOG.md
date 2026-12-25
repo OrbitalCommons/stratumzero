@@ -11,6 +11,15 @@ tool and the manual share one version number.
 
 ### Added
 
+- **Per-unit hardware timing calibration:** each unit now stores five calibrated physical
+  delays (GNSS antenna cable, LED turn-ON/turn-OFF, trigger-out, trigger-in) durably in
+  ESP32-S2 NVS (`sz_cal` namespace, survives OTA and USB app flashes) with `/api/calibration`
+  and `tools/calibrate_device.py`. Uncalibrated units automatically use computed stackup
+  defaults.
+- **Hardware delay alignment (FPGA ABI 1.2):** firmware configures the MAX-M10S
+  `CFG-TP-ANT_CABLEDELAY` register, advances the LED timebar via FPGA `ALIGN_PRESET` (`0x14`)
+  to cancel digital pipeline lag and LED electro-optical midpoint delay, and compensates
+  `J7` trigger output and `J6` trigger input (`FPGA` + `TIM-TM2`) timestamps.
 - **Case files in every release**, as `stratumzero-case-vX.Y.Z.zip`: the print-ready
   3D-printed case, the STEP files for a machined aluminium case, and the adapter for the
   25 x 27 mm display.

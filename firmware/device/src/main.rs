@@ -12,6 +12,7 @@
 
 #[cfg(not(feature = "sim"))]
 mod board;
+mod cal;
 mod coredump;
 #[cfg(not(feature = "sim"))]
 mod diag;
@@ -89,6 +90,19 @@ fn main() {
     let sysloop = EspSystemEventLoop::take().expect("event loop");
     let nvs_part = EspDefaultNvsPartition::take().expect("nvs");
     let nvs = wifi::open_nvs(nvs_part.clone());
+    let cal_nvs = cal::open_nvs(nvs_part.clone());
+    let (calibration, calibration_persisted) = cal::load(&cal_nvs);
+    log::info!(
+        "calibration: {:?} persisted={} serial={} ant={}ns led={}/{}ns out={}ns in={}ns",
+        calibration.source,
+        calibration_persisted,
+        calibration.unit_serial.as_str(),
+        calibration.ant_cable_delay_ns,
+        calibration.led_ton_ns,
+        calibration.led_toff_ns,
+        calibration.trig_out_delay_ns,
+        calibration.trig_in_delay_ns,
+    );
 
     let cfg = AppConfig {
         power: power::Config {
@@ -116,6 +130,8 @@ fn main() {
         timemarks_cap: 64,
         session_cap: 128,
         raw_cap: 12,
+        calibration,
+        calibration_persisted,
         ..Default::default()
     };
     let shared = Arc::new(Shared::new(App::new(cfg), now_us));
@@ -131,7 +147,7 @@ fn main() {
     }
     {
         let s = shared.clone();
-        let extra = wifi::api(nvs.clone(), shared.clone());
+        let extra = wifi::api(nvs.clone(), cal_nvs.clone(), shared.clone());
         let upload = ota::upload(shared.clone());
         #[cfg(not(feature = "sim"))]
         diag::autostart(shared.clone());

@@ -36,6 +36,7 @@ small{color:var(--mut)}pre{white-space:pre-wrap;margin:0;font-size:11px}
 <section><h2>Power</h2><table class="kv" id="power"></table>
 <div class="row"><button onclick="power('clear_fault')">Clear fault</button> <button onclick="power('shutdown')">Shutdown loads</button> <button onclick="power('start')">Start</button></div></section>
 <section><h2>FPGA</h2><table class="kv" id="fpga"></table></section>
+<section><h2>Calibration</h2><table class="kv" id="cal"></table><div class="row"><a href="/api/calibration" target="_blank">JSON</a></div></section>
 <section><h2>Optical display</h2>
 <div id="leds"></div><div id="dlabel" class="mono"></div>
 <div class="row"><label>Mode <select id="dmode"><option>time</option><option>pattern</option><option>walk</option><option>blank</option></select></label>
@@ -78,11 +79,12 @@ async function poll(){
   const st=$('state');st.textContent=s.state+(s.fault?' / '+s.fault:'');
   st.className='pill '+(s.fault?'bad':s.state==='RUN'?'ok':'warn');
   $('blocked').textContent=s.blocked||'';$('fw').textContent=`fw ${s.firmware}${s.simulated?' · SIMULATED':''} · up ${f(s.uptime_s,0)} s · ${s.network||''}`;
-  const g=s.gps,t=s.time,m=t.model,p=s.power,fp=s.fpga;
+  const g=s.gps,t=s.time,m=t.model,p=s.power,fp=s.fpga,c=s.calibration;
   kv('gps',[['configured',g.configured+(g.config_failure?' ('+g.config_failure+')':'')],['baud',g.baud],['fix / sats',`${g.fix_type??'—'} / ${g.num_sv??'—'}`],['time valid',g.time_valid],['receiver',g.mon_ver?g.mon_ver.sw_version:'—'],['frames',g.frames],['parser errors',g.parser.checksum_errors+' ck / '+g.parser.oversize+' len'],['rx age s',f(g.last_rx_age_s,2)]]);
   kv('timing',[['lock',t.lock],['qualified',t.qualified],['UTC',t.utc],['uncertainty',fd(t.uncertainty_ns)],['leap s',t.leap_seconds],['tick Hz est',f(m.est_hz,3)+' (nom '+m.nominal_hz+')'],['freq offset ppb',f(m.freq_offset_ppb,2)+' ± '+f(m.freq_sigma_ppb,2)],['PPS jitter rms ns',f(m.jitter_rms_ns,1)],['good intervals',m.consecutive_good],['PPS total / missed / rejected',`${m.total_pps} / ${m.missed_pps} / ${m.rejected_intervals}`],['qErr ps (not applied)',m.last_q_err_ps],['association',`offset ${m.offset} agree ${m.assoc_agree} gen ${m.generation}`]]);
   const pd=p.pd;kv('power',[['PD contract',pd?`${pd.voltage_mv/1000} V / ${pd.current_ma/1000} A ${pd.attached?'attached':'detached'}`:'—'],['authorized',p.pd_authorized],['switched current A',f(p.switched_current_a,3)+' (peak '+f(p.switched_current_peak_a,2)+')'],['enables',`load ${+p.enables.load_en} gps ${+p.enables.gps_en} ocxo ${+p.enables.ocxo_en} uart ${+p.enables.gps_uart}`],['OCXO warmup s',f(p.warmup_elapsed_s,0)],['note',p.unmeasured]]);
-  kv('fpga',[['ready',fp.ready+(fp.verify_error?' '+JSON.stringify(fp.verify_error):'')],['build',fp.info?fp.info.build_id.toString(16):'—'],['tick Hz',fp.info?fp.info.tick_hz:'—'],['status',`ocxo ${+fp.status.ocxo_ok} pll ${+fp.status.pll_locked} pps ${+fp.status.pps_recent} wdog ${+fp.status.watchdog_expired}`],['records / overflows',`${fp.records} / ${fp.fifo_overflows}`],['PPS count',fp.pps.count],['trig count',fp.trig_count],['bitstream',`${fp.bitstream_bytes} B crc ${fp.bitstream_crc32}`]]);
+  kv('fpga',[['ready',fp.ready+(fp.verify_error?' '+JSON.stringify(fp.verify_error):'')],['build',fp.info?fp.info.build_id.toString(16):'—'],['tick Hz',fp.info?fp.info.tick_hz:'—'],['status',`ocxo ${+fp.status.ocxo_ok} pll ${+fp.status.pll_locked} pps ${+fp.status.pps_recent} wdog ${+fp.status.watchdog_expired}`],['records / overflows',`${fp.records} / ${fp.fifo_overflows}`],['PPS count',fp.pps.count],['trig count',fp.trig_count],['align preset',fp.align_preset],['bitstream',`${fp.bitstream_bytes} B crc ${fp.bitstream_crc32}`]]);
+  if(c)kv('cal',[['source',`${c.source} (${c.persisted?'NVS':'default'})`],['serial',c.unit_serial||'—'],['ant cable delay',`${c.ant_cable_delay_ns} ns (GPS: ${c.gps_ant_cable_delay_ns??'—'} ns)`],['LED t_on / t_off',`${c.led_ton_ns} / ${c.led_toff_ns} ns`],['display advance',c.align_preset_supported?`${f(c.display_advance_ns,1)} ns`:'unsupported (needs ABI 1.2)'],['trig out / in',`${c.trig_out_delay_ns} / ${c.trig_in_delay_ns} ns`]]);
   const w=parseInt(fp.display_word,16);for(let i=0;i<16;i++)$('led'+i).className=(w>>i)&1?'on':'';
   $('dlabel').textContent=`${s.display.mode}${s.display.mode==='time'&&s.display.code==='gray'?' (gray)':''} word ${fp.display_word} LED_VDD ${f(s.display.led_vdd,2)} V ${s.display.label}`;
  }catch(e){$('state').textContent='offline';$('state').className='pill bad'}
