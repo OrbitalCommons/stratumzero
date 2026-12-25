@@ -383,6 +383,8 @@ mod tests {
         c.trig_in_delay_ns = 690;
         let bytes = c.to_bytes();
         assert_eq!(bytes.len(), BINARY_LEN);
+        // Golden vector locked against tools/flash_device.py::encode_cal_blob()
+        assert_eq!(&bytes[152..156], &[0xd4, 0x32, 0x70, 0x34]);
         let decoded = Calibration::from_bytes(&bytes).unwrap();
         assert_eq!(decoded, c);
 
