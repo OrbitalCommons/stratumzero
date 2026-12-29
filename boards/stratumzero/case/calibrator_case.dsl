@@ -449,13 +449,13 @@ command DIFFUSER(
     emit bx(blk_x0() + 0.1, blk_y0() + 0.1, h_in - diff_t, blk_x1() - 0.1, blk_y1() - 0.1, h_in)
 
 # Keepout check for a backplate inner-face relief hex at (hx, hy) with circumradius r.
-# Returns 1.0 to omit the cell (stay solid around outer rim, corner standoffs and H1 nut pocket).
-command plate_hex_keep(hx: float, hy: float, r: float, px0: float, px1: float, py0: float, py1: float) -> float:
+# Returns 1.0 to omit the cell (stay solid around outer rim, corner standoffs and optional H1 nut pocket).
+command plate_hex_keep(hx: float, hy: float, r: float, px0: float, px1: float, py0: float, py1: float, h1_pocket: float) -> float:
     let hr: float = 0.8660254 * r
     let edge_m: float = 3.2
     let keep: bool = hx - r < px0 + edge_m or hx + r > px1 - edge_m or hy - hr < py0 + edge_m or hy + hr > py1 - edge_m
-    if not keep:
-        # H1 nut pocket at (155.0, -36.8), radius 4.1 mm: leave >= 2.4 mm solid wall.
+    if not keep and h1_pocket > 0.0:
+        # Optional H1 nut pocket at (155.0, -36.8), radius 4.1 mm: leave >= 2.4 mm solid wall.
         let dh1: float = sqrt((hx - 155.0) * (hx - 155.0) + (hy + 36.8) * (hy + 36.8))
         if dh1 < r + 4.1 + 2.4:
             keep = true
@@ -476,7 +476,7 @@ command plate_hex_keep(hx: float, hy: float, r: float, px0: float, px1: float, p
 # shrinkage paths across the plate (important for PA-CF and other high-warp filaments)
 # while keeping the outside face completely flat.
 command plate_relief_field(px0: float, px1: float, py0: float, py1: float,
-                           z0: float, z1: float, r: float, web: float) -> solid:
+                           z0: float, z1: float, r: float, web: float, h1_pocket: float) -> solid:
     let cr: float = r + web / 1.7320508
     let sx: float = 1.5 * cr
     let sy: float = 1.7320508 * cr
@@ -490,7 +490,7 @@ command plate_relief_field(px0: float, px1: float, py0: float, py1: float,
         let hx: float = xstart + sx * i
         for j in range(nrow):
             let hy: float = ystart + sy * j + 0.5 * sy * (i % 2)
-            let kept: float = plate_hex_keep(hx, hy, r, px0, px1, py0, py1)
+            let kept: float = plate_hex_keep(hx, hy, r, px0, px1, py0, py1, h1_pocket)
             if kept < 0.5:
                 field = union(field, translate(hex_p, hx, hy, z0))
     emit field
@@ -504,7 +504,7 @@ command PLATE(
     plate_clr: float @ui(label="Plate-to-wall clearance", min=0.1, max=0.6, group="Fit") = 0.3,
     head_d: float @ui(label="Countersink diameter", min=5.5, max=8.0, group="Fasteners") = 6.9,
     vents: bool @ui(label="Vent slots (off: the edge honeycomb vents the case)", group="Body") = false,
-    h1_pocket: float @ui(label="H1 nut pocket depth", min=0.0, max=2.4, group="Fasteners") = 1.6,
+    h1_pocket: float @ui(label="H1 nut pocket depth (0: omitted, heat-set inserts used)", min=0.0, max=2.4, group="Fasteners") = 0.0,
     relief: bool @ui(label="Inner-face honeycomb stress-relief pockets (reduces warping)", group="Anti-warp") = true,
     relief_depth: float @ui(label="Relief pocket depth", min=0.6, max=1.8, group="Anti-warp") = 1.4,
     relief_r: float @ui(label="Relief hex circumradius", min=5.0, max=10.0, group="Anti-warp") = 7.5,
@@ -526,9 +526,9 @@ command PLATE(
     let px1: float = ix1 - plate_clr
     let py0: float = iy0 + plate_clr
     let py1: float = iy1 - plate_clr
-    # H1 module clamp: M3x8 ISO 7380 through module 1.0 + spacer 2.0 + carrier
-    # 1.6 leaves 3.4 mm below the board for an ISO 4032 nut (2.4) and the tail.
-    # A blind pocket in the plate's inner face gives 2.4 + 1.6 = 4.0 mm of room.
+    # Optional H1 nut pocket (off by default: heat-set inserts hold the module
+    # and OLED, so no nut protrudes below the carrier and the relief hex grid
+    # runs uninterrupted). Set h1_pocket=1.6 if using an M3x8 + ISO 4032 nut.
     let p: solid = rbox(px0, py0, zb, px1, py1, ztop, 1.0)
     if brim_ears:
         # Built-in 0.4 mm corner mouse-ears fused at 0 mm gap to anchor the corners
@@ -545,8 +545,9 @@ command PLATE(
                 ey = py0 - ear_off
             p = union(p, vcyl(ex, ey, ear_r, zb, zb + ear_t))
     if relief:
-        p = difference(p, plate_relief_field(px0, px1, py0, py1, ztop - relief_depth, ztop + 0.5, relief_r, relief_web))
-    p = difference(p, vcyl(155.0, -36.8, 4.1, ztop - h1_pocket, ztop + 0.7))
+        p = difference(p, plate_relief_field(px0, px1, py0, py1, ztop - relief_depth, ztop + 0.5, relief_r, relief_web, h1_pocket))
+    if h1_pocket > 0.0:
+        p = difference(p, vcyl(155.0, -36.8, 4.1, ztop - h1_pocket, ztop + 0.7))
     for k in range(4):
         let hx: float = hole_x(k)
         let hy: float = hole_y(k)
