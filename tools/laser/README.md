@@ -55,7 +55,7 @@ recorded. They have not been tried with the 250 mm lens.
   every edge, so nothing needs aligning. Mark the bare shell before anything is fitted
   behind the holes. About 193 x 117 mm: needs the 250 mm lens.
 - **Back:** the logo, an icon beside each connector (USB trident, arrows for trigger in
-  and out, a satellite for GPS), a 58 x 40 mm data plate with four fields, and a QR
+  and out, a satellite for GPS), a 58 x 45 mm data plate with five fields, and a QR
   code to `https://orbitalcommons.github.io/projects/stratumzero/manual/` (live, checked
   2026-12-23). The page is the plate as seen from behind.
 
@@ -76,6 +76,7 @@ for seeing what a change to the script does; they are not for marking a case.
 | SERIAL | `field-serial` | `SZ-A-XXXX` | `SZ-A-0003` |
 | MAC | `field-mac` | `XX:XX:XX:XX:XX:XX` | `E8:3D:C1:42:35:84` |
 | MADE | `field-made` | `YYYY-MM` | `2026-12` |
+| CAL DUE | `field-caldue` | `YYYY-MM-DD` | `2028-12-29` |
 | WI-FI | `field-wifi` | `StratumZero-XXXXXX` | `StratumZero-423585` |
 
 Each placeholder is as long as the real value, and the script refuses any value wider
@@ -109,6 +110,8 @@ This writes `SZ-A-0003-front-panel.svg` and `SZ-A-0003-back-plate.svg` to
 `tools/laser/out/`, each with a `-preview.svg` showing how the marked face should look.
 The MAC address and production date come from `devices/ledger.csv` (columns `mac` and
 `built`); for a unit that is not in the ledger yet, pass `--mac` and `--date`. The
+calibration due date is two years from the day the files are made, unless `--cal-due`
+gives another; make a unit's files on the day it is marked, or pass the date. The
 network name is worked out from the MAC: `StratumZero-` plus its last six digits plus
 one. Unit files are not checked in.
 

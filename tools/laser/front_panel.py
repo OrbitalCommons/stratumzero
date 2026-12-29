@@ -8,13 +8,14 @@ The page is the front face of the case (187.11 x 111.20 mm, origin at its top-le
 as you look at the front); the stars spill past it.
 
 Back: the OrbitalCommons logo, an icon beside each connector, a plate with the serial
-number, MAC address, production date and default network name, and a QR code that opens
-the manual. The page is the back plate's outside face (181.71 x 100.20 mm, origin
+number, MAC address, production date, calibration due date and default network name, and
+a QR code that opens the manual. The page is the back plate's outside face (181.71 x 100.20 mm, origin
 top-left as you look at the back, so the connectors are on its left edge).
 
   uv run --python 3.12 --with moms-apriltag --with matplotlib --with numpy --with shapely --with segno \
       python tools/laser/front_panel.py SZ-A-0003 [--pattern stars|contours|truchet|none] [--tags] [--no-qr]
-          [--mac e8:3d:c1:42:35:84] [--date 2026-12] [--manual-url URL] [--mark light|dark] [--out DIR]
+          [--mac e8:3d:c1:42:35:84] [--date 2026-12] [--cal-due 2028-12-29] [--manual-url URL]
+          [--mark light|dark] [--out DIR]
 
 Both are SVGs at 1:1 in millimetres, each with a preview SVG of how the marked face
 should look. The whole front is one job, so it needs the 250 mm lens.
@@ -43,6 +44,7 @@ the case's front face spans x 17.20..204.31 and y 7.20..118.40.
 """
 import argparse
 import csv
+import datetime
 import math
 import pathlib
 import re
@@ -70,7 +72,9 @@ PLATE_SCREWS, CSK_D = ((24.0, 14.0), (196.0, 14.0), (24.0, 106.0), (196.0, 106.0
 ICON_MM = 9.0                                     # icons are drawn in a 24-unit box, ICON_MM across
 # what the templates show in place of a unit's own values (same lengths as the real ones)
 TEMPLATE_SERIAL = "SZ-A-XXXX"
-TEMPLATE_FIELDS = (("serial", TEMPLATE_SERIAL), ("mac", "XX:XX:XX:XX:XX:XX"), ("made", "YYYY-MM"), ("wifi", "StratumZero-XXXXXX"))
+TEMPLATE_FIELDS = (("serial", TEMPLATE_SERIAL), ("mac", "XX:XX:XX:XX:XX:XX"), ("made", "YYYY-MM"), ("caldue", "YYYY-MM-DD"),
+                   ("wifi", "StratumZero-XXXXXX"))
+CAL_YEARS = 2                                     # calibration falls due this long after the day the artwork is made
 MANUAL_URL = "https://orbitalcommons.github.io/projects/stratumzero/manual/"
 # the logo mark (orbitalcommons.github.io/assets/mark.svg, viewBox 0 0 32 64)
 MARK_PATHS = ("M16 3C16 10.15 19.85 14 27 14C19.85 14 16 17.85 16 25C16 17.85 12.15 14 5 14C12.15 14 16 10.15 16 3Z",
@@ -302,7 +306,7 @@ def build_front(serial, mark="light", pattern="stars", tags=False):
     return svg_doc(f"StratumZero {serial} front panel", desc, W, H, ref, eng, pat), desc
 
 
-def build_back(serial, mac, date, manual_url, mark="light", qr_code=True, template=False):
+def build_back(serial, mac, date, cal_due, manual_url, mark="light", qr_code=True, template=False):
     """Back plate. The page is its outside face seen from behind, so the board's x axis runs right to left."""
     import segno
     if template:
@@ -310,7 +314,9 @@ def build_back(serial, mac, date, manual_url, mark="light", qr_code=True, templa
     else:
         if not re.fullmatch(r"([0-9a-f]{2}:){5}[0-9a-f]{2}", mac):
             raise SystemExit(f"MAC must look like e8:3d:c1:42:35:84, not {mac!r}")
-        values = {"serial": serial, "mac": mac.upper(), "made": date, "wifi": ap_name(mac)}
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", cal_due):
+            raise SystemExit(f"calibration due date must look like 2028-12-29, not {cal_due!r}")
+        values = {"serial": serial, "mac": mac.upper(), "made": date, "caldue": cal_due, "wifi": ap_name(mac)}
     W, H = PX1 - PX0, PY1 - PY0
     X = lambda x: PX1 - x
     Y = lambda y: y - PY0
@@ -326,10 +332,10 @@ def build_back(serial, mac, date, manual_url, mark="light", qr_code=True, templa
     for d in MARK_PATHS:
         eng.append(f'<path transform="translate({lleft:.3f} {ltop:.3f}) scale({ls:.5f}) translate({-mx0} {-my0})" d="{d}"/>')
     eng.append(f'<path transform="translate({wx:.3f} {wy:.3f})" d="{word}"/>')
-    # the data plate: four boxed fields, each a small caption over its value
-    fields = (("SERIAL", "serial"), ("MAC", "mac"), ("MADE", "made"), ("WI-FI", "wifi"))
-    bx0, bx1, row, cap_h, val_h, line = 36.0, 94.0, 10.0, 1.4, 3.0, 0.3
-    by0 = 41.0
+    # the data plate: five boxed fields, each a small caption over its value
+    fields = (("SERIAL", "serial"), ("MAC", "mac"), ("MADE", "made"), ("CAL DUE", "caldue"), ("WI-FI", "wifi"))
+    bx0, bx1, row, cap_h, val_h, line = 36.0, 94.0, 9.0, 1.4, 3.0, 0.3
+    by0 = 39.0
     frame = box(bx0, by0, bx1, by0 + row * len(fields))
     rules = [frame.buffer(1.2).difference(frame.buffer(1.2 - line))]                     # outer frame with rounded corners
     rules += [box(bx0 - 1.2, by0 + row * i - line / 2, bx1 + 1.2, by0 + row * i + line / 2) for i in range(1, len(fields))]
@@ -361,8 +367,9 @@ def build_back(serial, mac, date, manual_url, mark="light", qr_code=True, templa
     ref.append(f'<rect x="0" y="0" width="{W:.2f}" height="{H:.2f}" rx="{PLATE_R}"/>')
     ref += [f'<circle cx="{X(x):.2f}" cy="{Y(y):.2f}" r="{CSK_D / 2}"/>' for x, y in PLATE_SCREWS]
     desc = (f"StratumZero {serial} back plate, outside face, seen from behind. Units: mm, origin top-left. mark={mark}. "
-            + ("TEMPLATE: the four field-* paths are placeholders, not a real unit. " if template else "")
-            + f"Serial {values['serial']}, MAC {values['mac']}, made {values['made']}, default network {values['wifi']}. {qr_note}")
+            + ("TEMPLATE: the five field-* paths are placeholders, not a real unit. " if template else "")
+            + f"Serial {values['serial']}, MAC {values['mac']}, made {values['made']}, calibration due {values['caldue']}, "
+            f"default network {values['wifi']}. {qr_note}")
     return svg_doc(f"StratumZero {serial} back plate", desc, W, H, ref, eng, []), desc
 
 
@@ -407,6 +414,7 @@ if __name__ == "__main__":
     ap.add_argument("--pattern", choices=("stars", "contours", "truchet", "none"), default="stars")
     ap.add_argument("--mac", help="Wi-Fi station MAC address; default: looked up in devices/ledger.csv")
     ap.add_argument("--date", help="production date, e.g. 2026-12; default: the ledger's 'built' column")
+    ap.add_argument("--cal-due", help=f"calibration due date, e.g. 2028-12-29; default: {CAL_YEARS} years from today")
     ap.add_argument("--manual-url", default=MANUAL_URL)
     ap.add_argument("--tags", action="store_true", help="add the four AprilTags to the front (not with the stars pattern)")
     ap.add_argument("--no-qr", action="store_true", help="leave the QR code off the back")
@@ -427,8 +435,15 @@ if __name__ == "__main__":
         if not mac or not date:
             raise SystemExit(f"{serial} is not in devices/ledger.csv: pass --mac and --date")
         names = {"front-panel": f"{serial}-front-panel.svg", "back-plate": f"{serial}-back-plate.svg"}
+    cal_due = a.cal_due
+    if not cal_due and not a.template:
+        t = datetime.date.today()
+        try:
+            cal_due = t.replace(year=t.year + CAL_YEARS).isoformat()
+        except ValueError:                         # 29 February in a year that has none
+            cal_due = t.replace(year=t.year + CAL_YEARS, day=28).isoformat()
     front, fdesc = build_front(serial, a.mark, a.pattern, a.tags and a.pattern != "stars" and not a.template)
-    back, bdesc = build_back(serial, mac.lower(), date, a.manual_url, a.mark, not a.no_qr, a.template)
+    back, bdesc = build_back(serial, mac.lower(), date, cal_due or "", a.manual_url, a.mark, not a.no_qr, a.template)
     for name, svg, desc, (W, H, r) in (("front-panel", front, fdesc, (X1 - X0, Y1 - Y0, CORNER_R)), ("back-plate", back, bdesc, (PX1 - PX0, PY1 - PY0, PLATE_R))):
         (out / names[name]).write_text(svg)
         if not a.template:
