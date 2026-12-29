@@ -59,8 +59,23 @@ recorded. They have not been tried with the 250 mm lens.
   code to `https://orbitalcommons.github.io/projects/stratumzero/manual/` (live, checked
   2026-12-23). The page is the plate as seen from behind.
 
-SVG groups: `engrave` (black fills, to be marked), `pattern` (blue fills, the star
-field), `reference` (red hairlines showing the outline and holes, not to be marked).
+SVG top-level groups are structured so each section can be selected or toggled as one
+unit in LightBurn (and nested sub-groups keep words, icons, and logo marks intact even
+after ungrouping):
+
+- **Back plate:** `connectors` (`connector-usb`, `connector-in`, `connector-out`,
+  `connector-gps`), `logo` (`logo-mark`, `logo-wordmark`), `data-plate`
+  (`data-plate-frame`, `row-serial`..`row-wifi`, each with `label-*` and `value-*`),
+  `qr-block` (`qr-code`, `qr-caption`), and `reference` (`ref-outline`, `ref-screw-holes`,
+  red hairlines, not to be marked).
+- **Front panel:** `pattern` (blue fills, the star field), `apriltags` (`tag-0`..`tag-3`,
+  only with `--tags`), and `reference` (`ref-outline`, `ref-led-holes`,
+  `ref-oled-opening`).
+
+All engrave groups default to black (`#000000`, LightBurn C00) so they share one set of
+laser parameters. Pass `--color-groups` to assign each back-plate group a distinct
+LightBurn layer colour (`data-plate` `#000000` C00, `logo` `#00e000` C03, `qr-block`
+`#ff8000` C05, `connectors` `#00e0e0` C06) for one-click Output toggles in Cuts/Layers.
 
 `--mark light` (the default) suits a surface the laser lightens; `--mark dark` inverts
 the QR code for a material it darkens.

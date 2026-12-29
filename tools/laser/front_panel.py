@@ -15,16 +15,26 @@ top-left as you look at the back, so the connectors are on its left edge).
   uv run --python 3.12 --with moms-apriltag --with matplotlib --with numpy --with shapely --with segno \
       python tools/laser/front_panel.py SZ-A-0003 [--pattern stars|contours|truchet|none] [--tags] [--no-qr]
           [--mac e8:3d:c1:42:35:84] [--date 2026-12] [--cal-due 2028-12-29] [--manual-url URL]
-          [--mark light|dark] [--out DIR]
+          [--mark light|dark] [--color-groups] [--out DIR]
 
 Both are SVGs at 1:1 in millimetres, each with a preview SVG of how the marked face
 should look. The whole front is one job, so it needs the 250 mm lens.
 
-SVG layers (groups):
-  engrave    filled black shapes: logo, icons, text, QR code (and tags, if asked for)
-  pattern    filled blue shapes: the front's pattern
-  reference  red hairlines, NOT to be marked: the outline and the holes, to show where
-             the part is
+SVG top-level groups (each is an independently selectable group in LightBurn / Inkscape,
+with logical nested sub-groups so ungrouping never explodes words or icons into loose paths):
+  reference   red hairlines, NOT to be marked (ref-outline + ref-screw-holes / ref-led-holes / ref-oled-opening)
+  pattern     filled blue shapes: the front's pattern (front panel only)
+  apriltags   filled black shapes: tag-0..tag-3 (front panel with --tags only)
+  connectors  back plate port icons (connector-usb, connector-in, connector-out, connector-gps)
+  logo        back plate OrbitalCommons logo (logo-mark, logo-wordmark)
+  data-plate  back plate framed spec table (data-plate-frame, row-serial..row-wifi, each with label-* and value-*)
+  qr-block    back plate manual QR code + MANUAL caption (qr-code, qr-caption)
+
+By default all engrave groups use #000000 (LightBurn C00) so they share one set of laser
+settings and can be toggled with "Cut Selected Graphics". Pass --color-groups to give each
+back-plate group its own standard LightBurn layer colour (data-plate #000000 C00, logo
+#00e000 C03, qr-block #ff8000 C05, connectors #00e0e0 C06) for direct Output switches in
+LightBurn's Cuts/Layers panel.
 
 --mark light (default) is for a surface the laser lightens: the QR code's white cells and
 white border are engraved, and the bare surface is the black. --mark dark is for a
@@ -276,7 +286,25 @@ def pattern_geom(kind, serial, tags=False):
     raise SystemExit(f"unknown pattern {kind!r}")
 
 
-def build_front(serial, mark="light", pattern="stars", tags=False):
+GROUP_COLORS = {
+    "data-plate": "#000000",   # LightBurn C00 Black
+    "logo": "#00e000",         # LightBurn C03 Green
+    "qr-block": "#ff8000",     # LightBurn C05 Orange
+    "connectors": "#00e0e0",   # LightBurn C06 Cyan
+    "apriltags": "#000000",    # LightBurn C00 Black
+}
+
+
+def svg_group(gid, items, attrs=""):
+    """Wrap non-empty SVG elements in a <g id="..."> group."""
+    body = "\n".join(item for item in items if item)
+    if not body:
+        return ""
+    extra = f" {attrs}" if attrs else ""
+    return f'<g id="{gid}"{extra}>\n{body}\n</g>'
+
+
+def build_front(serial, mark="light", pattern="stars", tags=False, color_groups=False):
     ids = []
     if tags:
         m = re.fullmatch(r"SZ-([A-Z])-(\d{4})", serial)
@@ -287,26 +315,29 @@ def build_front(serial, mark="light", pattern="stars", tags=False):
             raise SystemExit("tag36h11 has 587 tags: sequence numbers above 146 need another id scheme")
     X = lambda x: x - X0                       # board coordinates -> page (front face, top-left origin)
     Y = lambda y: y - Y0
-    eng, ref, pat = [], [], []
-    for tid, (cx, cy) in (zip(ids, TAG_CENTRES) if tags else ()):
-        eng.append(f'<path fill-rule="evenodd" d="{tag_path(tid, cx, cy, mark)}"/>')
+    tag_groups, pat = [], []
+    for k, (tid, (cx, cy)) in enumerate(zip(ids, TAG_CENTRES) if tags else ()):
+        tag_groups.append(svg_group(f"tag-{k}", [f'<path fill-rule="evenodd" d="{tag_path(tid, cx, cy, mark)}"/>']))
     g = pattern_geom(pattern, serial, tags)
     cover = 0.0
     if g is not None and not g.is_empty:
-        pat.append(f'<path fill-rule="evenodd" d="{geom_path(g, X0, Y0)}"/>')
+        pat.append(svg_group(f"pattern-{pattern}", [f'<path fill-rule="evenodd" d="{geom_path(g, X0, Y0)}"/>']))
         cover = g.area / ((X1 - X0) * (Y1 - Y0))
     W, H = X1 - X0, Y1 - Y0
-    ref.append(f'<rect x="0" y="0" width="{W:.2f}" height="{H:.2f}" rx="{CORNER_R}"/>')
-    ref += [f'<circle cx="{X(x):.2f}" cy="{Y(y):.2f}" r="{LED_HOLE_D / 2}"/>' for x, y in LEDS]
-    ref.append(f'<rect x="{X(OLED[0]):.2f}" y="{Y(OLED[1]):.2f}" width="{OLED[2] - OLED[0]:.2f}" height="{OLED[3] - OLED[1]:.2f}" rx="1.5"/>')
+    ref = [
+        svg_group("ref-outline", [f'<rect x="0" y="0" width="{W:.2f}" height="{H:.2f}" rx="{CORNER_R}"/>']),
+        svg_group("ref-led-holes", [f'<circle cx="{X(x):.2f}" cy="{Y(y):.2f}" r="{LED_HOLE_D / 2}"/>' for x, y in LEDS]),
+        svg_group("ref-oled-opening", [f'<rect x="{X(OLED[0]):.2f}" y="{Y(OLED[1]):.2f}" width="{OLED[2] - OLED[0]:.2f}" height="{OLED[3] - OLED[1]:.2f}" rx="1.5"/>']),
+    ]
+    engrave_groups = [("apriltags", tag_groups)] if tag_groups else []
     centres = "; ".join(f"id {t} at ({X(cx):.2f}, {Y(cy):.2f})" for t, (cx, cy) in zip(ids, TAG_CENTRES))
     desc = (f"StratumZero {serial} front panel. Units: mm, origin top-left of the front face. mark={mark}. "
             f"Pattern {pattern}, covering {cover * 100:.0f}% of the face" + (f", running {STAR_OVERSCAN} mm past every edge. " if pattern == "stars" else ". ")
             + (f"AprilTag tag36h11, {TAG_MM} mm across the black border: {centres}." if tags else "No AprilTags."))
-    return svg_doc(f"StratumZero {serial} front panel", desc, W, H, ref, eng, pat), desc
+    return svg_doc(f"StratumZero {serial} front panel", desc, W, H, ref, engrave_groups, pat, color_groups), desc
 
 
-def build_back(serial, mac, date, cal_due, manual_url, mark="light", qr_code=True, template=False):
+def build_back(serial, mac, date, cal_due, manual_url, mark="light", qr_code=True, template=False, color_groups=False):
     """Back plate. The page is its outside face seen from behind, so the board's x axis runs right to left."""
     import segno
     if template:
@@ -320,38 +351,53 @@ def build_back(serial, mac, date, cal_due, manual_url, mark="light", qr_code=Tru
     W, H = PX1 - PX0, PY1 - PY0
     X = lambda x: PX1 - x
     Y = lambda y: y - PY0
-    eng, ref = [], []
     k = ICON_MM / 24.0
-    # connector icons down the left edge. Seen from behind, "into the case" is to the right, so the arrows swap.
+    # 1) connector icons down the left edge (each icon is its own sub-group so multi-part icons like GPS stay intact).
+    #    Seen from behind, "into the case" is to the right, so the arrows swap.
+    conn_groups = []
     for name, cy in CONNECTORS:
         shown = {"in": "out", "out": "in"}.get(name, name)
-        eng.append(f'<path fill-rule="evenodd" transform="translate({4.5:.3f} {Y(cy) - ICON_MM / 2:.3f}) scale({k:.5f})" d="{icon_path(shown)}"/>')
-    # the logo, across the top
+        conn_groups.append(svg_group(
+            f"connector-{name}",
+            [f'<path fill-rule="evenodd" transform="translate({4.5:.3f} {Y(cy) - ICON_MM / 2:.3f}) scale({k:.5f})" d="{icon_path(shown)}"/>'],
+        ))
+    # 2) logo across the top: 3-star mark + OrbitalCommons wordmark
     ls, lleft, ltop, word, wx, wy = logo_layout((W / 2 + 4.0, 23.0), 17.0, 5.2, 80.0)
     mx0, my0 = MARK_BOX[:2]
-    for d in MARK_PATHS:
-        eng.append(f'<path transform="translate({lleft:.3f} {ltop:.3f}) scale({ls:.5f}) translate({-mx0} {-my0})" d="{d}"/>')
-    eng.append(f'<path transform="translate({wx:.3f} {wy:.3f})" d="{word}"/>')
-    # the data plate: five boxed fields, each a small caption over its value
+    logo_groups = [
+        svg_group("logo-mark", [
+            f'<path transform="translate({lleft:.3f} {ltop:.3f}) scale({ls:.5f}) translate({-mx0} {-my0})" d="{d}"/>'
+            for d in MARK_PATHS
+        ]),
+        svg_group("logo-wordmark", [f'<path transform="translate({wx:.3f} {wy:.3f})" d="{word}"/>']),
+    ]
+    # 3) data plate: rounded outer frame + five row sub-groups (each with label + value sub-groups)
     fields = (("SERIAL", "serial"), ("MAC", "mac"), ("MADE", "made"), ("CAL DUE", "caldue"), ("WI-FI", "wifi"))
     bx0, bx1, row, cap_h, val_h, line = 36.0, 94.0, 9.0, 1.4, 3.0, 0.3
     by0 = 39.0
     frame = box(bx0, by0, bx1, by0 + row * len(fields))
     rules = [frame.buffer(1.2).difference(frame.buffer(1.2 - line))]                     # outer frame with rounded corners
     rules += [box(bx0 - 1.2, by0 + row * i - line / 2, bx1 + 1.2, by0 + row * i + line / 2) for i in range(1, len(fields))]
-    eng.append(f'<path fill-rule="evenodd" d="{geom_path(unary_union(rules))}"/>')
+    plate_groups = [svg_group("data-plate-frame", [f'<path fill-rule="evenodd" d="{geom_path(unary_union(rules))}"/>'])]
     for i, (cap, key) in enumerate(fields):
         y = by0 + row * i
-        d, _ = text_path(cap, cap_h, SANS)
-        eng.append(f'<path transform="translate({bx0 + 2.0:.3f} {y + 1.7 + cap_h:.3f})" d="{d}"/>')
-        d, w = text_path(values[key], val_h, MONO)
+        cd, _ = text_path(cap, cap_h, SANS)
+        vd, w = text_path(values[key], val_h, MONO)
         if w > (bx1 - bx0) - 4.0:
             raise SystemExit(f"{cap} value {values[key]!r} is {w:.1f} mm wide: too wide for the {bx1 - bx0:.0f} mm plate")
         # the per-unit fields carry an id, so they can be found (and, in a template, replaced)
-        eng.append(f'<path id="field-{key}" transform="translate({bx0 + 2.0:.3f} {y + row - 1.9:.3f})" d="{d}"/>')
+        plate_groups.append(svg_group(f"row-{key}", [
+            svg_group(f"label-{key}", [f'<path transform="translate({bx0 + 2.0:.3f} {y + 1.7 + cap_h:.3f})" d="{cd}"/>']),
+            svg_group(f"value-{key}", [f'<path id="field-{key}" transform="translate({bx0 + 2.0:.3f} {y + row - 1.9:.3f})" d="{vd}"/>']),
+        ]))
+    engrave_groups = [
+        ("connectors", conn_groups),
+        ("logo", logo_groups),
+        ("data-plate", plate_groups),
+    ]
+    # 4) QR code to the manual, grouped with its MANUAL caption
     qr_note = "No QR code."
     if qr_code:
-        # QR code to the manual, with a caption
         qr = segno.make(manual_url, error="m", micro=False)
         dark = [[bool(v) for v in r] for r in qr.matrix]
         cells = code_cells(dark, 4, mark)
@@ -360,25 +406,39 @@ def build_back(serial, mac, date, cal_due, manual_url, mark="light", qr_code=Tru
         mod = 0.6
         side = len(cells) * mod
         qx, qy = 132.0 - side / 2, 59.0 - side / 2
-        eng.append(f'<path fill-rule="evenodd" d="{geom_path(matrix_geom(cells, qx, qy, mod))}"/>')
-        d, w = text_path("MANUAL", 2.2, SANS)
-        eng.append(f'<path transform="translate({132.0 - w / 2:.3f} {qy + side + 2.0 + 2.2:.3f})" d="{d}"/>')
+        md, w = text_path("MANUAL", 2.2, SANS)
+        engrave_groups.append(("qr-block", [
+            svg_group("qr-code", [f'<path fill-rule="evenodd" d="{geom_path(matrix_geom(cells, qx, qy, mod))}"/>']),
+            svg_group("qr-caption", [f'<path transform="translate({132.0 - w / 2:.3f} {qy + side + 2.0 + 2.2:.3f})" d="{md}"/>']),
+        ]))
         qr_note = f"QR code (version {qr.version}, {len(dark)} cells of {mod} mm): {manual_url}"
-    ref.append(f'<rect x="0" y="0" width="{W:.2f}" height="{H:.2f}" rx="{PLATE_R}"/>')
-    ref += [f'<circle cx="{X(x):.2f}" cy="{Y(y):.2f}" r="{CSK_D / 2}"/>' for x, y in PLATE_SCREWS]
+    ref = [
+        svg_group("ref-outline", [f'<rect x="0" y="0" width="{W:.2f}" height="{H:.2f}" rx="{PLATE_R}"/>']),
+        svg_group("ref-screw-holes", [f'<circle cx="{X(x):.2f}" cy="{Y(y):.2f}" r="{CSK_D / 2}"/>' for x, y in PLATE_SCREWS]),
+    ]
     desc = (f"StratumZero {serial} back plate, outside face, seen from behind. Units: mm, origin top-left. mark={mark}. "
             + ("TEMPLATE: the five field-* paths are placeholders, not a real unit. " if template else "")
             + f"Serial {values['serial']}, MAC {values['mac']}, made {values['made']}, calibration due {values['caldue']}, "
             f"default network {values['wifi']}. {qr_note}")
-    return svg_doc(f"StratumZero {serial} back plate", desc, W, H, ref, eng, []), desc
+    return svg_doc(f"StratumZero {serial} back plate", desc, W, H, ref, engrave_groups, (), color_groups), desc
 
 
-def svg_doc(title, desc, W, H, ref, eng, pat):
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W:.2f}mm" height="{H:.2f}mm" viewBox="0 0 {W:.2f} {H:.2f}">\n'
-            f'<title>{title}</title>\n<desc>{desc}</desc>\n'
-            f'<g id="reference" fill="none" stroke="#ff0000" stroke-width="0.1">\n' + "\n".join(ref) + '\n</g>\n'
-            f'<g id="pattern" fill="#0000ff" stroke="none">\n' + "\n".join(pat) + '\n</g>\n'
-            f'<g id="engrave" fill="#000000" stroke="none" fill-rule="nonzero">\n' + "\n".join(eng) + '\n</g>\n</svg>\n')
+def svg_doc(title, desc, W, H, ref, engrave_groups, pat=(), color_groups=False):
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W:.2f}mm" height="{H:.2f}mm" viewBox="0 0 {W:.2f} {H:.2f}">',
+        f'<title>{title}</title>',
+        f'<desc>{desc}</desc>',
+        svg_group("reference", ref, 'fill="none" stroke="#ff0000" stroke-width="0.1"'),
+    ]
+    if pat:
+        parts.append(svg_group("pattern", pat, 'fill="#0000ff" stroke="none"'))
+    for gid, items in engrave_groups:
+        col = GROUP_COLORS.get(gid, "#000000") if color_groups else "#000000"
+        g = svg_group(gid, items, f'data-layer="engrave" fill="{col}" stroke="none" fill-rule="nonzero"')
+        if g:
+            parts.append(g)
+    parts.append('</svg>\n')
+    return "\n".join(p for p in parts if p)
 
 
 def ap_name(mac):
@@ -402,7 +462,8 @@ def preview(svg, W, H, r, mark):
                   f'<rect x="-6" y="-6" width="{W + 12:.2f}" height="{H + 12:.2f}" fill="#1a1b26"/><rect width="{W:.2f}" height="{H:.2f}" rx="{r}" fill="{face}"/>'
                   '<g id="reference" fill="#000000" stroke="none">', 1)
     p = p.replace(f'<rect x="0" y="0" width="{W:.2f}" height="{H:.2f}" rx="{r}"/>', '', 1)
-    return p.replace('<g id="engrave" fill="#000000"', f'<g id="engrave" fill="{ink}"', 1).replace('<g id="pattern" fill="#0000ff"', f'<g id="pattern" fill="{soft}"', 1)
+    p = re.sub(r'(data-layer="engrave" fill=")#[0-9a-fA-F]{6}"', rf'\1{ink}"', p)
+    return p.replace('<g id="pattern" fill="#0000ff"', f'<g id="pattern" fill="{soft}"', 1)
 
 
 if __name__ == "__main__":
@@ -418,6 +479,8 @@ if __name__ == "__main__":
     ap.add_argument("--manual-url", default=MANUAL_URL)
     ap.add_argument("--tags", action="store_true", help="add the four AprilTags to the front (not with the stars pattern)")
     ap.add_argument("--no-qr", action="store_true", help="leave the QR code off the back")
+    ap.add_argument("--color-groups", action="store_true",
+                    help="give each top-level back-plate group a distinct LightBurn layer colour for Cuts/Layers Output toggles")
     ap.add_argument("--out", help="output directory; default tools/laser/out, or tools/laser/templates with --template")
     a = ap.parse_args()
     if a.template == bool(a.serial):
@@ -442,8 +505,8 @@ if __name__ == "__main__":
             cal_due = t.replace(year=t.year + CAL_YEARS).isoformat()
         except ValueError:                         # 29 February in a year that has none
             cal_due = t.replace(year=t.year + CAL_YEARS, day=28).isoformat()
-    front, fdesc = build_front(serial, a.mark, a.pattern, a.tags and a.pattern != "stars" and not a.template)
-    back, bdesc = build_back(serial, mac.lower(), date, cal_due or "", a.manual_url, a.mark, not a.no_qr, a.template)
+    front, fdesc = build_front(serial, a.mark, a.pattern, a.tags and a.pattern != "stars" and not a.template, a.color_groups)
+    back, bdesc = build_back(serial, mac.lower(), date, cal_due or "", a.manual_url, a.mark, not a.no_qr, a.template, a.color_groups)
     for name, svg, desc, (W, H, r) in (("front-panel", front, fdesc, (X1 - X0, Y1 - Y0, CORNER_R)), ("back-plate", back, bdesc, (PX1 - PX0, PY1 - PY0, PLATE_R))):
         (out / names[name]).write_text(svg)
         if not a.template:
