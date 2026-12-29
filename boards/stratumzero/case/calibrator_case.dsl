@@ -448,6 +448,53 @@ command DIFFUSER(
 ) -> solid:
     emit bx(blk_x0() + 0.1, blk_y0() + 0.1, h_in - diff_t, blk_x1() - 0.1, blk_y1() - 0.1, h_in)
 
+# Keepout check for a backplate inner-face relief hex at (hx, hy) with circumradius r.
+# Returns 1.0 to omit the cell (stay solid around outer rim, corner standoffs and H1 nut pocket).
+command plate_hex_keep(hx: float, hy: float, r: float, px0: float, px1: float, py0: float, py1: float) -> float:
+    let hr: float = 0.8660254 * r
+    let edge_m: float = 3.2
+    let keep: bool = hx - r < px0 + edge_m or hx + r > px1 - edge_m or hy - hr < py0 + edge_m or hy + hr > py1 - edge_m
+    if not keep:
+        # H1 nut pocket at (155.0, -36.8), radius 4.1 mm: leave >= 2.4 mm solid wall.
+        let dh1: float = sqrt((hx - 155.0) * (hx - 155.0) + (hy + 36.8) * (hy + 36.8))
+        if dh1 < r + 4.1 + 2.4:
+            keep = true
+    if not keep:
+        for k in range(4):
+            let dx: float = hx - hole_x(k)
+            let dy: float = hy - hole_y(k)
+            # Corner standoffs radius 3.5 mm: leave >= 2.4 mm solid surround.
+            if sqrt(dx * dx + dy * dy) < r + 3.5 + 2.4:
+                keep = true
+    let v: float = 0.0
+    if keep:
+        v = 1.0
+    emit v
+
+# Union of inner-face honeycomb stress-relief pockets for the back plate.
+# Breaking the 182 x 100 mm slab into hex cells eliminates uninterrupted straight
+# shrinkage paths across the plate (important for PA-CF and other high-warp filaments)
+# while keeping the outside face completely flat.
+command plate_relief_field(px0: float, px1: float, py0: float, py1: float,
+                           z0: float, z1: float, r: float, web: float) -> solid:
+    let cr: float = r + web / 1.7320508
+    let sx: float = 1.5 * cr
+    let sy: float = 1.7320508 * cr
+    let ncol: int = floor((px1 - px0) / sx) + 1
+    let nrow: int = floor((py1 - py0) / sy) + 2
+    let xstart: float = (px0 + px1) / 2.0 - sx * (ncol - 1) / 2.0
+    let ystart: float = (py0 + py1) / 2.0 - sy * (nrow - 1) / 2.0
+    let hex_p: solid = extrude(regular_polygon(6, r), z1 - z0)
+    let field: solid = bx(1000.0, 1000.0, 1000.0, 1001.0, 1001.0, 1001.0)
+    for i in range(ncol):
+        let hx: float = xstart + sx * i
+        for j in range(nrow):
+            let hy: float = ystart + sy * j + 0.5 * sy * (i % 2)
+            let kept: float = plate_hex_keep(hx, hy, r, px0, px1, py0, py1)
+            if kept < 0.5:
+                field = union(field, translate(hex_p, hx, hy, z0))
+    emit field
+
 @meta(material={"name": "dark PETG", "color": [0.26, 0.27, 0.31]})
 command PLATE(
     clr: float = 0.4,
@@ -457,9 +504,17 @@ command PLATE(
     plate_clr: float @ui(label="Plate-to-wall clearance", min=0.1, max=0.6, group="Fit") = 0.3,
     head_d: float @ui(label="Countersink diameter", min=5.5, max=8.0, group="Fasteners") = 6.9,
     vents: bool @ui(label="Vent slots (off: the edge honeycomb vents the case)", group="Body") = false,
-    h1_pocket: float @ui(label="H1 nut pocket depth", min=0.0, max=2.4, group="Fasteners") = 1.6
+    h1_pocket: float @ui(label="H1 nut pocket depth", min=0.0, max=2.4, group="Fasteners") = 1.6,
+    relief: bool @ui(label="Inner-face honeycomb stress-relief pockets (reduces warping)", group="Anti-warp") = true,
+    relief_depth: float @ui(label="Relief pocket depth", min=0.6, max=1.8, group="Anti-warp") = 1.4,
+    relief_r: float @ui(label="Relief hex circumradius", min=5.0, max=10.0, group="Anti-warp") = 7.5,
+    relief_web: float @ui(label="Rib width between relief pockets", min=1.8, max=4.0, group="Anti-warp") = 2.6,
+    brim_ears: bool @ui(label="Breakaway corner mouse-ears on the bed face (trim flush after print)", group="Anti-warp") = true,
+    ear_r: float @ui(label="Corner ear radius", min=7.0, max=15.0, group="Anti-warp") = 11.0,
+    ear_t: float @ui(label="Corner ear thickness (1-2 layers)", min=0.2, max=0.6, group="Anti-warp") = 0.4
 ) -> solid:
     require h1_pocket <= plate_t - 1.0
+    require relief_depth <= plate_t - 1.2
     let tb: float = 1.6
     let ztop: float = 0.0 - tb - gap_below
     let zb: float = ztop - plate_t
@@ -467,11 +522,31 @@ command PLATE(
     let ix1: float = 201.66 + 0.25
     let iy0: float = -110.0 - clr
     let iy1: float = -10.0 + clr
+    let px0: float = ix0 + plate_clr
+    let px1: float = ix1 - plate_clr
+    let py0: float = iy0 + plate_clr
+    let py1: float = iy1 - plate_clr
     # H1 module clamp: M3x8 ISO 7380 through module 1.0 + spacer 2.0 + carrier
     # 1.6 leaves 3.4 mm below the board for an ISO 4032 nut (2.4) and the tail.
     # A blind pocket in the plate's inner face gives 2.4 + 1.6 = 4.0 mm of room.
-    let p: solid = difference(rbox(ix0 + plate_clr, iy0 + plate_clr, zb, ix1 - plate_clr, iy1 - plate_clr, ztop, 1.0),
-                              vcyl(155.0, -36.8, 4.1, ztop - h1_pocket, ztop + 0.7))
+    let p: solid = rbox(px0, py0, zb, px1, py1, ztop, 1.0)
+    if brim_ears:
+        # Built-in 0.4 mm corner mouse-ears fused at 0 mm gap to anchor the corners
+        # (where the M3 countersinks leave only a 0.6 mm rim on layer 1).
+        # Offset outward by (6, 6) mm so each disc bonds ~3.2 mm along each edge
+        # and trims off cleanly flush with flush cutters or a blade.
+        let ear_off: float = 6.0
+        for k in range(4):
+            let ex: float = px0 - ear_off
+            if k == 1 or k == 3:
+                ex = px1 + ear_off
+            let ey: float = py1 + ear_off
+            if k >= 2:
+                ey = py0 - ear_off
+            p = union(p, vcyl(ex, ey, ear_r, zb, zb + ear_t))
+    if relief:
+        p = difference(p, plate_relief_field(px0, px1, py0, py1, ztop - relief_depth, ztop + 0.5, relief_r, relief_web))
+    p = difference(p, vcyl(155.0, -36.8, 4.1, ztop - h1_pocket, ztop + 0.7))
     for k in range(4):
         let hx: float = hole_x(k)
         let hy: float = hole_y(k)
@@ -506,4 +581,4 @@ command PREVIEW(explode: float @ui(widget="slider", label="Explode", min=0.0, ma
     # A list keeps each part's @meta material colour in the viewer.
     emit [translate(SHELL(), 0.0, 0.0, explode),
           translate(DIFFUSER(), 0.0, 0.0, explode * 0.66), translate(LEDBLOCK(), 0.0, 0.0, explode * 0.33),
-          translate(PLATE(), 0.0, 0.0, 0.0 - explode), BOARD()]
+          translate(PLATE(brim_ears=false), 0.0, 0.0, 0.0 - explode), BOARD()]
