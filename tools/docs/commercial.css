@@ -1,0 +1,179 @@
+/* Print stylesheet for 1-page commercial & procurement PDFs (tools/docs/build_commercial.sh). */
+@page {
+  size: letter;
+  margin: 9.5mm 12mm 9.5mm;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  font: 8.3pt/1.3 -apple-system, "Segoe UI", "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  color: #16181d;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  max-width: none;
+}
+
+/* Hide pandoc's redundant top H1 since the styled .header-bar carries the title */
+body > h1:first-of-type { display: none; }
+
+.header-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid #16181d;
+  padding-bottom: 5pt;
+  margin-bottom: 6pt;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8pt;
+}
+
+.brand svg.mark {
+  width: 13pt;
+  height: 33pt;
+  fill: #16181d;
+  flex-shrink: 0;
+}
+
+.brand .org {
+  font-size: 7.2pt;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #4a5263;
+  font-weight: 600;
+}
+
+.brand .title {
+  font-size: 17pt;
+  font-weight: 700;
+  line-height: 1.06;
+  color: #0e1015;
+}
+
+.brand .tagline {
+  font-size: 8.3pt;
+  color: #363d4d;
+  margin-top: 1pt;
+}
+
+.badge-box {
+  text-align: right;
+  border: 1px solid #16181d;
+  padding: 3pt 6.5pt;
+  border-radius: 3pt;
+  background: #f5f7fa;
+  flex-shrink: 0;
+}
+
+.badge-label {
+  font-size: 7.3pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #0e1015;
+}
+
+.badge-meta {
+  font-size: 7.1pt;
+  color: #4a5263;
+  font-family: "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 10pt;
+  align-items: start;
+}
+
+h3 {
+  font-size: 8.9pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #16181d;
+  margin: 6pt 0 3pt;
+  padding-bottom: 1.5pt;
+  border-bottom: 1px solid #cfd5e0;
+  break-after: avoid;
+}
+
+.two-col > div > h3:first-child { margin-top: 2pt; }
+
+p { margin: 0 0 4.2pt; }
+
+ul, ol {
+  margin: 0 0 4.2pt;
+  padding-left: 12pt;
+}
+
+li { margin-bottom: 1.5pt; }
+
+code {
+  font: 0.87em/1.22 "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  background: #f1f3f6;
+  padding: 0 2pt;
+  border-radius: 2pt;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0 0 5pt;
+  font-size: 7.65pt;
+  line-height: 1.24;
+}
+
+th, td {
+  border: 1px solid #cfd5e0;
+  padding: 2pt 3.8pt;
+  vertical-align: top;
+  text-align: left;
+}
+
+td:first-child code { white-space: nowrap; }
+
+th {
+  background: #eceff4;
+  font-weight: 600;
+  color: #16181d;
+}
+
+tr { break-inside: avoid; }
+
+.callout {
+  background: #f5f7fa;
+  border-left: 2.5pt solid #1b5fa8;
+  padding: 4pt 6pt;
+  margin: 3.5pt 0 5pt;
+  font-size: 7.65pt;
+  line-height: 1.28;
+  color: #252b37;
+}
+
+.sig-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6.5pt;
+  margin-top: 7pt;
+  padding-top: 5pt;
+  border-top: 1px solid #cfd5e0;
+  font-size: 8pt;
+}
+
+.footer-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 4pt;
+  padding-top: 3.5pt;
+  border-top: 1px solid #cfd5e0;
+  font-size: 7.1pt;
+  color: #555e70;
+}
