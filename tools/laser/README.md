@@ -76,6 +76,10 @@ All engrave groups default to black (`#000000`, LightBurn C00) so they share one
 laser parameters. Pass `--color-groups` to assign each back-plate group a distinct
 LightBurn layer colour (`data-plate` `#000000` C00, `logo` `#00e000` C03, `qr-block`
 `#ff8000` C05, `connectors` `#00e0e0` C06) for one-click Output toggles in Cuts/Layers.
+Note that LightBurn keeps its own saved layer settings per colour slot, so verify each
+used layer is set to **Fill**, **Fill all shapes at once** (or **Fill groups together** —
+*"Fill shapes individually"* will double-expose nested `--mark light` QR islands),
+**Passes = 1**, and **Cross-hatch = off**.
 
 `--mark light` (the default) suits a surface the laser lightens; `--mark dark` inverts
 the QR code for a material it darkens.

@@ -100,16 +100,31 @@ def text_path(s, cap_h, font):
     scale = cap_h / TextPath((0, 0), "H", size=100, prop=font).get_extents().height
     tp = TextPath((0, 0), s, size=100, prop=font)
     x_off = tp.get_extents().x0
-    d, verts, codes, i = [], tp.vertices, tp.codes, 0
+    d, verts, codes, i, start = [], tp.vertices, tp.codes, 0, None
     p = lambda k: f"{(verts[k][0] - x_off) * scale:.4f} {-verts[k][1] * scale:.4f}"
     while i < len(codes):
         c = codes[i]
-        if c == 1: d.append("M" + p(i)); i += 1
-        elif c == 2: d.append("L" + p(i)); i += 1
-        elif c == 3: d.append("Q" + p(i) + " " + p(i + 1)); i += 2
-        elif c == 4: d.append("C" + p(i) + " " + p(i + 1) + " " + p(i + 2)); i += 3
-        elif c == 79: d.append("Z"); i += 1
-        else: i += 1
+        if c == 1:
+            start = p(i)
+            d.append("M" + start)
+            i += 1
+        elif c == 2:
+            d.append("L" + p(i))
+            i += 1
+        elif c == 3:
+            d.append("Q" + p(i) + " " + p(i + 1))
+            i += 2
+        elif c == 4:
+            d.append("C" + p(i) + " " + p(i + 1) + " " + p(i + 2))
+            i += 3
+        elif c == 79:
+            if d and start is not None and d[-1] == "L" + start:
+                d.pop()
+            d.append("Z")
+            start = None
+            i += 1
+        else:
+            i += 1
     return "".join(d), tp.get_extents().width * scale
 
 
@@ -195,7 +210,7 @@ def matrix_geom(cells, x0, y0, m):
                 rows.append(box(x0 + c * m, y0 + r * m, x0 + e * m, y0 + (r + 1) * m)); c = e
             else:
                 c += 1
-    return unary_union(rows)
+    return unary_union(rows).simplify(0, preserve_topology=True)
 
 
 def code_cells(dark, quiet, mark):
@@ -434,7 +449,14 @@ def svg_doc(title, desc, W, H, ref, engrave_groups, pat=(), color_groups=False):
         parts.append(svg_group("pattern", pat, 'fill="#0000ff" stroke="none"'))
     for gid, items in engrave_groups:
         col = GROUP_COLORS.get(gid, "#000000") if color_groups else "#000000"
-        g = svg_group(gid, items, f'data-layer="engrave" fill="{col}" stroke="none" fill-rule="nonzero"')
+        styled = []
+        for item in items:
+            # Stamp explicit fill/stroke/fill-rule on every engrave <path> so nested <g>
+            # groups never lose fill intent in SVG importers (LightBurn / SeaCAD / Inkscape).
+            s = re.sub(r'\s+fill-rule="[^"]*"', "", item)
+            s = re.sub(r"<path\b", f'<path fill="{col}" stroke="none" fill-rule="evenodd"', s)
+            styled.append(s)
+        g = svg_group(gid, styled, f'data-layer="engrave" fill="{col}" stroke="none" fill-rule="evenodd"')
         if g:
             parts.append(g)
     parts.append('</svg>\n')
@@ -463,6 +485,7 @@ def preview(svg, W, H, r, mark):
                   '<g id="reference" fill="#000000" stroke="none">', 1)
     p = p.replace(f'<rect x="0" y="0" width="{W:.2f}" height="{H:.2f}" rx="{r}"/>', '', 1)
     p = re.sub(r'(data-layer="engrave" fill=")#[0-9a-fA-F]{6}"', rf'\1{ink}"', p)
+    p = re.sub(r'(<path\b[^>]*\bfill=")#[0-9a-fA-F]{6}"', rf'\1{ink}"', p)
     return p.replace('<g id="pattern" fill="#0000ff"', f'<g id="pattern" fill="{soft}"', 1)
 
 
