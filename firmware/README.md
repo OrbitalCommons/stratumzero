@@ -423,6 +423,7 @@ input capture appears as `trig_rise`/`trig_fall`.
 curl -s -XPOST http://DEV/api/display -d '{"mode":"walk"}'
 curl -s -XPOST http://DEV/api/display -d '{"mode":"pattern","pattern":"0xFFFF","brightness_pct":20}'
 curl -s -XPOST http://DEV/api/display -d '{"mode":"time","led_vdd":3.8,"oled":false}'
+curl -s -XPOST http://DEV/api/display -d '{"tz_mode":"local","utc_offset_min":-480}'
 ```
 
 Fields: `mode` (`time|pattern|walk|blank`), `code` (`binary`, the default, or `gray`:
@@ -431,8 +432,17 @@ see `gray_supported` in the response), `pattern` (int or hex string),
 `brightness_pct` (0–100, linear in LED_VDD) **or** `dac_code` (0–4095, 0 brightest)
 **or** `led_vdd` (2.89–4.67 V), `oled` (bool), `oled_contrast` (0–255),
 `oled_mode` (`clock`, the default large `hh:mm:ss` with rotating status rows, or `stack`,
-`hh:mm:ss` in small text sixteen times; not saved across a restart), `pps_align` (bool). Response adds `dac_applied`, `led_vdd`, `fpga_display_enabled`,
-`calibrated_display`, `label`. Brightness changes are a single DAC fast write; the LEDs
+`hh:mm:ss` in small text sixteen times; not saved across a restart), `pps_align` (bool),
+`tz_mode` (`utc`, the default, or `local`), and `utc_offset_min` (integer minutes from UTC,
+`-720..=840`, i.e. `UTC-12:00` through `UTC+14:00`). `tz_mode` and `utc_offset_min` are
+persisted in NVS (`"sz_disp"` / `"tz_v1"`) so they survive reboots and OTA updates.
+Switching `tz_mode` back to `"utc"` preserves the saved `utc_offset_min`; sending
+`utc_offset_min` alone selects `"local"` when non-zero (or `"utc"` when `0`).
+Timezone offset affects only the OLED civil clock/date/status label and the Web UI
+header clock; the 16-bit fractional-second LED bar, NTP server, trigger timestamps,
+and JSON logs remain strictly UTC/GPS. Response adds `dac_applied`, `led_vdd`,
+`fpga_display_enabled`, `calibrated_display`, `label`, `active_utc_offset_min`,
+and `tz_label`. Brightness changes are a single DAC fast write; the LEDs
 are not blanked (a blank around the write was a visible flicker on every step). Time mode lights only in RUN; patterns from
 OCXO_WARMING on.
 

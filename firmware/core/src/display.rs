@@ -96,6 +96,86 @@ impl OledMode {
     }
 }
 
+/// Whether the OLED / UI clock displays UTC or a fixed GMT/UTC offset.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TzMode {
+    #[default]
+    Utc,
+    Local,
+}
+
+impl TzMode {
+    pub fn parse(s: &str) -> Option<Self> {
+        match s {
+            "utc" => Some(TzMode::Utc),
+            "local" => Some(TzMode::Local),
+            _ => None,
+        }
+    }
+
+    pub fn to_u8(self) -> u8 {
+        match self {
+            TzMode::Utc => 0,
+            TzMode::Local => 1,
+        }
+    }
+
+    pub fn from_u8(v: u8) -> Option<Self> {
+        match v {
+            0 => Some(TzMode::Utc),
+            1 => Some(TzMode::Local),
+            _ => None,
+        }
+    }
+}
+
+/// Valid GMT/UTC offset range in minutes east of UTC (`UTC-12:00`..=`UTC+14:00`).
+pub const UTC_OFFSET_MIN_RANGE: core::ops::RangeInclusive<i16> = -720..=840;
+
+const TZ_NVS_MAGIC: u32 = 0x54; // 'T'
+
+/// Pack `(mode, utc_offset_min)` into a single `u32` for ESP-IDF NVS storage.
+pub fn pack_tz_nvs(mode: TzMode, offset_min: i16) -> u32 {
+    (TZ_NVS_MAGIC << 24) | ((mode.to_u8() as u32) << 16) | (offset_min as u16 as u32)
+}
+
+/// Unpack a stored NVS `u32` into `(TzMode, utc_offset_min)`, rejecting corrupt or out-of-range values.
+pub fn unpack_tz_nvs(raw: u32) -> Option<(TzMode, i16)> {
+    if (raw >> 24) != TZ_NVS_MAGIC {
+        return None;
+    }
+    let mode = TzMode::from_u8(((raw >> 16) & 0xFF) as u8)?;
+    let offset_min = (raw & 0xFFFF) as u16 as i16;
+    if !UTC_OFFSET_MIN_RANGE.contains(&offset_min) {
+        return None;
+    }
+    Some((mode, offset_min))
+}
+
+/// Write a compact display label for an active UTC offset (max 9 chars: `"UTC"`, `"UTC-8"`, `"UTC+5:30"`, `"UTC+12:45"`).
+pub fn write_tz_label(w: &mut impl core::fmt::Write, offset_min: i16) -> core::fmt::Result {
+    if offset_min == 0 {
+        return w.write_str("UTC");
+    }
+    let sign = if offset_min < 0 { '-' } else { '+' };
+    let abs = offset_min.unsigned_abs();
+    let h = abs / 60;
+    let m = abs % 60;
+    if m == 0 {
+        write!(w, "UTC{sign}{h}")
+    } else {
+        write!(w, "UTC{sign}{h}:{m:02}")
+    }
+}
+
+/// Owned `String` version of [`write_tz_label`] for JSON API responses.
+pub fn format_tz_label(offset_min: i16) -> alloc::string::String {
+    let mut s = alloc::string::String::with_capacity(9);
+    let _ = write_tz_label(&mut s, offset_min);
+    s
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Serialize)]
 pub struct DisplaySettings {
     /// Requested mode; actual enable is gated by the power state.
@@ -109,17 +189,45 @@ pub struct DisplaySettings {
     pub oled_mode: OledMode,
     /// Zero the display phase on PPS (ABI CONTROL bit 6).
     pub pps_align: bool,
+    /// Display timezone selector (`utc` or `local`); LED bar, NTP, triggers and API timestamps stay UTC.
+    pub tz_mode: TzMode,
+    /// Configured local GMT/UTC offset in minutes east of UTC (`-720..=840`, e.g. `-480` for UTC-8).
+    pub utc_offset_min: i16,
 }
 
 impl Default for DisplaySettings {
     fn default() -> Self {
-        DisplaySettings { mode: DisplayMode::Time, code: LedCode::Binary, pattern: 0x0001, dac_code: DAC_POWERUP_CODE, oled_on: true, oled_contrast: 0xCF, oled_mode: OledMode::Clock, pps_align: true }
+        DisplaySettings {
+            mode: DisplayMode::Time,
+            code: LedCode::Binary,
+            pattern: 0x0001,
+            dac_code: DAC_POWERUP_CODE,
+            oled_on: true,
+            oled_contrast: 0xCF,
+            oled_mode: OledMode::Clock,
+            pps_align: true,
+            tz_mode: TzMode::Utc,
+            utc_offset_min: 0,
+        }
     }
 }
 
 impl DisplaySettings {
     pub fn led_vdd(&self) -> f64 {
         dac_to_led_vdd(self.dac_code)
+    }
+
+    /// Effective display offset in minutes east of UTC (`0` when `tz_mode == Utc`).
+    pub fn active_utc_offset_min(&self) -> i16 {
+        match self.tz_mode {
+            TzMode::Utc => 0,
+            TzMode::Local => self.utc_offset_min,
+        }
+    }
+
+    /// Compact timezone label for the active display mode (`"UTC"`, `"UTC-8"`, `"UTC+5:30"`, …).
+    pub fn tz_label(&self) -> alloc::string::String {
+        format_tz_label(self.active_utc_offset_min())
     }
 }
 
@@ -166,5 +274,42 @@ mod tests {
         assert_eq!(optical_word(999_999_999), 0xFFFF);
         assert_eq!(optical_word(15_259), 1); // 15.2588 µs per LSB
         assert_eq!(optical_word(15_258), 0);
+    }
+
+    #[test]
+    fn tz_labels_and_nvs_pack() {
+        let cases = [
+            (0, "UTC"),
+            (-480, "UTC-8"),
+            (-420, "UTC-7"),
+            (-720, "UTC-12"),
+            (-210, "UTC-3:30"),
+            (60, "UTC+1"),
+            (330, "UTC+5:30"),
+            (765, "UTC+12:45"),
+            (840, "UTC+14"),
+        ];
+        for (off, want) in cases {
+            let got = format_tz_label(off);
+            assert_eq!(got, want, "offset {off}");
+            assert!(got.len() <= 9, "OLED label must fit 9 cols: {got}");
+            for mode in [TzMode::Utc, TzMode::Local] {
+                assert_eq!(unpack_tz_nvs(pack_tz_nvs(mode, off)), Some((mode, off)));
+            }
+        }
+        assert_eq!(unpack_tz_nvs(0), None);
+        assert_eq!(unpack_tz_nvs(0xFFFF_FFFF), None);
+        assert_eq!(unpack_tz_nvs((0x54u32 << 24) | (2u32 << 16)), None);
+        assert_eq!(unpack_tz_nvs(pack_tz_nvs(TzMode::Local, 900)), None);
+        assert_eq!(unpack_tz_nvs(pack_tz_nvs(TzMode::Local, -780)), None);
+
+        let mut d = DisplaySettings::default();
+        assert_eq!(d.active_utc_offset_min(), 0);
+        assert_eq!(d.tz_label(), "UTC");
+        d.utc_offset_min = -480;
+        assert_eq!(d.active_utc_offset_min(), 0);
+        d.tz_mode = TzMode::Local;
+        assert_eq!(d.active_utc_offset_min(), -480);
+        assert_eq!(d.tz_label(), "UTC-8");
     }
 }

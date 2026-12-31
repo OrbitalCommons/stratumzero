@@ -230,8 +230,8 @@ pub fn run(mut wifi: Wifi, nvs: Option<Nvs>, shared: Arc<Shared>) {
     }
 }
 
-/// `/api/wifi`, `/api/calibration` (NVS write/delete), `/api/system`, `/api/coredump` and `/api/system/reboot` handler for the HTTP server.
-pub fn api(nvs: Option<Nvs>, cal_nvs: Option<crate::cal::CalNvs>, shared: Arc<Shared>) -> stratumzero_services::http::Extra {
+/// `/api/wifi`, `/api/calibration` (NVS write/delete), `/api/display` (NVS TZ persist), `/api/system`, `/api/coredump` and `/api/system/reboot` handler for the HTTP server.
+pub fn api(nvs: Option<Nvs>, cal_nvs: Option<crate::cal::CalNvs>, disp_nvs: Option<crate::disp::DispNvs>, shared: Arc<Shared>) -> stratumzero_services::http::Extra {
     Arc::new(move |method: &str, path: &str, body: &[u8]| -> Option<Response> {
         let json = |status: u16, v: serde_json::Value| Some(Response { status, content_type: "application/json", body: v.to_string() });
         #[cfg(not(feature = "sim"))]
@@ -265,6 +265,26 @@ pub fn api(nvs: Option<Nvs>, cal_nvs: Option<crate::cal::CalNvs>, shared: Arc<Sh
             #[cfg(not(feature = "sim"))]
             ("GET", "/api/diag/ocxo_toggle") => Some(crate::diag::toggle_report()),
             ("DELETE", "/api/coredump") => json(200, serde_json::json!({ "erased": crate::coredump::erase() })),
+            ("POST", "/api/display") => {
+                let (prev_tz, parsed) = {
+                    let app = shared.lock();
+                    ((app.display.tz_mode, app.display.utc_offset_min), stratumzero_core::api::apply_display_patch(&app, body))
+                };
+                match parsed {
+                    Ok(d) => {
+                        if (d.tz_mode, d.utc_offset_min) != prev_tz {
+                            if let Err(e) = crate::disp::save(&disp_nvs, d.tz_mode, d.utc_offset_min) {
+                                return Some(Response::err(500, e));
+                            }
+                            log::info!("display tz saved ({:?}, offset={} min, {})", d.tz_mode, d.utc_offset_min, d.tz_label());
+                        }
+                        let mut app = shared.lock();
+                        app.display = d;
+                        Some(Response::json(200, &stratumzero_core::api::display_json(&app)))
+                    }
+                    Err(r) => Some(r),
+                }
+            }
             ("POST", "/api/calibration") => {
                 let parsed = {
                     let app = shared.lock();

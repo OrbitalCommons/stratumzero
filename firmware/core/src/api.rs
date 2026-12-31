@@ -506,7 +506,7 @@ fn trig_out_json(app: &App) -> Value {
     })
 }
 
-fn display_json(app: &App) -> Value {
+pub fn display_json(app: &App) -> Value {
     let d = &app.display;
     json!({
         "mode": d.mode,
@@ -522,22 +522,24 @@ fn display_json(app: &App) -> Value {
         "oled_contrast": d.oled_contrast,
         "oled_mode": d.oled_mode,
         "pps_align": d.pps_align,
+        "tz_mode": d.tz_mode,
+        "utc_offset_min": d.utc_offset_min,
+        "active_utc_offset_min": d.active_utc_offset_min(),
+        "tz_label": d.tz_label(),
         "fpga_display_enabled": app.fpga.control.display_enable,
         "calibrated_display": app.fpga.control.display_enable && app.fpga.control.display_mode == DisplayMode::Time && app.seq.state == State::Run,
         "label": if app.fpga.control.display_enable && app.fpga.control.display_mode != DisplayMode::Time { "UNCALIBRATED TEST PATTERN" } else { "" },
     })
 }
 
-fn post_display(app: &mut App, req: &Request) -> Response {
-    let b = match parse_body(req.body) {
-        Ok(b) => b,
-        Err(r) => return r,
-    };
+/// Parse and validate a `POST /api/display` patch against `app.display` without mutating `app`.
+pub fn apply_display_patch(app: &App, body: &[u8]) -> Result<display::DisplaySettings, Response> {
+    let b = parse_body(body)?;
     let mut d = app.display;
     if let Some(m) = b.get("mode") {
         match m.as_str().and_then(DisplayMode::parse) {
             Some(m) => d.mode = m,
-            None => return Response::err(400, "mode must be blank|time|pattern|walk"),
+            None => return Err(Response::err(400, "mode must be blank|time|pattern|walk")),
         }
     }
     if let Some(p) = b.get("pattern") {
@@ -548,7 +550,7 @@ fn post_display(app: &mut App, req: &Request) -> Response {
         };
         match v.filter(|v| *v <= 0xFFFF) {
             Some(v) => d.pattern = v as u16,
-            None => return Response::err(400, "pattern must be 0..=0xFFFF"),
+            None => return Err(Response::err(400, "pattern must be 0..=0xFFFF")),
         }
     }
     if let Some(v) = b.get("brightness_pct").and_then(Value::as_f64) {
@@ -556,13 +558,13 @@ fn post_display(app: &mut App, req: &Request) -> Response {
     }
     if let Some(v) = b.get("dac_code").and_then(Value::as_u64) {
         if v > 4095 {
-            return Response::err(400, "dac_code must be 0..=4095");
+            return Err(Response::err(400, "dac_code must be 0..=4095"));
         }
         d.dac_code = v as u16;
     }
     if let Some(v) = b.get("led_vdd").and_then(Value::as_f64) {
         if !(2.85..=4.70).contains(&v) {
-            return Response::err(400, "led_vdd must be 2.89..4.67 V");
+            return Err(Response::err(400, "led_vdd must be 2.89..4.67 V"));
         }
         d.dac_code = display::led_vdd_to_dac(v);
     }
@@ -574,22 +576,50 @@ fn post_display(app: &mut App, req: &Request) -> Response {
     }
     if let Some(v) = b.get("code") {
         match v.as_str().and_then(display::LedCode::parse) {
-            Some(display::LedCode::Gray) if !app.gray_supported() => return Response::err(409, "this FPGA image has no Gray-code display (needs ABI 1.1)"),
+            Some(display::LedCode::Gray) if !app.gray_supported() => return Err(Response::err(409, "this FPGA image has no Gray-code display (needs ABI 1.1)")),
             Some(c) => d.code = c,
-            None => return Response::err(400, "code must be \"binary\" or \"gray\""),
+            None => return Err(Response::err(400, "code must be \"binary\" or \"gray\"")),
         }
     }
     if let Some(v) = b.get("oled_mode") {
         match v.as_str().and_then(display::OledMode::parse) {
             Some(m) => d.oled_mode = m,
-            None => return Response::err(400, "oled_mode must be \"clock\" or \"stack\""),
+            None => return Err(Response::err(400, "oled_mode must be \"clock\" or \"stack\"")),
         }
     }
     if let Some(v) = b.get("pps_align").and_then(Value::as_bool) {
         d.pps_align = v;
     }
-    app.display = d;
-    Response::json(200, &display_json(app))
+    let has_tz_mode = b.get("tz_mode").is_some();
+    if let Some(v) = b.get("utc_offset_min") {
+        let Some(off) = v.as_i64().and_then(|n| i16::try_from(n).ok()) else {
+            return Err(Response::err(400, "utc_offset_min must be an integer in -720..=840"));
+        };
+        if !display::UTC_OFFSET_MIN_RANGE.contains(&off) {
+            return Err(Response::err(400, "utc_offset_min must be in -720..=840"));
+        }
+        d.utc_offset_min = off;
+        if !has_tz_mode {
+            d.tz_mode = if off == 0 { display::TzMode::Utc } else { display::TzMode::Local };
+        }
+    }
+    if let Some(v) = b.get("tz_mode") {
+        match v.as_str().and_then(display::TzMode::parse) {
+            Some(m) => d.tz_mode = m,
+            None => return Err(Response::err(400, "tz_mode must be \"utc\" or \"local\"")),
+        }
+    }
+    Ok(d)
+}
+
+fn post_display(app: &mut App, req: &Request) -> Response {
+    match apply_display_patch(app, req.body) {
+        Ok(d) => {
+            app.display = d;
+            Response::json(200, &display_json(app))
+        }
+        Err(r) => r,
+    }
 }
 
 pub fn calibration_json(app: &App) -> Value {
@@ -1112,6 +1142,32 @@ mod tests {
         assert_eq!(board.dac_code, Some(0));
         let (s, _) = call(&mut app, board.now_us(), "POST", "/api/display", r#"{"mode":"disco"}"#);
         assert_eq!(s, 400);
+
+        // Display timezone mode + GMT/UTC offset API
+        let (s, v) = call(&mut app, board.now_us(), "GET", "/api/display", "");
+        assert_eq!((s, v["tz_mode"].as_str(), v["utc_offset_min"].as_i64(), v["active_utc_offset_min"].as_i64(), v["tz_label"].as_str()), (200, Some("utc"), Some(0), Some(0), Some("UTC")));
+
+        // Setting a non-zero offset without tz_mode switches to local mode automatically
+        let (s, v) = call(&mut app, board.now_us(), "POST", "/api/display", r#"{"utc_offset_min":-480}"#);
+        assert_eq!((s, v["tz_mode"].as_str(), v["utc_offset_min"].as_i64(), v["active_utc_offset_min"].as_i64(), v["tz_label"].as_str()), (200, Some("local"), Some(-480), Some(-480), Some("UTC-8")));
+
+        // Toggling back to UTC preserves the saved local offset
+        let (s, v) = call(&mut app, board.now_us(), "POST", "/api/display", r#"{"tz_mode":"utc"}"#);
+        assert_eq!((s, v["tz_mode"].as_str(), v["utc_offset_min"].as_i64(), v["active_utc_offset_min"].as_i64(), v["tz_label"].as_str()), (200, Some("utc"), Some(-480), Some(0), Some("UTC")));
+
+        // Toggling back to local restores the saved offset
+        let (s, v) = call(&mut app, board.now_us(), "POST", "/api/display", r#"{"tz_mode":"local"}"#);
+        assert_eq!((s, v["tz_mode"].as_str(), v["utc_offset_min"].as_i64(), v["active_utc_offset_min"].as_i64(), v["tz_label"].as_str()), (200, Some("local"), Some(-480), Some(-480), Some("UTC-8")));
+
+        // Half-hour zone
+        let (s, v) = call(&mut app, board.now_us(), "POST", "/api/display", r#"{"tz_mode":"local","utc_offset_min":330}"#);
+        assert_eq!((s, v["tz_label"].as_str(), v["active_utc_offset_min"].as_i64()), (200, Some("UTC+5:30"), Some(330)));
+
+        // Validation rejections
+        assert_eq!(call(&mut app, board.now_us(), "POST", "/api/display", r#"{"tz_mode":"mars"}"#).0, 400);
+        assert_eq!(call(&mut app, board.now_us(), "POST", "/api/display", r#"{"utc_offset_min":-780}"#).0, 400);
+        assert_eq!(call(&mut app, board.now_us(), "POST", "/api/display", r#"{"utc_offset_min":900}"#).0, 400);
+        assert_eq!(call(&mut app, board.now_us(), "POST", "/api/display", r#"{"utc_offset_min":12.5}"#).0, 400);
 
         let (s, v) = call(&mut app, board.now_us(), "POST", "/api/calibration/session", r#"{"action":"start","name":"cam0","edges":"both"}"#);
         assert_eq!(s, 201, "{v}");

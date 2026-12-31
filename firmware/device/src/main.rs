@@ -16,6 +16,7 @@ mod cal;
 mod coredump;
 #[cfg(not(feature = "sim"))]
 mod diag;
+mod disp;
 mod ota;
 mod stats;
 mod wifi;
@@ -24,6 +25,7 @@ use esp_idf_svc::eventloop::EspSystemEventLoop;
 use esp_idf_svc::hal::peripherals::Peripherals;
 use esp_idf_svc::nvs::EspDefaultNvsPartition;
 use stratumzero_core::app::{App, AppConfig};
+use stratumzero_core::display::DisplaySettings;
 use stratumzero_core::power;
 use stratumzero_core::timemodel;
 use stratumzero_services::{http, ntp, runtime, Shared};
@@ -91,6 +93,7 @@ fn main() {
     let nvs_part = EspDefaultNvsPartition::take().expect("nvs");
     let nvs = wifi::open_nvs(nvs_part.clone());
     let cal_nvs = cal::open_nvs(nvs_part.clone());
+    let disp_nvs = disp::open_nvs(nvs_part.clone());
     let (calibration, calibration_persisted) = cal::load(&cal_nvs);
     log::info!(
         "calibration: {:?} persisted={} serial={} ant={}ns led={}/{}ns out={}ns in={}ns",
@@ -103,6 +106,9 @@ fn main() {
         calibration.trig_out_delay_ns,
         calibration.trig_in_delay_ns,
     );
+    let (tz_mode, utc_offset_min) = disp::load(&disp_nvs);
+    let display = DisplaySettings { tz_mode, utc_offset_min, ..Default::default() };
+    log::info!("display tz: {:?} offset={} min ({})", display.tz_mode, display.utc_offset_min, display.tz_label());
 
     let cfg = AppConfig {
         power: power::Config {
@@ -132,6 +138,7 @@ fn main() {
         raw_cap: 12,
         calibration,
         calibration_persisted,
+        display,
         ..Default::default()
     };
     let shared = Arc::new(Shared::new(App::new(cfg), now_us));
@@ -147,7 +154,7 @@ fn main() {
     }
     {
         let s = shared.clone();
-        let extra = wifi::api(nvs.clone(), cal_nvs.clone(), shared.clone());
+        let extra = wifi::api(nvs.clone(), cal_nvs.clone(), disp_nvs.clone(), shared.clone());
         let upload = ota::upload(shared.clone());
         #[cfg(not(feature = "sim"))]
         diag::autostart(shared.clone());
