@@ -3,8 +3,8 @@
 
 Reads:
   - boards/stratumzero/case/stl/calibrator_case_{shell,ledblock,backplate}_dark.stl
-  - Laser artwork SVGs for a hero unit (default SZ-A-0003) from tools/laser/out/
-    or generated on demand via tools/laser/front_panel.py.
+  - Laser artwork SVGs (checked-in placeholder templates in tools/laser/templates/
+    by default, or a specific unit via --serial)
 
 Writes to marketing/video/build/assets/:
   - case-shell.glb       (meshes: shell_body, shell_front with exact front-face UVs)
@@ -218,8 +218,25 @@ def svg_to_laser_textures(
     print(f"wrote {out_albedo.name} ({mask_img.width}x{mask_img.height}, mark coverage {m.mean()*100:.1f}%)")
 
 
-def ensure_laser_svgs(repo_root: pathlib.Path, serial: str, out_dir: pathlib.Path) -> tuple[pathlib.Path, pathlib.Path]:
-    """Find or generate the unit's front and back laser SVGs."""
+def ensure_laser_svgs(repo_root: pathlib.Path, serial: str | None, out_dir: pathlib.Path) -> tuple[pathlib.Path, pathlib.Path]:
+    """Find or generate the front and back laser SVGs (checked-in placeholder templates by default)."""
+    if not serial:
+        tpl_dir = repo_root / "tools/laser/templates"
+        front = tpl_dir / "stratumzero-front-template.svg"
+        back = tpl_dir / "stratumzero-back-template.svg"
+        if front.exists() and back.exists():
+            return front, back
+        laser_dir = out_dir / "laser"
+        laser_dir.mkdir(parents=True, exist_ok=True)
+        cmd = [
+            "uv", "run", "-q", "--python", "3.12",
+            "--with", "moms-apriltag", "--with", "matplotlib", "--with", "numpy", "--with", "shapely", "--with", "segno",
+            "python", str(repo_root / "tools/laser/front_panel.py"), "--template", "--out", str(laser_dir),
+        ]
+        print("generating placeholder template laser SVGs")
+        subprocess.run(cmd, check=True)
+        return laser_dir / "stratumzero-front-template.svg", laser_dir / "stratumzero-back-template.svg"
+
     for candidate_dir in (repo_root / "tools/laser/out", out_dir / "laser"):
         front = candidate_dir / f"{serial}-front-panel.svg"
         back = candidate_dir / f"{serial}-back-plate.svg"
@@ -240,7 +257,7 @@ def ensure_laser_svgs(repo_root: pathlib.Path, serial: str, out_dir: pathlib.Pat
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--serial", default="SZ-A-0003", help="unit serial for laser artwork (default SZ-A-0003)")
+    ap.add_argument("--serial", default=None, help="specific unit serial for laser artwork (default: placeholder templates)")
     ap.add_argument("--out", default=None, help="output assets dir (default marketing/video/build/assets)")
     args = ap.parse_args()
 

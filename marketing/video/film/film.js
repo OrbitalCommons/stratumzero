@@ -171,16 +171,28 @@ async function setup3d() {
   board.add(carrier.scene);
   const mg = new THREE.Group(); mg.position.set(45 * MM, 3.6 * MM, -91.45 * MM); mg.add(module.scene); board.add(mg);
 
-  // Live OLED display sitting directly on the SSD1306 glass inside the OLED window (x 135.5..158.5, y 79.25..91.25)
+  // Lift the SSD1306 module (DS1) to match the raised OLED adapter bar height and seal
+  // the front window (x 135.5..158.5, y 79.25..91.25, z 7.60..9.60) so the display glass
+  // sits snug inside the aperture with zero gap or visible header pins.
+  const ds1 = carrier.scene.getObjectByName('DS1');
+  if (ds1) ds1.position.y += 1.85 * MM;
+  const oledGlassMat = new THREE.MeshStandardMaterial({ color: 0x05080f, roughness: 0.18, metalness: 0.15, envMapIntensity: 0.9 });
+  const oledBezel = new THREE.Mesh(new THREE.BoxGeometry(22.92 * MM, 1.35 * MM, 11.92 * MM), oledGlassMat);
+  oledBezel.position.copy(bp(147.0, 85.25, 8.48));
+  scene.add(oledBezel);
+  const oledCollar = new THREE.Mesh(new THREE.BoxGeometry(25.0 * MM, 0.30 * MM, 14.0 * MM), oledGlassMat);
+  oledCollar.position.copy(bp(147.0, 85.25, 7.42));
+  scene.add(oledCollar);
+
   oledCanvas = document.createElement('canvas'); oledCanvas.width = 256; oledCanvas.height = 128;
   oledCtx = oledCanvas.getContext('2d');
   oledTex = new THREE.CanvasTexture(oledCanvas); oledTex.colorSpace = THREE.SRGBColorSpace; oledTex.anisotropy = maxAniso;
   const oledMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(22.4 * MM, 11.4 * MM),
+    new THREE.PlaneGeometry(22.6 * MM, 11.6 * MM),
     new THREE.MeshBasicMaterial({ map: oledTex, toneMapped: false })
   );
   oledMesh.rotation.x = -Math.PI / 2;
-  oledMesh.position.copy(bp(147.0, 85.25, 6.28));
+  oledMesh.position.copy(bp(147.0, 85.25, 9.18));
   scene.add(oledMesh);
 
   // Case enclosure groups (already in world metres matching bp())
@@ -665,26 +677,37 @@ function sceneExtras(u, t) {
 function scenePitch(u, t) {
   background(t, 0.6);
   setAssembly({ explode: 0, caseAlpha: 1 });
-  cam(u, [[0, V(0.0, 0.34, 0.065), V(0, 0.008, 0.0)], [bar(4), V(0.0, 0.27, 0.105), V(0, 0.008, 0.0)]]);
-  draw3d(t, 0.36);
-  ui.fillStyle = 'rgba(5,7,13,.35)'; ui.fillRect(0, 0, W, H);
-  const uses = ['Multi-camera fusion.', 'High-speed imaging.', 'Latency audits.', 'Satellite tracking.'];
-  if (u < bar(2)) {
-    uses.forEach((s, i) => {
-      const t0 = i * 2 * BEAT, k = at(u, t0), gone = ramp(u, bar(2) - 0.2, bar(2));
-      rise(s, W / 2, 340 + i * 140, k, { size: 112, weight: 800, align: 'center', color: i % 2 ? ACCENT : INK, alpha: 1 - gone });
-    });
-  } else if (u < bar(3)) {
-    const v = u - bar(2);
-    rise('If your application', W / 2, 470, at(v, 0.05), { size: 120, weight: 800, align: 'center' });
-    rise('needs the precision,', W / 2, 620, at(v, BEAT * 2), { size: 120, weight: 800, align: 'center', color: AMBER });
-    const gone = ramp(v, BAR - 0.2, BAR); if (gone > 0) { ui.fillStyle = `rgba(5,7,13,${gone})`; ui.fillRect(0, 0, W, H); }
+  if (u < bar(3)) {
+    cam(u, [[0, V(0.0, 0.34, 0.065), V(0, 0.008, 0.0)], [bar(3), V(0.0, 0.285, 0.095), V(0, 0.008, 0.0)]]);
+    draw3d(t, 0.36);
+    ui.fillStyle = 'rgba(5,7,13,.35)'; ui.fillRect(0, 0, W, H);
+    const uses = ['Multi-camera fusion.', 'High-speed imaging.', 'Latency audits.', 'Satellite tracking.'];
+    if (u < bar(2)) {
+      uses.forEach((s, i) => {
+        const t0 = i * 2 * BEAT, k = at(u, t0), gone = ramp(u, bar(2) - 0.2, bar(2));
+        rise(s, W / 2, 340 + i * 140, k, { size: 112, weight: 800, align: 'center', color: i % 2 ? ACCENT : INK, alpha: 1 - gone });
+      });
+    } else {
+      const v = u - bar(2);
+      rise('If your application', W / 2, 470, at(v, 0.05), { size: 120, weight: 800, align: 'center' });
+      rise('needs the precision,', W / 2, 620, at(v, BEAT * 2), { size: 120, weight: 800, align: 'center', color: AMBER });
+      const gone = ramp(v, BAR - 0.2, BAR); if (gone > 0) { ui.fillStyle = `rgba(5,7,13,${gone})`; ui.fillRect(0, 0, W, H); }
+    }
   } else {
     const v = u - bar(3), p = 1 + 0.04 * Math.exp(-v * 3);
-    document.getElementById('gl').style.opacity = 0.14;
-    ui.save(); ui.translate(W / 2, 600); ui.scale(p, p);
-    const grad = ui.createLinearGradient(0, -150, 0, 40); grad.addColorStop(0, '#ffffff'); grad.addColorStop(1, '#5dff8f');
-    text('this is the reference.', 0, 0, { size: 170, weight: 800, align: 'center', color: grad, glow: 50, glowColor: LED, alpha: 1 });
+    // Lift the shading completely and showcase the fully lit laser-marked device hero-framed
+    // beneath "this is the reference."
+    cam(v, [
+      [0, V(0.048, 0.152, 0.252), V(0.0, 0.014, -0.008)],
+      [BAR, V(-0.032, 0.140, 0.236), V(0.0, 0.014, -0.008)],
+    ]);
+    draw3d(t, 1.0);
+    const scrim = ui.createLinearGradient(0, 0, 0, 320);
+    scrim.addColorStop(0, 'rgba(5,7,13,.86)'); scrim.addColorStop(0.65, 'rgba(5,7,13,.38)'); scrim.addColorStop(1, 'rgba(5,7,13,0)');
+    ui.fillStyle = scrim; ui.fillRect(0, 0, W, 320);
+    ui.save(); ui.translate(W / 2, 225); ui.scale(p, p);
+    const grad = ui.createLinearGradient(0, -130, 0, 35); grad.addColorStop(0, '#ffffff'); grad.addColorStop(1, '#5dff8f');
+    text('this is the reference.', 0, 0, { size: 152, weight: 800, align: 'center', color: grad, glow: 46, glowColor: LED, alpha: 1 });
     ui.restore();
     const gone = ramp(v, BAR - 0.35, BAR); if (gone > 0) { ui.fillStyle = `rgba(5,7,13,${gone})`; ui.fillRect(0, 0, W, H); }
   }
