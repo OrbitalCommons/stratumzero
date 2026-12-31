@@ -52,26 +52,63 @@ async function page(browser) {
   const launchOpts = process.platform === 'darwin'
     ? { args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--font-render-hinting=none'] }
     : { executablePath: findChromiumExecutable(), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--font-render-hinting=none'] };
-  const browser = await chromium.launch(launchOpts);
   const [mode, ...rest] = process.argv.slice(2);
   if (mode === 'stills') {
-    fs.mkdirSync(path.join(ROOT, 'build/stills'), { recursive: true });
-    const p = await page(browser);
-    for (const t of rest.map(Number)) { await p.evaluate(t => window.renderAt(t), t); await p.screenshot({ path: path.join(ROOT, `build/stills/t${t.toFixed(2).padStart(6, '0')}.png`) }); }
+    const browser = await chromium.launch(launchOpts);
+    try {
+      fs.mkdirSync(path.join(ROOT, 'build/stills'), { recursive: true });
+      const p = await page(browser);
+      for (const t of rest.map(Number)) {
+        await p.evaluate(t => window.renderAt(t), t);
+        await p.screenshot({ path: path.join(ROOT, `build/stills/t${t.toFixed(2).padStart(6, '0')}.png`), timeout: 120000 });
+      }
+    } finally {
+      await browser.close();
+    }
   } else {
     const workers = +rest[0] || 6, total = Math.round(DURATION * FPS), dir = path.join(ROOT, 'build/frames');
-    fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
-    let next = 0, done = 0; const t0 = Date.now();
-    await Promise.all(Array.from({ length: workers }, async () => {
-      const p = await page(browser);
-      for (;;) {
-        const i = next++; if (i >= total) break;
-        await p.evaluate(t => window.renderAt(t), i / FPS);
-        await p.screenshot({ path: path.join(dir, String(i).padStart(5, '0') + '.png') });
-        if (++done % 150 === 0) console.log(`${done}/${total} frames, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
-      }
-    }));
+    const resume = !!process.env.RESUME;
+    if (!resume) fs.rmSync(dir, { recursive: true, force: true });
+    fs.mkdirSync(dir, { recursive: true });
+    const isCompletePng = p => {
+      try {
+        const st = fs.statSync(p);
+        if (st.size < 64) return false;
+        const fd = fs.openSync(p, 'r'), buf = Buffer.alloc(12);
+        fs.readSync(fd, buf, 0, 12, st.size - 12); fs.closeSync(fd);
+        return buf.slice(4).equals(Buffer.from([0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82]));
+      } catch { return false; }
+    };
+    const queue = [];
+    for (let i = 0; i < total; i++) {
+      const out = path.join(dir, String(i).padStart(5, '0') + '.png');
+      if (!resume || !isCompletePng(out)) queue.push(i);
+    }
+    if (resume) console.log(`resuming: ${total - queue.length} done, ${queue.length} remaining`);
+    // On Linux software WebGL (SwiftShader), give each worker its own browser/GPU process
+    // so frames scale across CPU cores without bottlenecking a single GPU process.
+    const sharedBrowser = process.platform === 'darwin' ? await chromium.launch(launchOpts) : null;
+    let next = 0, done = total - queue.length; const t0 = Date.now();
+    try {
+      await Promise.all(Array.from({ length: workers }, async () => {
+        const b = sharedBrowser || await chromium.launch(launchOpts);
+        try {
+          const p = await page(b);
+          for (;;) {
+            const idx = next++; if (idx >= queue.length) break;
+            const i = queue[idx];
+            await p.evaluate(t => window.renderAt(t), i / FPS);
+            await p.screenshot({ path: path.join(dir, String(i).padStart(5, '0') + '.png'), timeout: 120000 });
+            if (++done % 150 === 0) console.log(`${done}/${total} frames, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+          }
+        } finally {
+          if (!sharedBrowser) await b.close();
+        }
+      }));
+    } finally {
+      if (sharedBrowser) await sharedBrowser.close();
+    }
     console.log(`${total} frames in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
   }
-  await browser.close(); server.close();
+  server.close();
 })();
