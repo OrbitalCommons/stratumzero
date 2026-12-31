@@ -43,6 +43,8 @@ pub struct AppConfig {
     pub calibration: Calibration,
     /// True if `calibration` was loaded from durable non-volatile storage (NVS).
     pub calibration_persisted: bool,
+    /// Initial display settings (e.g. persisted timezone mode/offset loaded from NVS).
+    pub display: DisplaySettings,
     pub fw_version: &'static str,
     pub hw_tag: &'static str,
     pub bitstream: &'static [u8],
@@ -68,6 +70,7 @@ impl Default for AppConfig {
             join: JoinConfig::default(),
             calibration: Calibration::computed_default(),
             calibration_persisted: false,
+            display: DisplaySettings::default(),
             fw_version: "dev",
             hw_tag: "gps-calibrator-rfc-v1",
             bitstream: &[],
@@ -309,6 +312,8 @@ pub struct App {
     oled_shown_s: Option<i64>,
     /// Mode of the frame on the panel, so a mode change redraws at once.
     oled_mode_shown: Option<crate::display::OledMode>,
+    /// Active UTC offset (minutes) of the frame on the panel, so a timezone change redraws at once.
+    oled_offset_shown: Option<i16>,
     /// Duration of the last full OLED write (~95 ms at 100 kHz I2C); the redraw starts
     /// early by part of this so the digits change on the second edge, not after it.
     oled_write_us: u64,
@@ -386,7 +391,7 @@ impl App {
             events: SeqRing::new(cfg.events_cap),
             timemarks: SeqRing::new(cfg.timemarks_cap),
             sessions: Sessions::new(cfg.session_cap),
-            display: DisplaySettings::default(),
+            display: cfg.display,
             dac_applied: None,
             diag_ocxo_off: false,
             diag_rows: None,
@@ -403,6 +408,7 @@ impl App {
             last_oled_ms: 0,
             oled_shown_s: None,
             oled_mode_shown: None,
+            oled_offset_shown: None,
             oled_write_us: 100_000,
             trig_in: TrigIn { enabled: true, both_edges: true },
             trig_out: TrigOutRt::default(),
@@ -1147,7 +1153,8 @@ impl App {
         // early: the digit pages (the first 6 of 8) land centred on the second edge.
         let at_us = hal.now_us() + self.oled_write_us * 3 / 8;
         let shown = self.time_now(at_us).and_then(|t| t.utc).map(|u| u.unix_ns.div_euclid(NS_PER_S));
-        let mode_changed = self.oled_mode_shown != Some(self.display.oled_mode);
+        let active_offset = self.display.active_utc_offset_min();
+        let mode_changed = self.oled_mode_shown != Some(self.display.oled_mode) || self.oled_offset_shown != Some(active_offset);
         match shown {
             _ if mode_changed => {}
             Some(s) if self.oled_shown_s == Some(s) => return,
@@ -1157,6 +1164,7 @@ impl App {
         self.last_oled_ms = now_ms;
         self.oled_shown_s = shown;
         self.oled_mode_shown = Some(self.display.oled_mode);
+        self.oled_offset_shown = Some(active_offset);
         let fb = self.render_oled(at_us);
         let t0 = hal.now_us();
         if !fb.for_each_write(|w| hal.display_i2c_write(oled::ADDR, w).is_ok()) {
@@ -1166,9 +1174,9 @@ impl App {
         self.oled_write_us = hal.now_us().saturating_sub(t0).clamp(5_000, 400_000);
     }
 
-    /// 128x64 OLED: `hh:mm:ss` UTC in seven-segment digits over the top 48 rows, and two
-    /// text rows below that rotate through the other readouts every 3 s. A fault pins row
-    /// 6 (inverted) and row 7 then rotates one line at a time.
+    /// 128x64 OLED: `hh:mm:ss` (UTC or configured local offset) in seven-segment digits over
+    /// the top 48 rows, and two text rows below that rotate through the other readouts every
+    /// 3 s. A fault pins row 6 (inverted) and row 7 then rotates one line at a time.
     pub fn render_oled(&self, now_us: u64) -> Framebuffer {
         use core::fmt::Write as _;
         // Every line is formatted into a fixed LogLine on the stack: no heap per refresh.
@@ -1177,6 +1185,9 @@ impl App {
         let st = self.seq.state;
         let valid = matches!(st, State::Run | State::TimeAcquire);
         let utc = tn.and_then(|t| t.utc.map(|u| (t, u))).filter(|_| valid);
+        let tz_off = self.display.active_utc_offset_min();
+        let mut tz_tag = LogLine::new();
+        let _ = display::write_tz_label(&mut tz_tag, tz_off);
         let warming = self.seq.fault.is_none()
             && (matches!(st, State::WaitPower | State::FpgaSafe | State::PowerAuthorized | State::LoadOn | State::GpsOn | State::OcxoWarming)
                 || (st == State::TimeAcquire && utc.is_none()));
@@ -1185,7 +1196,7 @@ impl App {
             let mut l = LogLine::new();
             let _ = match utc {
                 Some((_, u)) => {
-                    let c = gpstime::civil(u);
+                    let c = gpstime::civil_with_offset(u, tz_off);
                     write!(l, " {0:02}:{1:02}:{2:02}   {0:02}:{1:02}:{2:02}", c.hour, c.min, c.sec)
                 }
                 None => write!(l, " --:--:--   --:--:--"),
@@ -1204,7 +1215,7 @@ impl App {
             return fb;
         }
         fb.big_clock(utc.map(|(_, u)| {
-            let c = gpstime::civil(u);
+            let c = gpstime::civil_with_offset(u, tz_off);
             (c.hour, c.min, c.sec)
         }));
 
@@ -1216,13 +1227,13 @@ impl App {
         };
         match (st, utc) {
             (_, Some((t, u))) => {
-                let c = gpstime::civil(u);
+                let c = gpstime::civil_with_offset(u, tz_off);
                 let lbl = match t.lock {
                     Lock::Holdover => "HOLDOVER",
-                    _ if st == State::Run => "UTC",
+                    _ if st == State::Run => tz_tag.as_str(),
                     _ => "ACQUIRING",
                 };
-                push(format_args!("{:04}-{:02}-{:02} UTC", c.year, c.month, c.day));
+                push(format_args!("{:04}-{:02}-{:02} {}", c.year, c.month, c.day, tz_tag.as_str()));
                 // fixed-width label and value (21 OLED columns): "ACQUIRING +-123.45 us"
                 push(format_args!("{lbl:<9} +-{}", gpstime::FixedDur(t.uncertainty_ns)));
             }
@@ -1518,5 +1529,35 @@ mod tests {
         assert!(!board.fpga.ctrl().display_enable);
         run(&mut app, &mut board, 28_100_000);
         assert_eq!(app.seq.fault, Some(power::Fault::FpgaLost));
+    }
+
+    #[test]
+    fn oled_respects_local_utc_offset() {
+        let (mut app, mut board) = sim_app();
+        run(&mut app, &mut board, 25_000_000);
+        assert_eq!(app.seq.state, State::Run);
+        let now = board.now_us();
+        let u = app.time_now(now).and_then(|t| t.utc).unwrap();
+
+        // Clock mode: UTC vs UTC-8 produces different big_clock digits and date/label rows
+        let fb_utc = app.render_oled(now);
+        app.display.utc_offset_min = -480;
+        // Still in UTC mode: frame must match UTC identically
+        assert_eq!(app.render_oled(now).buf, fb_utc.buf);
+        // Switching to Local mode shifts the OLED clock by -8 hours
+        app.display.tz_mode = display::TzMode::Local;
+        let fb_pst = app.render_oled(now);
+        assert_ne!(fb_pst.buf, fb_utc.buf);
+
+        // Verify exact Stack mode framebuffer pixels against expected shifted hh:mm:ss
+        app.display.oled_mode = display::OledMode::Stack;
+        let fb_stack = app.render_oled(now);
+        let c = gpstime::civil_with_offset(u, -480);
+        let mut want = oled::Framebuffer::default();
+        let line = alloc::format!(" {0:02}:{1:02}:{2:02}   {0:02}:{1:02}:{2:02}", c.hour, c.min, c.sec);
+        for r in 0..oled::PAGES {
+            want.text(0, r, &line);
+        }
+        assert_eq!(fb_stack.buf, want.buf);
     }
 }
