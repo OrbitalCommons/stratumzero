@@ -14,3 +14,7 @@
 The tag runs `.github/workflows/release.yml`, which builds everything and publishes a
 GitHub release. Its notes are the changelog section, then the update instructions,
 then a link to the full list of commits.
+
+The case goes out as `stratumzero-case-vX.Y.Z.zip`, made by `case_bundle.sh` from the
+files checked in under `boards/stratumzero/case/`. Nothing is rebuilt in CI: when the
+case changes, rebuild and commit its STL, 3MF and STEP files before tagging.

@@ -116,7 +116,7 @@ module top #(
     wire [1:0]  cfg_gen_gray;
     wire [7:0]  cfg_control;
     wire [15:0] cfg_pattern;
-    wire [31:0] cfg_phase_inc, cfg_width, cfg_period, cfg_phase_adj;
+    wire [31:0] cfg_phase_inc, cfg_align_preset, cfg_width, cfg_period, cfg_phase_adj;
     wire [63:0] cfg_at, snap;
     wire        adj_tog, arm_tog, wd_expired, snap_tog, snap_ack_tog;
     wire [2:0]  snap_sel, drop_gray;
@@ -139,6 +139,7 @@ module top #(
         .tick_rst(tick_rst),
         .cfg_gen_gray(cfg_gen_gray), .cfg_control(cfg_control),
         .cfg_pattern(cfg_pattern), .cfg_phase_inc(cfg_phase_inc),
+        .cfg_align_preset(cfg_align_preset),
         .cfg_width(cfg_width), .cfg_period(cfg_period),
         .cfg_phase_adj(cfg_phase_adj), .cfg_at(cfg_at),
         .adj_tog(adj_tog), .arm_tog(arm_tog), .wd_expired(wd_expired),
@@ -161,6 +162,7 @@ module top #(
         .pps_s1(pps_s1), .trig_s1(trig_s1),
         .cfg_gen_gray(cfg_gen_gray), .cfg_control(cfg_control),
         .cfg_pattern(cfg_pattern), .cfg_phase_inc(cfg_phase_inc),
+        .cfg_align_preset(cfg_align_preset),
         .cfg_width(cfg_width), .cfg_period(cfg_period),
         .wd_expired_async(wd_expired), .adj_tog_async(adj_tog),
         .cfg_phase_adj(cfg_phase_adj), .arm_tog_async(arm_tog), .cfg_at(cfg_at),

@@ -25,3 +25,21 @@ will be added when it is through.
 
 Add a row when a unit is brought up, and update `firmware_at_last_contact` and `status`
 when they change. Customer details do not belong here.
+
+## Per-unit timing calibration
+
+Per-unit timing calibration records live in [`calibration/`](calibration/README.md) as
+`<serial>.json` and are stored persistently on each unit in ESP32-S2 NVS (`sz_cal`
+namespace, survives OTA and USB firmware flashes). Use
+[`tools/calibrate_device.py`](../tools/calibrate_device.py) to read, write, or verify a
+unit's calibration over HTTP.
+
+## Per-unit OCXO frequency & aging logs
+
+Per-unit OCXO frequency history lives in [`ocxo/`](ocxo/README.md) as append-only
+`<serial>.csv` files so long-term aging (`ppb/day`, `ppb/year`) and retrace can be
+quantified per unit and per OCXO model. Use
+[`tools/record_ocxo.py`](../tools/record_ocxo.py) to capture snapshots from a live unit,
+import offline `/api/status` dumps, or compute aging summaries.
+
+

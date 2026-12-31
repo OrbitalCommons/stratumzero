@@ -4,6 +4,7 @@
 //! transport when `App::data_seq` changes or the wait expires.
 
 use crate::app::{App, TrigOutPlan};
+use crate::cal::{CalSource, Calibration, FixedStr};
 use crate::display;
 use crate::events::{FpgaEvent, TimeMark};
 use crate::fpga::{DisplayMode, EventKind};
@@ -33,7 +34,7 @@ impl Response {
     pub fn json(status: u16, v: &Value) -> Self {
         Response { status, content_type: "application/json", body: serde_json::to_string(v).unwrap_or_default() }
     }
-    fn err(status: u16, msg: &str) -> Self {
+    pub fn err(status: u16, msg: &str) -> Self {
         Self::json(status, &json!({ "error": msg }))
     }
 }
@@ -127,6 +128,18 @@ pub fn handle(app: &mut App, now_us: u64, req: &Request, allow_wait: bool) -> Ou
         },
         ("GET", "/api/display") => Response::json(200, &display_json(app)),
         ("POST", "/api/display") => post_display(app, req),
+        ("GET", "/api/calibration") => Response::json(200, &calibration_json(app)),
+        ("POST", "/api/calibration") => match apply_calibration_patch(app, req.body) {
+            Ok(cal) => {
+                app.set_calibration(cal, app.cal_persisted);
+                Response::json(200, &calibration_json(app))
+            }
+            Err(r) => r,
+        },
+        ("DELETE", "/api/calibration") => {
+            app.set_calibration(Calibration::computed_default(), false);
+            Response::json(200, &calibration_json(app))
+        }
         ("GET", "/api/calibration/session") => {
             let s = match param(req.query, "id").and_then(|v| v.parse::<u32>().ok()) {
                 Some(id) => [app.sessions.active.as_ref(), app.sessions.last.as_ref()].into_iter().flatten().find(|s| s.id == id),
@@ -283,7 +296,7 @@ impl JsonOut {
 /// `None` if there is not enough heap to build it right now (the caller answers 503).
 pub fn status(app: &App, now_us: u64) -> Option<String> {
     let tn = app.time_now(now_us);
-    let mut o = JsonOut::try_new(5 * 1024)?;
+    let mut o = JsonOut::try_new(6 * 1024)?;
     o.field("firmware", app.cfg.fw_version)
         .field("hardware", app.cfg.hw_tag)
         .field("bench", &app.cfg.bench)
@@ -331,6 +344,7 @@ pub fn status(app: &App, now_us: u64) -> Option<String> {
         .field("pps", &app.fpga.pps)
         .field("trig_count", &app.fpga.trig_count)
         .field("phase_inc", &app.fpga.phase_inc)
+        .field("align_preset", &app.fpga.align_preset)
         .field("display_word", &format!("0x{:04x}", app.fpga.display_word))
         .field("bitstream_bytes", &app.cfg.bitstream.len())
         .field("bitstream_crc32", &format!("{:08x}", crate::ice40::crc32(app.cfg.bitstream)))
@@ -362,6 +376,19 @@ pub fn status(app: &App, now_us: u64) -> Option<String> {
         .close();
 
     o.field("display", &display_json(app));
+    o.open("calibration")
+        .field("source", &app.cal.source)
+        .field("persisted", &app.cal_persisted)
+        .field("unit_serial", &app.cal.unit_serial)
+        .field("ant_cable_delay_ns", &app.cal.ant_cable_delay_ns)
+        .field("gps_ant_cable_delay_ns", &app.gps.conf.applied_ant_cable_delay_ns())
+        .field("led_ton_ns", &app.cal.led_ton_ns)
+        .field("led_toff_ns", &app.cal.led_toff_ns)
+        .field("trig_out_delay_ns", &app.cal.trig_out_delay_ns)
+        .field("trig_in_delay_ns", &app.cal.trig_in_delay_ns)
+        .field("display_advance_ns", &app.cal.display_advance_ns(app.tm.nominal_hz()))
+        .field("align_preset_supported", &app.align_preset_supported())
+        .close();
     o.open("trigger").field("in", &app.trig_in).field("out", &trig_out_json(app)).field("esp_isr_count", &app.trig_isr.0).close();
     o.open("pps_isr").field("count", &app.pps_isr.0).field("last_us", &app.pps_isr.1).close();
     o.field("session", &app.sessions.active.as_ref().map(|s| json!({"id": s.id, "name": s.name, "events": s.events.len()})));
@@ -479,7 +506,7 @@ fn trig_out_json(app: &App) -> Value {
     })
 }
 
-fn display_json(app: &App) -> Value {
+pub fn display_json(app: &App) -> Value {
     let d = &app.display;
     json!({
         "mode": d.mode,
@@ -495,22 +522,24 @@ fn display_json(app: &App) -> Value {
         "oled_contrast": d.oled_contrast,
         "oled_mode": d.oled_mode,
         "pps_align": d.pps_align,
+        "tz_mode": d.tz_mode,
+        "utc_offset_min": d.utc_offset_min,
+        "active_utc_offset_min": d.active_utc_offset_min(),
+        "tz_label": d.tz_label(),
         "fpga_display_enabled": app.fpga.control.display_enable,
         "calibrated_display": app.fpga.control.display_enable && app.fpga.control.display_mode == DisplayMode::Time && app.seq.state == State::Run,
         "label": if app.fpga.control.display_enable && app.fpga.control.display_mode != DisplayMode::Time { "UNCALIBRATED TEST PATTERN" } else { "" },
     })
 }
 
-fn post_display(app: &mut App, req: &Request) -> Response {
-    let b = match parse_body(req.body) {
-        Ok(b) => b,
-        Err(r) => return r,
-    };
+/// Parse and validate a `POST /api/display` patch against `app.display` without mutating `app`.
+pub fn apply_display_patch(app: &App, body: &[u8]) -> Result<display::DisplaySettings, Response> {
+    let b = parse_body(body)?;
     let mut d = app.display;
     if let Some(m) = b.get("mode") {
         match m.as_str().and_then(DisplayMode::parse) {
             Some(m) => d.mode = m,
-            None => return Response::err(400, "mode must be blank|time|pattern|walk"),
+            None => return Err(Response::err(400, "mode must be blank|time|pattern|walk")),
         }
     }
     if let Some(p) = b.get("pattern") {
@@ -521,7 +550,7 @@ fn post_display(app: &mut App, req: &Request) -> Response {
         };
         match v.filter(|v| *v <= 0xFFFF) {
             Some(v) => d.pattern = v as u16,
-            None => return Response::err(400, "pattern must be 0..=0xFFFF"),
+            None => return Err(Response::err(400, "pattern must be 0..=0xFFFF")),
         }
     }
     if let Some(v) = b.get("brightness_pct").and_then(Value::as_f64) {
@@ -529,13 +558,13 @@ fn post_display(app: &mut App, req: &Request) -> Response {
     }
     if let Some(v) = b.get("dac_code").and_then(Value::as_u64) {
         if v > 4095 {
-            return Response::err(400, "dac_code must be 0..=4095");
+            return Err(Response::err(400, "dac_code must be 0..=4095"));
         }
         d.dac_code = v as u16;
     }
     if let Some(v) = b.get("led_vdd").and_then(Value::as_f64) {
         if !(2.85..=4.70).contains(&v) {
-            return Response::err(400, "led_vdd must be 2.89..4.67 V");
+            return Err(Response::err(400, "led_vdd must be 2.89..4.67 V"));
         }
         d.dac_code = display::led_vdd_to_dac(v);
     }
@@ -547,22 +576,168 @@ fn post_display(app: &mut App, req: &Request) -> Response {
     }
     if let Some(v) = b.get("code") {
         match v.as_str().and_then(display::LedCode::parse) {
-            Some(display::LedCode::Gray) if !app.gray_supported() => return Response::err(409, "this FPGA image has no Gray-code display (needs ABI 1.1)"),
+            Some(display::LedCode::Gray) if !app.gray_supported() => return Err(Response::err(409, "this FPGA image has no Gray-code display (needs ABI 1.1)")),
             Some(c) => d.code = c,
-            None => return Response::err(400, "code must be \"binary\" or \"gray\""),
+            None => return Err(Response::err(400, "code must be \"binary\" or \"gray\"")),
         }
     }
     if let Some(v) = b.get("oled_mode") {
         match v.as_str().and_then(display::OledMode::parse) {
             Some(m) => d.oled_mode = m,
-            None => return Response::err(400, "oled_mode must be \"clock\" or \"stack\""),
+            None => return Err(Response::err(400, "oled_mode must be \"clock\" or \"stack\"")),
         }
     }
     if let Some(v) = b.get("pps_align").and_then(Value::as_bool) {
         d.pps_align = v;
     }
-    app.display = d;
-    Response::json(200, &display_json(app))
+    let has_tz_mode = b.get("tz_mode").is_some();
+    if let Some(v) = b.get("utc_offset_min") {
+        let Some(off) = v.as_i64().and_then(|n| i16::try_from(n).ok()) else {
+            return Err(Response::err(400, "utc_offset_min must be an integer in -720..=840"));
+        };
+        if !display::UTC_OFFSET_MIN_RANGE.contains(&off) {
+            return Err(Response::err(400, "utc_offset_min must be in -720..=840"));
+        }
+        d.utc_offset_min = off;
+        if !has_tz_mode {
+            d.tz_mode = if off == 0 { display::TzMode::Utc } else { display::TzMode::Local };
+        }
+    }
+    if let Some(v) = b.get("tz_mode") {
+        match v.as_str().and_then(display::TzMode::parse) {
+            Some(m) => d.tz_mode = m,
+            None => return Err(Response::err(400, "tz_mode must be \"utc\" or \"local\"")),
+        }
+    }
+    Ok(d)
+}
+
+fn post_display(app: &mut App, req: &Request) -> Response {
+    match apply_display_patch(app, req.body) {
+        Ok(d) => {
+            app.display = d;
+            Response::json(200, &display_json(app))
+        }
+        Err(r) => r,
+    }
+}
+
+pub fn calibration_json(app: &App) -> Value {
+    let c = &app.cal;
+    let hz = app.tm.nominal_hz();
+    let preset_supported = app.align_preset_supported();
+    let digital_ns = if hz == 0 {
+        0.0
+    } else {
+        crate::cal::PPS_PCB_DELAY_NS + crate::cal::DISPLAY_PIPELINE_TICKS * (1e9 / hz as f64)
+    };
+    json!({
+        "schema_version": c.schema_version,
+        "source": c.source,
+        "persisted": app.cal_persisted,
+        "unit_serial": c.unit_serial,
+        "measured_utc": c.measured_utc,
+        "notes": c.notes,
+        "ant_cable_delay_ns": c.ant_cable_delay_ns,
+        "led_ton_ns": c.led_ton_ns,
+        "led_toff_ns": c.led_toff_ns,
+        "trig_out_delay_ns": c.trig_out_delay_ns,
+        "trig_in_delay_ns": c.trig_in_delay_ns,
+        "applied": {
+            "gps_ant_cable_delay_ns": app.gps.conf.applied_ant_cable_delay_ns(),
+            "gps_user_delay_ns": app.gps.conf.applied_user_delay_ns(),
+            "gps_config_phase": app.gps.conf.phase,
+            "align_preset_supported": preset_supported,
+            "align_preset": app.fpga.align_preset,
+            "display_advance_ns": if preset_supported { c.display_advance_ns(hz) } else { 0.0 },
+            "led_mid_ns": c.led_mid_ns(),
+            "expected_led_on_err_ns": if preset_supported { c.expected_led_on_err_ns(hz) } else { digital_ns + c.led_ton_ns as f64 },
+            "expected_led_off_err_ns": if preset_supported { c.expected_led_off_err_ns(hz) } else { digital_ns + c.led_toff_ns as f64 },
+            "trig_out_delay_ns": c.trig_out_delay_ns,
+            "trig_in_delay_ns": c.trig_in_delay_ns,
+        }
+    })
+}
+
+/// Parse a full or partial JSON patch for `POST /api/calibration` and validate it
+/// against [`Calibration::validate`]. Used by both [`handle`] and the device HTTP
+/// wrapper (which persists the validated struct to NVS before committing).
+pub fn apply_calibration_patch(app: &App, body: &[u8]) -> Result<Calibration, Response> {
+    let b = parse_body(body)?;
+    let Value::Object(obj) = &b else {
+        return Err(Response::err(400, "calibration body must be a JSON object"));
+    };
+    let mut cal = app.cal;
+    if let Some(v) = obj.get("schema_version") {
+        let Some(ver) = v.as_u64() else {
+            return Err(Response::err(400, "schema_version must be an integer"));
+        };
+        if ver != crate::cal::SCHEMA_VERSION as u64 {
+            return Err(Response::err(400, "unsupported calibration schema_version"));
+        }
+        cal.schema_version = ver as u16;
+    }
+    if let Some(v) = obj.get("ant_cable_delay_ns") {
+        let Some(n) = v.as_i64().and_then(|x| i16::try_from(x).ok()) else {
+            return Err(Response::err(400, "ant_cable_delay_ns must be an integer in -10000..=10000"));
+        };
+        cal.ant_cable_delay_ns = n;
+    }
+    if let Some(v) = obj.get("led_ton_ns") {
+        let Some(n) = v.as_i64().and_then(|x| i32::try_from(x).ok()) else {
+            return Err(Response::err(400, "led_ton_ns must be an integer in -5000..=13000"));
+        };
+        cal.led_ton_ns = n;
+    }
+    if let Some(v) = obj.get("led_toff_ns") {
+        let Some(n) = v.as_i64().and_then(|x| i32::try_from(x).ok()) else {
+            return Err(Response::err(400, "led_toff_ns must be an integer in -5000..=13000"));
+        };
+        cal.led_toff_ns = n;
+    }
+    if let Some(v) = obj.get("trig_out_delay_ns") {
+        let Some(n) = v.as_i64().and_then(|x| i32::try_from(x).ok()) else {
+            return Err(Response::err(400, "trig_out_delay_ns must be an integer in -10000..=10000"));
+        };
+        cal.trig_out_delay_ns = n;
+    }
+    if let Some(v) = obj.get("trig_in_delay_ns") {
+        let Some(n) = v.as_i64().and_then(|x| i32::try_from(x).ok()) else {
+            return Err(Response::err(400, "trig_in_delay_ns must be an integer in -10000..=50000"));
+        };
+        cal.trig_in_delay_ns = n;
+    }
+    if let Some(v) = obj.get("unit_serial") {
+        match v {
+            Value::String(s) => cal.unit_serial = FixedStr::from_str_trunc(s),
+            Value::Null => cal.unit_serial = FixedStr::new(),
+            _ => return Err(Response::err(400, "unit_serial must be a string")),
+        }
+    }
+    if let Some(v) = obj.get("measured_utc") {
+        match v {
+            Value::String(s) => cal.measured_utc = FixedStr::from_str_trunc(s),
+            Value::Null => cal.measured_utc = FixedStr::new(),
+            _ => return Err(Response::err(400, "measured_utc must be a string")),
+        }
+    }
+    if let Some(v) = obj.get("notes") {
+        match v {
+            Value::String(s) => cal.notes = FixedStr::from_str_trunc(s),
+            Value::Null => cal.notes = FixedStr::new(),
+            _ => return Err(Response::err(400, "notes must be a string")),
+        }
+    }
+    if let Some(v) = obj.get("source") {
+        let Some(src) = v.as_str().and_then(CalSource::parse) else {
+            return Err(Response::err(400, "source must be \"computed_default\" or \"measured\""));
+        };
+        cal.source = src;
+    } else {
+        cal.source = CalSource::Measured;
+    }
+    cal.validate().map_err(|e| Response::err(400, e))?;
+    Ok(cal)
 }
 
 fn trigger_out(app: &mut App, now_us: u64, req: &Request) -> Response {
@@ -628,8 +803,9 @@ fn trigger_out(app: &mut App, now_us: u64, req: &Request) -> Response {
     if !(0.0..=u32::MAX as f64).contains(&period_ticks) || (period_ticks > 0.0 && period_ticks <= width_ticks) {
         return Response::err(422, "period must be 0 (one-shot) or longer than width and fit 32 bits of ticks");
     }
-    // output starts exactly at TRIG_OUT_AT; the model's ticks are input-capture ticks
-    let Some(at_f) = app.tm.gps_to_tick_f(target_gps) else { return Response::err(409, "no tick mapping") };
+    // output starts at TRIG_OUT_AT, then incurs trig_out_delay_ns to the J7 SMA;
+    // the model's ticks are input-capture ticks (INPUT_CAPTURE_LATENCY_TICKS behind)
+    let Some(at_f) = app.tm.gps_to_tick_f(target_gps - app.cal.trig_out_delay_ns as i64) else { return Response::err(409, "no tick mapping") };
     let at_f = at_f - crate::fpga::INPUT_CAPTURE_LATENCY_TICKS;
     if at_f < 0.0 {
         return Response::err(422, "target before tick 0");
@@ -647,6 +823,7 @@ fn trigger_out(app: &mut App, now_us: u64, req: &Request) -> Response {
             "scheduled": plan,
             "at_utc": app.timemark_utc(Some(target_gps)),
             "calibrated": app.seq.state == State::Run,
+            "trig_out_delay_ns": app.cal.trig_out_delay_ns,
             "lead_ms": (target_gps - now.gps_ns) as f64 / 1e6,
             "note": "pulse edges are generated by the FPGA in tick space; check /api/events type=trig_out",
         }),
@@ -662,7 +839,7 @@ pub fn session_json(app: &App, s: &Session, offset: usize, limit: usize) -> Stri
 fn session_json_try(app: &App, s: &Session, offset: usize, limit: usize) -> Option<String> {
     let page = s.events.iter().enumerate().skip(offset).take(limit);
     let shown = s.events.len().saturating_sub(offset).min(limit);
-    let mut o = JsonOut::try_new(1024 + shown * 320)?;
+    let mut o = JsonOut::try_new(1408 + shown * 320)?;
     o.field("id", &s.id)
         .field("name", &s.name)
         .field("edges", &s.edges)
@@ -683,6 +860,7 @@ fn session_json_try(app: &App, s: &Session, offset: usize, limit: usize) -> Opti
         .field("dac_code", &app.display.dac_code)
         .field("led_vdd", &app.display.led_vdd())
         .field("tick_hz", &app.tm.nominal_hz())
+        .field("calibration", &app.cal)
         .field("count", &s.events.len())
         .field("offset", &offset)
         .field("next_offset", &((offset + shown < s.events.len()).then_some(offset + shown)));
@@ -965,6 +1143,32 @@ mod tests {
         let (s, _) = call(&mut app, board.now_us(), "POST", "/api/display", r#"{"mode":"disco"}"#);
         assert_eq!(s, 400);
 
+        // Display timezone mode + GMT/UTC offset API
+        let (s, v) = call(&mut app, board.now_us(), "GET", "/api/display", "");
+        assert_eq!((s, v["tz_mode"].as_str(), v["utc_offset_min"].as_i64(), v["active_utc_offset_min"].as_i64(), v["tz_label"].as_str()), (200, Some("utc"), Some(0), Some(0), Some("UTC")));
+
+        // Setting a non-zero offset without tz_mode switches to local mode automatically
+        let (s, v) = call(&mut app, board.now_us(), "POST", "/api/display", r#"{"utc_offset_min":-480}"#);
+        assert_eq!((s, v["tz_mode"].as_str(), v["utc_offset_min"].as_i64(), v["active_utc_offset_min"].as_i64(), v["tz_label"].as_str()), (200, Some("local"), Some(-480), Some(-480), Some("UTC-8")));
+
+        // Toggling back to UTC preserves the saved local offset
+        let (s, v) = call(&mut app, board.now_us(), "POST", "/api/display", r#"{"tz_mode":"utc"}"#);
+        assert_eq!((s, v["tz_mode"].as_str(), v["utc_offset_min"].as_i64(), v["active_utc_offset_min"].as_i64(), v["tz_label"].as_str()), (200, Some("utc"), Some(-480), Some(0), Some("UTC")));
+
+        // Toggling back to local restores the saved offset
+        let (s, v) = call(&mut app, board.now_us(), "POST", "/api/display", r#"{"tz_mode":"local"}"#);
+        assert_eq!((s, v["tz_mode"].as_str(), v["utc_offset_min"].as_i64(), v["active_utc_offset_min"].as_i64(), v["tz_label"].as_str()), (200, Some("local"), Some(-480), Some(-480), Some("UTC-8")));
+
+        // Half-hour zone
+        let (s, v) = call(&mut app, board.now_us(), "POST", "/api/display", r#"{"tz_mode":"local","utc_offset_min":330}"#);
+        assert_eq!((s, v["tz_label"].as_str(), v["active_utc_offset_min"].as_i64()), (200, Some("UTC+5:30"), Some(330)));
+
+        // Validation rejections
+        assert_eq!(call(&mut app, board.now_us(), "POST", "/api/display", r#"{"tz_mode":"mars"}"#).0, 400);
+        assert_eq!(call(&mut app, board.now_us(), "POST", "/api/display", r#"{"utc_offset_min":-780}"#).0, 400);
+        assert_eq!(call(&mut app, board.now_us(), "POST", "/api/display", r#"{"utc_offset_min":900}"#).0, 400);
+        assert_eq!(call(&mut app, board.now_us(), "POST", "/api/display", r#"{"utc_offset_min":12.5}"#).0, 400);
+
         let (s, v) = call(&mut app, board.now_us(), "POST", "/api/calibration/session", r#"{"action":"start","name":"cam0","edges":"both"}"#);
         assert_eq!(s, 201, "{v}");
         let t = board.now_us();
@@ -1002,5 +1206,75 @@ mod tests {
         assert_eq!(s, 409);
         let (_, t) = call(&mut app, board.now_us(), "GET", "/api/time", "");
         assert_eq!(t["valid"], false);
+    }
+
+    #[test]
+    fn calibration_get_post_delete_and_hardware_sync() {
+        let (mut app, mut board) = running();
+        let (s, v) = call(&mut app, board.now_us(), "GET", "/api/calibration", "");
+        assert_eq!(s, 200);
+        assert_eq!(v["source"], "computed_default");
+        assert_eq!(v["ant_cable_delay_ns"], 35);
+        assert_eq!(v["led_ton_ns"], 87);
+        assert_eq!(v["led_toff_ns"], 182);
+        assert_eq!(v["trig_out_delay_ns"], 20);
+        assert_eq!(v["trig_in_delay_ns"], 705);
+        assert_eq!(v["applied"]["gps_ant_cable_delay_ns"], 35);
+        assert_eq!(v["applied"]["align_preset_supported"], true);
+        assert_eq!(v["applied"]["align_preset"], 179_018_085);
+        assert_eq!(board.fpga.align_preset, 179_018_085);
+        assert_eq!(board.rx.get(0x3005_0001), Some(35u64));
+
+        // invalid value rejected with 400
+        let (s, _) = call(&mut app, board.now_us(), "POST", "/api/calibration", r#"{"ant_cable_delay_ns": 99999}"#);
+        assert_eq!(s, 400);
+        let (s, _) = call(&mut app, board.now_us(), "POST", "/api/calibration", r#"{"source": "bogus"}"#);
+        assert_eq!(s, 400);
+
+        // partial POST updates fields, defaults source to "measured", and pushes live to FPGA + MAX-M10S
+        let (s, v) = call(
+            &mut app,
+            board.now_us(),
+            "POST",
+            "/api/calibration",
+            r#"{"unit_serial":"SZ-A-0003","ant_cable_delay_ns":48,"led_ton_ns":0,"led_toff_ns":0,"trig_out_delay_ns":25,"trig_in_delay_ns":680,"notes":"bench cal"}"#,
+        );
+        assert_eq!(s, 200, "{v}");
+        assert_eq!(v["source"], "measured");
+        assert_eq!(v["unit_serial"], "SZ-A-0003");
+        assert_eq!(v["ant_cable_delay_ns"], 48);
+        assert_eq!(v["led_ton_ns"], 0);
+        assert_eq!(v["led_toff_ns"], 0);
+        assert_eq!(v["trig_out_delay_ns"], 25);
+        assert_eq!(v["trig_in_delay_ns"], 680);
+
+        let until = board.now_us() + 2_000_000;
+        step(&mut app, &mut board, until);
+        assert_eq!(app.seq.state, State::Run);
+        // ALIGN_PRESET updated for led_mid = 0 (digital-only 501.5 ns -> 141_159_701)
+        assert_eq!(board.fpga.align_preset, 141_159_701);
+        // MAX-M10S CFG-TP-ANT_CABLEDELAY live-updated and read back
+        assert_eq!(board.rx.get(0x3005_0001), Some(48u64));
+        let (s, v) = call(&mut app, board.now_us(), "GET", "/api/calibration", "");
+        assert_eq!(s, 200);
+        assert_eq!(v["applied"]["gps_ant_cable_delay_ns"], 48);
+        assert_eq!(v["applied"]["align_preset"], 141_159_701);
+
+        // /api/status exposes compact calibration summary
+        let (s, st) = call(&mut app, board.now_us(), "GET", "/api/status", "");
+        assert_eq!(s, 200);
+        assert_eq!(st["fpga"]["align_preset"], 141_159_701);
+        assert_eq!(st["calibration"]["unit_serial"], "SZ-A-0003");
+        assert_eq!(st["calibration"]["gps_ant_cable_delay_ns"], 48);
+
+        // DELETE resets back to computed defaults and syncs hardware
+        let (s, v) = call(&mut app, board.now_us(), "DELETE", "/api/calibration", "");
+        assert_eq!(s, 200);
+        assert_eq!(v["source"], "computed_default");
+        assert_eq!(v["ant_cable_delay_ns"], 35);
+        let until = board.now_us() + 2_000_000;
+        step(&mut app, &mut board, until);
+        assert_eq!(board.fpga.align_preset, 179_018_085);
+        assert_eq!(board.rx.get(0x3005_0001), Some(35u64));
     }
 }

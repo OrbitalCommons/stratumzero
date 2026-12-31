@@ -7,6 +7,65 @@ cannot be tagged until it has a section here (see `tools/release/README.md`).
 Versions follow [Semantic Versioning](https://semver.org/): the firmware, the `sz-update`
 tool and the manual share one version number.
 
+## [0.3.1] - 2026-12-30
+
+### Added
+
+- **Persistent UTC / Local display offset:** configure a default GMT/UTC display offset
+  (`UTC-12:00` through `UTC+14:00`, including `:30`/`:45` zones) and toggle between **UTC**
+  and **Local** on the OLED (`clock` and `stack` modes) and Web UI header clock via
+  `POST /api/display` (`tz_mode`, `utc_offset_min`) or the new **UTC | Local** selector,
+  **GMT offset** dropdown, and **Use browser** button in the Web UI.
+- **Durable NVS storage (`sz_disp`):** display timezone preference is stored in a dedicated
+  ESP32-S2 NVS namespace so it survives reboots, OTA updates, Wi-Fi resets, and calibration
+  clears. The 16-bit optical LED bar, NTP server, trigger timestamps, and JSON event logs
+  remain strictly UTC/GPS.
+
+### Upgrade notes
+
+- No settings are lost. Saved Wi-Fi networks, per-unit timing calibration, and display
+  options carry over across OTA updates.
+- The embedded FPGA image is unchanged (ABI 1.2).
+
+## [0.3.0] - 2026-12-25
+
+### Added
+
+- **Per-unit hardware timing calibration:** each unit now stores five calibrated physical
+  delays (GNSS antenna cable, LED turn-ON/turn-OFF, trigger-out, trigger-in) durably in
+  ESP32-S2 NVS (`sz_cal` namespace, survives OTA and USB app flashes) with `/api/calibration`,
+  a web UI calibration card, and `tools/calibrate_device.py`. Uncalibrated units automatically
+  use computed stackup defaults.
+- **Calibration-aware flashing & OTA provisioning:** added `tools/flash_device.py` (reads
+  the unit's ESP32-S2 MAC, resolves `devices/ledger.csv` → `devices/calibration/<serial>.json`,
+  and generates/flashes an ESP-IDF NVS v2 calibration partition alongside full or app images)
+  and `sz-update --calibration <file.json>` (validates and applies calibration over HTTP
+  after an OTA update).
+- **Hardware delay alignment (FPGA ABI 1.2):** firmware configures the MAX-M10S
+  `CFG-TP-ANT_CABLEDELAY` register, advances the LED timebar via FPGA `ALIGN_PRESET` (`0x14`)
+  to cancel digital pipeline lag and LED electro-optical midpoint delay, and compensates
+  `J7` trigger output and `J6` trigger input (`FPGA` + `TIM-TM2`) timestamps.
+- **Case files in every release**, as `stratumzero-case-vX.Y.Z.zip`: the print-ready
+  3D-printed case, the STEP files for a machined aluminium case, and the adapter for the
+  25 x 27 mm display.
+
+### Changed
+
+- **Printed case:** the LED light guide is now a separate block that screws in behind the
+  front and clamps a sheet of diffuser. The LED and PPS holes are open, so the case
+  prints in one material.
+- **Display opening** moved 0.85 mm down, so the bottom of the picture is no longer cut
+  off on the 25 x 27 mm display.
+
+### Upgrade notes
+
+- No settings are lost. Saved Wi-Fi networks, display options, and any stored per-unit
+  calibration carry over across OTA updates.
+- Units without stored per-unit calibration automatically apply computed stackup defaults
+  on boot until measured values are written via `/api/calibration` or `sz-update --calibration`.
+- The embedded FPGA image advances to **ABI 1.2** (`ALIGN_PRESET` at `0x14`); it is loaded
+  automatically by the new firmware image.
+
 ## [0.2.0] - 2026-12-11
 
 ### Changed
@@ -56,5 +115,7 @@ First public release.
   and Windows.
 - User manual as a versioned PDF.
 
+[0.3.1]: https://github.com/OrbitalCommons/stratumzero/compare/v0.3.0...v0.3.1
+[0.3.0]: https://github.com/OrbitalCommons/stratumzero/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/OrbitalCommons/stratumzero/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/OrbitalCommons/stratumzero/releases/tag/v0.1.0

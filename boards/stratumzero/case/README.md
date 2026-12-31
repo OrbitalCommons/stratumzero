@@ -1,7 +1,9 @@
 # StratumZero case
 
-Two-colour FDM case for the calibrator carrier. Source:
-`calibrator_case.dsl` (yapCAD DSL, built with the yapCAD Portal plugin). Commands: `SHELL`, `WINDOWS`, `PLATE`, `BOARD`, `PREVIEW`.
+Single-colour FDM case for the calibrator carrier. Source:
+`calibrator_case.dsl` (yapCAD DSL, built with the yapCAD Portal plugin). Commands: `SHELL`, `LEDBLOCK`, `DIFFUSER`, `WINDOWS`, `PLATE`, `BOARD`, `PREVIEW`.
+
+The four renders below predate the separate LED block (2026-12-18). The outside of the case is the same, except that the LED holes and the PPS hole are now open.
 
 ![Front (window face) and top](case-front.png)
 ![Top wall honeycomb](case-top-wall.png)
@@ -14,12 +16,20 @@ the board's top edge (module side) is *up*, the connectors are on the
 
 Rendered from `PREVIEW`, which returns the parts as a list so each keeps its print colour.
 
+Printed and fitted on 2026-12-23 in this form: separate LED block, open LED and PPS
+holes, and the display opening 0.85 mm lower than first drawn (it was clipping the bottom
+of the picture on the 25 x 27 mm display; see `oled-adapter/`).
+
+A machined aluminium version of the same case is in `cnc/` (not yet made). Each tagged
+release carries all of these files as `stratumzero-case-vX.Y.Z.zip`.
+
 ## Parts
 
 | File | Colour | Notes |
 |---|---|---|
 | `stl/calibrator_case_shell_dark.stl` | dark | Shell, 187.1 wide x 111.2 tall x 16.6 deep. Close-packed honeycomb (3.0 mm hexes, 1.0 mm webs) all the way around the edge walls (top, base, left and between the connectors on the right): hexes between the back plate and the front skin go through, the rest are 1 mm blind; connectors, the PPS window and the tripod insert keep solid surrounds. 8 mm base with the tripod insert |
-| `stl/calibrator_case_windows_clear.stl` | clear | 65 windows, 0.6 mm thick: 64 x 4.0 mm discs over the display LEDs, and a 3.5 mm disc in the right wall between J7 and J5 for the edge-facing PPS LED (D74) |
+| `stl/calibrator_case_ledblock_dark.stl` | dark, opaque | LED block: one 4.4 mm bore per display LED, with a tab and a countersunk M2 hole at each corner. 110.8 x 49.1 x 5.8 mm overall. Screws to four bosses under the front skin and clamps the diffuser sheet. Its underside is 1.6 mm above the board |
+| (cut by hand) | diffuser sheet | A plain 98 x 44 mm rectangle, 0.3 to 0.5 mm thick. No holes |
 | `stl/calibrator_case_backplate_dark.stl` | dark | Back plate, 3 mm, plain (no vents), with countersunk standoffs and a blind pocket for the H1 clamp nut |
 
 All three share one coordinate frame (KiCad x, -y; Z = 0 at the board top), so
@@ -27,16 +37,18 @@ they line up when loaded together.
 
 ## Printing
 
-- **Shell + windows:** load both STLs as *parts of one object*, give the
-  windows the clear filament, then flip the object 180 degrees so the top face
-  is on the bed. The top windows become the first 0.6 mm (three 0.2 mm layers),
-  so they come out flat and flush; the PPS window is a short clear plug at the
-  outside of the right wall. The 7.2 mm SMA holes and the USB opening print
-  as small horizontal holes without supports.
+- **Shell:** one material. Flip it 180 degrees so the front face is on the bed
+  (`export/calibrator_case_front_shell.3mf` is already flipped). The 7.2 mm SMA
+  holes, the PPS hole and the USB opening print as small horizontal holes without
+  supports.
+- **LED block:** print `export/calibrator_case_ledblock.3mf` as it is, underside on
+  the bed. The 64 bores are vertical; no supports. Use an opaque dark filament so
+  neighbouring bits do not bleed into each other.
 - **Back plate:** print countersinks down (outside face on the bed is fine:
   the countersinks are 90 degree cones).
-- Each display LED sits under a dark 4.4 mm round light tube that stops 1.6 mm
-  above the board, so neighbouring bits do not bleed into each other.
+- The shell has plain 4.0 mm holes through the front skin over the LEDs, four 5 mm
+  bosses under the skin for the block's screws, and an open 3.5 mm hole in the right
+  wall for the PPS LED. There are no clear printed parts.
 
 ## Hardware
 
@@ -46,6 +58,7 @@ they line up when loaded together.
   opening rebuild with `tapped=false` for 4 x M3 x 5.7 heat-set inserts
   (4.0 mm holes, 6.5 mm deep).
 - 4 x M3 x 12 countersunk screws (ISO 10642 / DIN 7991)
+- 4 x M2 x 6 countersunk screws (ISO 10642) for the LED block
 - 1 x 1/4-20 heat-set insert, up to 6.5 mm long, pressed into the centre of
   the base from below. The hole is blind (8.0 mm x 6.5 mm) inside the 8 mm
   base, so a tripod screw cannot reach the board. Set `tripod_hole` to your
@@ -55,6 +68,24 @@ they line up when loaded together.
   carrier 1.6 = 4.6 mm, leaving 3.4 mm below the board for the nut and tail;
   a 1.6 mm blind pocket (8.2 mm dia) in the plate's inner face gives 4.0 mm.
   The button head (1.65 mm) sits well under the front skin.
+
+## LED block and diffuser
+
+1. Cut a 98 x 44 mm rectangle of diffuser sheet.
+2. Lay the sheet on the top of the block. The raised corner tabs hold its ends and the
+   four low lips hold its long edges.
+3. Shell face down. Lower the block, sheet side down, onto the inside of the front skin
+   so the four bosses enter the pockets in the tabs.
+4. Drive four M2 x 6 countersunk screws (ISO 10642) into the bosses from the board
+   side. The pilot holes are 1.7 mm: the screws cut their own thread in PETG, or tap M2
+   first. About 3 mm of thread engages, so stop when the heads are flush.
+
+The lips are 0.3 mm high, so a sheet thinner than that is held but not clamped. For a
+sheet thicker than 0.5 mm rebuild `LEDBLOCK` with `diff_t` set to its thickness, or the
+block sits too close to the board.
+
+Options: `SHELL` with `led_block=false` gives the earlier printed-in tubes; `WINDOWS`
+with `led_windows=true` and `pps_window=true` gives the earlier clear inserts.
 
 ## Assembly
 

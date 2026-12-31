@@ -18,6 +18,7 @@ table{width:100%;border-collapse:collapse;font:12px ui-monospace,monospace}td,th
 label{display:inline-block;margin:2px 8px 2px 0;color:var(--mut)}input,select,button{background:#0f1216;color:var(--fg);border:1px solid #333c47;border-radius:4px;padding:4px 6px;font:inherit}
 button{cursor:pointer;background:#21384f;border-color:#2f5577}button:hover{background:#2a4a6a}
 .row{margin:6px 0}.mono{font-family:ui-monospace,monospace}.scroll{max-height:260px;overflow:auto}
+.seg{display:inline-flex;vertical-align:middle}.seg button{border-radius:0;background:#0f1216;border-color:#333c47;color:var(--mut);padding:3px 9px}.seg button:first-child{border-radius:4px 0 0 4px}.seg button:last-child{border-radius:0 4px 4px 0;border-left:0}.seg button.act{background:#21384f;border-color:var(--acc);color:var(--fg);font-weight:600}
 #leds{display:flex;gap:3px;margin:6px 0}#leds span{width:14px;height:14px;border-radius:50%;background:#1d2a1f;border:1px solid #2c3b2e}#leds span.on{background:#4ade80}
 small{color:var(--mut)}pre{white-space:pre-wrap;margin:0;font-size:11px}
 </style>
@@ -27,6 +28,7 @@ small{color:var(--mut)}pre{white-space:pre-wrap;margin:0;font-size:11px}
 <h1>StratumZero</h1>
 <span id="state" class="pill">…</span>
 <span id="clock">--:--:--</span><span id="unc"></span>
+<span class="seg" role="group" aria-label="Display timezone"><button type="button" id="htz-utc" class="act" aria-pressed="true" onclick="setTzMode('utc')">UTC</button><button type="button" id="htz-loc" aria-pressed="false" onclick="setTzMode('local')">Local</button></span>
 <span id="blocked" class="mono"></span>
 <small id="fw"></small>
 </header>
@@ -36,12 +38,16 @@ small{color:var(--mut)}pre{white-space:pre-wrap;margin:0;font-size:11px}
 <section><h2>Power</h2><table class="kv" id="power"></table>
 <div class="row"><button onclick="power('clear_fault')">Clear fault</button> <button onclick="power('shutdown')">Shutdown loads</button> <button onclick="power('start')">Start</button></div></section>
 <section><h2>FPGA</h2><table class="kv" id="fpga"></table></section>
+<section><h2>Calibration</h2><table class="kv" id="cal"></table><div class="row"><a href="/api/calibration" target="_blank">JSON</a></div></section>
 <section><h2>Optical display</h2>
 <div id="leds"></div><div id="dlabel" class="mono"></div>
 <div class="row"><label>Mode <select id="dmode"><option>time</option><option>pattern</option><option>walk</option><option>blank</option></select></label>
 <label>Pattern <input id="dpat" size="7" value="0x8001"></label> <label>Code <select id="dcode"><option value="binary">binary</option><option value="gray">gray</option></select></label></div>
 <div class="row"><label>Brightness % <input id="dbri" type="number" min="0" max="100" value="50" style="width:5em"></label>
 <label><input type="checkbox" id="doled" checked> OLED</label> <label>OLED mode <select id="domode"><option value="clock">clock (large)</option><option value="stack">stack (time x16, small)</option></select></label> <label><input type="checkbox" id="dalign" checked> PPS align</label></div>
+<div class="row"><label>Clock TZ <span class="seg" role="group" aria-label="OLED timezone"><button type="button" id="dtz-utc" class="act" aria-pressed="true" onclick="setTzMode('utc')">UTC</button><button type="button" id="dtz-loc" aria-pressed="false" onclick="setTzMode('local')">Local</button></span></label>
+<label>GMT offset <select id="doff" onchange="setTzOffset()"></select></label>
+<button type="button" onclick="useBrowserTz()">Use browser</button></div>
 <button onclick="setDisplay()">Apply</button> <small id="dres"></small>
 </section>
 <section><h2>Trigger output (J7)</h2>
@@ -69,25 +75,44 @@ const f=(v,d=3)=>v==null?'—':(typeof v==='number'?v.toFixed(d):v);
 const fd=ns=>{if(ns==null||!isFinite(ns)||ns<0)return '  ---.-- ns';for(const[d,u]of[[1,'ns'],[1e3,'us'],[1e6,'ms'],[1e9,' s']]){const v=ns/d;if(Math.round(v*100)<100000||u===' s')return Math.min(v,999.99).toFixed(2).padStart(6)+' '+u}};
 function kv(id,rows){$(id).innerHTML=rows.map(([k,v])=>`<tr><td>${k}</td><td>${v??'—'}</td></tr>`).join('')}
 for(let i=15;i>=0;i--){const s=document.createElement('span');s.id='led'+i;$('leds').appendChild(s)}
-let last=null,lastT=0,formLoaded=false;
+const TZ_OFFS=[-720,-660,-600,-570,-540,-480,-420,-360,-300,-240,-210,-180,-120,-60,0,60,120,180,210,240,270,300,330,345,360,390,420,480,525,540,570,600,630,660,720,765,780,840];
+function fmtOff(m){const s=m<0?'-':'+',a=Math.abs(m),h=String(Math.floor(a/60)).padStart(2,'0'),n=String(a%60).padStart(2,'0');return `GMT${s}${h}:${n}`}
+function addOffOpt(m){const o=document.createElement('option');o.value=String(m);o.textContent=fmtOff(m);$('doff').appendChild(o)}
+TZ_OFFS.forEach(addOffOpt);
+$('doff').value='0';
+let last=null,lastT=0,formLoaded=false,tzMode='utc';
+function syncTzUi(mode,off){
+ tzMode=mode==='local'?'local':'utc';
+ const isLoc=tzMode==='local';
+ for(const id of['htz-utc','dtz-utc']){$(id).classList.toggle('act',!isLoc);$(id).setAttribute('aria-pressed',String(!isLoc))}
+ for(const id of['htz-loc','dtz-loc']){$(id).classList.toggle('act',isLoc);$(id).setAttribute('aria-pressed',String(isLoc))}
+ if(typeof off==='number'&&isFinite(off)){
+  const v=String(Math.trunc(off));
+  if(![...$('doff').options].some(o=>o.value===v))addOffOpt(Math.trunc(off));
+  if(document.activeElement!==$('doff'))$('doff').value=v;
+ }
+}
 async function poll(){
  try{
   const s=await api('GET','/api/status');last=s;lastT=performance.now();
   // show the device's current display settings in the form once, so Apply never reverts one unseen
-  if(!formLoaded){formLoaded=true;const d=s.display;$('dmode').value=d.mode;$('dcode').value=d.code;$('dpat').value=d.pattern;$('dbri').value=Math.round(d.brightness_pct);$('doled').checked=d.oled;$('domode').value=d.oled_mode;$('dalign').checked=d.pps_align}
+  const d=s.display;
+  if(!formLoaded){formLoaded=true;$('dmode').value=d.mode;$('dcode').value=d.code;$('dpat').value=d.pattern;$('dbri').value=Math.round(d.brightness_pct);$('doled').checked=d.oled;$('domode').value=d.oled_mode;$('dalign').checked=d.pps_align}
+  syncTzUi(d.tz_mode,d.utc_offset_min);
   const st=$('state');st.textContent=s.state+(s.fault?' / '+s.fault:'');
   st.className='pill '+(s.fault?'bad':s.state==='RUN'?'ok':'warn');
   $('blocked').textContent=s.blocked||'';$('fw').textContent=`fw ${s.firmware}${s.simulated?' · SIMULATED':''} · up ${f(s.uptime_s,0)} s · ${s.network||''}`;
-  const g=s.gps,t=s.time,m=t.model,p=s.power,fp=s.fpga;
+  const g=s.gps,t=s.time,m=t.model,p=s.power,fp=s.fpga,c=s.calibration;
   kv('gps',[['configured',g.configured+(g.config_failure?' ('+g.config_failure+')':'')],['baud',g.baud],['fix / sats',`${g.fix_type??'—'} / ${g.num_sv??'—'}`],['time valid',g.time_valid],['receiver',g.mon_ver?g.mon_ver.sw_version:'—'],['frames',g.frames],['parser errors',g.parser.checksum_errors+' ck / '+g.parser.oversize+' len'],['rx age s',f(g.last_rx_age_s,2)]]);
   kv('timing',[['lock',t.lock],['qualified',t.qualified],['UTC',t.utc],['uncertainty',fd(t.uncertainty_ns)],['leap s',t.leap_seconds],['tick Hz est',f(m.est_hz,3)+' (nom '+m.nominal_hz+')'],['freq offset ppb',f(m.freq_offset_ppb,2)+' ± '+f(m.freq_sigma_ppb,2)],['PPS jitter rms ns',f(m.jitter_rms_ns,1)],['good intervals',m.consecutive_good],['PPS total / missed / rejected',`${m.total_pps} / ${m.missed_pps} / ${m.rejected_intervals}`],['qErr ps (not applied)',m.last_q_err_ps],['association',`offset ${m.offset} agree ${m.assoc_agree} gen ${m.generation}`]]);
   const pd=p.pd;kv('power',[['PD contract',pd?`${pd.voltage_mv/1000} V / ${pd.current_ma/1000} A ${pd.attached?'attached':'detached'}`:'—'],['authorized',p.pd_authorized],['switched current A',f(p.switched_current_a,3)+' (peak '+f(p.switched_current_peak_a,2)+')'],['enables',`load ${+p.enables.load_en} gps ${+p.enables.gps_en} ocxo ${+p.enables.ocxo_en} uart ${+p.enables.gps_uart}`],['OCXO warmup s',f(p.warmup_elapsed_s,0)],['note',p.unmeasured]]);
-  kv('fpga',[['ready',fp.ready+(fp.verify_error?' '+JSON.stringify(fp.verify_error):'')],['build',fp.info?fp.info.build_id.toString(16):'—'],['tick Hz',fp.info?fp.info.tick_hz:'—'],['status',`ocxo ${+fp.status.ocxo_ok} pll ${+fp.status.pll_locked} pps ${+fp.status.pps_recent} wdog ${+fp.status.watchdog_expired}`],['records / overflows',`${fp.records} / ${fp.fifo_overflows}`],['PPS count',fp.pps.count],['trig count',fp.trig_count],['bitstream',`${fp.bitstream_bytes} B crc ${fp.bitstream_crc32}`]]);
+  kv('fpga',[['ready',fp.ready+(fp.verify_error?' '+JSON.stringify(fp.verify_error):'')],['build',fp.info?fp.info.build_id.toString(16):'—'],['tick Hz',fp.info?fp.info.tick_hz:'—'],['status',`ocxo ${+fp.status.ocxo_ok} pll ${+fp.status.pll_locked} pps ${+fp.status.pps_recent} wdog ${+fp.status.watchdog_expired}`],['records / overflows',`${fp.records} / ${fp.fifo_overflows}`],['PPS count',fp.pps.count],['trig count',fp.trig_count],['align preset',fp.align_preset],['bitstream',`${fp.bitstream_bytes} B crc ${fp.bitstream_crc32}`]]);
+  if(c)kv('cal',[['source',`${c.source} (${c.persisted?'NVS':'default'})`],['serial',c.unit_serial||'—'],['ant cable delay',`${c.ant_cable_delay_ns} ns (GPS: ${c.gps_ant_cable_delay_ns??'—'} ns)`],['LED t_on / t_off',`${c.led_ton_ns} / ${c.led_toff_ns} ns`],['display advance',c.align_preset_supported?`${f(c.display_advance_ns,1)} ns`:'unsupported (needs ABI 1.2)'],['trig out / in',`${c.trig_out_delay_ns} / ${c.trig_in_delay_ns} ns`]]);
   const w=parseInt(fp.display_word,16);for(let i=0;i<16;i++)$('led'+i).className=(w>>i)&1?'on':'';
   $('dlabel').textContent=`${s.display.mode}${s.display.mode==='time'&&s.display.code==='gray'?' (gray)':''} word ${fp.display_word} LED_VDD ${f(s.display.led_vdd,2)} V ${s.display.label}`;
  }catch(e){$('state').textContent='offline';$('state').className='pill bad'}
 }
-function tick(){if(last&&last.time.utc){const base=Date.parse(last.time.utc)+(performance.now()-lastT);const d=new Date(base);$('clock').textContent=d.toISOString().replace('T',' ').slice(0,23)+' UTC';$('unc').textContent='±'+fd(last.time.uncertainty_ns)}else{$('clock').textContent=last?last.state==='OCXO_WARMING'?'WARMING':'NO VALID TIME':'--';$('unc').textContent=''}requestAnimationFrame(tick)}
+function tick(){if(last&&last.time.utc){const offMin=last.display&&typeof last.display.active_utc_offset_min==='number'?last.display.active_utc_offset_min:0;const lbl=(last.display&&last.display.tz_label)||'UTC';const base=Date.parse(last.time.utc)+(performance.now()-lastT)+offMin*60000;const d=new Date(base);$('clock').textContent=d.toISOString().replace('T',' ').slice(0,23)+' '+lbl;$('unc').textContent='±'+fd(last.time.uncertainty_ns)}else{$('clock').textContent=last?last.state==='OCXO_WARMING'?'WARMING':'NO VALID TIME':'--';$('unc').textContent=''}requestAnimationFrame(tick)}
 async function events(){const j=await api('GET','/api/events?since='+Math.max(0,evNext-30)+'&limit=30');evNext=j.next;
  $('events').innerHTML=j.events.reverse().map(e=>`<tr><td>${e.seq}</td><td>${e.type}</td><td>${e.fpga_seq}</td><td>${e.tick}</td><td>${e.utc??'relative'}</td><td>${f(e.uncertainty_ns,0)}</td><td>${e.time_status}</td></tr>`).join('');
  const l=await api('GET','/api/log');$('log').textContent=l.log.slice().reverse().join('\n')}
@@ -95,7 +120,11 @@ let evNext=0;
 function addMark(m){const tr=document.createElement('tr');tr.innerHTML=`<td>${m.seq}</td><td>${m.status}</td><td>${m.count}</td><td>${m.rising.utc??'—'}</td><td>${m.fpga.utc??'—'}</td><td>${m.fpga.delta_ns??'—'}</td><td>${m.acc_est_ns}</td><td>${m.skipped_edges??''}</td>`;const tb=$('marks');tb.insertBefore(tr,tb.firstChild);while(tb.children.length>200)tb.removeChild(tb.lastChild)}
 async function marks(){const j=await api('GET','/api/timemarks?since=0&limit=50');j.timemarks.forEach(addMark);
  const es=new EventSource('/api/stream?since='+j.next);es.addEventListener('timemark',ev=>addMark(JSON.parse(ev.data)))}
-function setDisplay(){api('POST','/api/display',{mode:$('dmode').value,pattern:$('dpat').value,code:$('dcode').value,brightness_pct:+$('dbri').value,oled:$('doled').checked,oled_mode:$('domode').value,pps_align:$('dalign').checked}).then(j=>{$('dres').textContent=j.error||'ok'})}
+function saveTz(mode,off){syncTzUi(mode,off);api('POST','/api/display',{tz_mode:mode,utc_offset_min:off}).then(j=>{if(j.error){$('dres').textContent=j.error}else{if(last)last.display=j;syncTzUi(j.tz_mode,j.utc_offset_min);$('dres').textContent='ok · '+j.tz_label}})}
+function setTzMode(mode){saveTz(mode,+$('doff').value)}
+function setTzOffset(){const off=+$('doff').value;saveTz(off!==0?'local':tzMode,off)}
+function useBrowserTz(){const off=-new Date().getTimezoneOffset();saveTz('local',off)}
+function setDisplay(){api('POST','/api/display',{mode:$('dmode').value,pattern:$('dpat').value,code:$('dcode').value,brightness_pct:+$('dbri').value,oled:$('doled').checked,oled_mode:$('domode').value,pps_align:$('dalign').checked,tz_mode:tzMode,utc_offset_min:+$('doff').value}).then(j=>{if(!j.error&&last)last.display=j;$('dres').textContent=j.error||'ok'})}
 function trigOut(){const b={width_us:+$('tw').value,period_us:+$('tp').value,allow_uncalibrated:$('tun').checked};if($('tat').value)b.at=$('tat').value;else b.in_ms=+$('tin').value;if($('tc').value)b.count=+$('tc').value;api('POST','/api/trigger/out',b).then(show('tres'))}
 function session(a){api('POST','/api/calibration/session',{action:a,name:$('sname').value,edges:$('sedge').value}).then(j=>{if(j.events){j.events=j.events.slice(0,20).map(e=>`${e.index} ${e.edge} ${e.utc} ±${f(e.uncertainty_ns,0)}ns`)}show('sres')(j)})}
 function power(a){api('POST','/api/power',{action:a})}

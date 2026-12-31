@@ -22,6 +22,7 @@ extern crate alloc;
 
 pub mod api;
 pub mod app;
+pub mod cal;
 pub mod display;
 pub mod events;
 pub mod fpga;

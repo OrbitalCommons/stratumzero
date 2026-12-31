@@ -37,6 +37,7 @@ pub enum Phase {
     BaudVerify { attempt: u8 },
     BaudFallback { attempt: u8 },
     BaudReadback { attempt: u8 },
+    SetCal { attempt: u8 },
     ReadCal { idx: usize },
     Done,
     Failed,
@@ -61,11 +62,14 @@ pub struct Configurator {
     pub deadline_ms: u64,
     pub mon_ver: Option<MonVer>,
     pub cal: Vec<CalValue>,
+    pub target_ant_cable_delay_ns: Option<i16>,
     pub failure: Option<String>,
     pub naks: u32,
     pub timeouts: u32,
     pub mismatches: u32,
     pub items_ok: usize,
+    #[serde(skip)]
+    cal_attempts: u8,
     #[serde(skip)]
     items: &'static [CfgItem],
 }
@@ -84,11 +88,13 @@ impl Configurator {
             deadline_ms: 0,
             mon_ver: None,
             cal: Vec::new(),
+            target_ant_cable_delay_ns: None,
             failure: None,
             naks: 0,
             timeouts: 0,
             mismatches: 0,
             items_ok: 0,
+            cal_attempts: 0,
             items: &m10::STARTUP,
         }
     }
@@ -103,14 +109,42 @@ impl Configurator {
         !matches!(self.phase, Phase::Idle | Phase::Done | Phase::Failed)
     }
 
+    /// Last readback value of `CFG-TP-ANT_CABLEDELAY` (signed I2, ns).
+    pub fn applied_ant_cable_delay_ns(&self) -> Option<i16> {
+        let key = m10::CALIBRATION_KEYS[0].1;
+        self.cal.iter().find(|c| c.key == key).and_then(|c| c.value).map(|v| v as u16 as i16)
+    }
+
+    /// Last readback value of `CFG-TP-USER_DELAY_TP1` (signed I4, ns).
+    pub fn applied_user_delay_ns(&self) -> Option<i32> {
+        let key = m10::CALIBRATION_KEYS[1].1;
+        self.cal.iter().find(|c| c.key == key).and_then(|c| c.value).map(|v| v as u32 as i32)
+    }
+
     fn mon_ver_poll() -> Vec<u8> {
         ubx::poll(ubx::class::MON, ubx::id::MON_VER)
     }
 
-    /// Begin (or restart) the transaction.
+    /// Begin (or restart) the transaction without modifying cable delay.
     pub fn start(&mut self, now: u64) -> Vec<Action> {
+        self.start_with_cable_delay(now, None)
+    }
+
+    /// Begin (or restart) the transaction and apply `ant_cable_delay_ns` to
+    /// `CFG-TP-ANT_CABLEDELAY` (`0x3005_0001`, I2) in RAM after baud setup.
+    pub fn start_with_cable_delay(&mut self, now: u64, ant_cable_delay_ns: Option<i16>) -> Vec<Action> {
         *self = Configurator::new();
+        self.target_ant_cable_delay_ns = ant_cable_delay_ns;
         self.enter_probe(now, 0, 1)
+    }
+
+    /// Live-update `CFG-TP-ANT_CABLEDELAY` on an already-configured receiver
+    /// without re-probing or disturbing the baud rate.
+    pub fn apply_cable_delay(&mut self, now: u64, ant_cable_delay_ns: i16) -> Vec<Action> {
+        self.target_ant_cable_delay_ns = Some(ant_cable_delay_ns);
+        self.cal_attempts = 0;
+        self.failure = None;
+        self.enter_set_cal(now, 1)
     }
 
     fn enter_probe(&mut self, now: u64, baud_idx: usize, attempt: u8) -> Vec<Action> {
@@ -150,6 +184,17 @@ impl Configurator {
         self.phase = Phase::BaudReadback { attempt };
         self.deadline_ms = now + ACK_TIMEOUT_MS;
         vec![Action::Send(m10::BAUD_ITEM.readback_frame())]
+    }
+
+    fn enter_set_cal(&mut self, now: u64, attempt: u8) -> Vec<Action> {
+        let Some(ns) = self.target_ant_cable_delay_ns else {
+            return self.enter_cal(now, 0);
+        };
+        let key = m10::CALIBRATION_KEYS[0].1;
+        let raw = (ns as u16) as u64;
+        self.phase = Phase::SetCal { attempt };
+        self.deadline_ms = now + ACK_TIMEOUT_MS;
+        vec![Action::Send(ubx::cfg_valset(ubx::layer::RAM, &[(key, raw)]))]
     }
 
     fn enter_cal(&mut self, now: u64, idx: usize) -> Vec<Action> {
@@ -213,16 +258,40 @@ impl Configurator {
             Phase::BaudReadback { .. } => {
                 if let Ok(vals) = ubx::decode_valget_response(f) {
                     if vals.iter().any(|&(k, v)| k == m10::BAUD_ITEM.key && v == m10::TARGET_BAUD as u64) {
-                        return self.enter_cal(now, 0);
+                        self.cal_attempts = 0;
+                        return self.enter_set_cal(now, 1);
                     }
                     return self.fail("baud readback mismatch".into());
                 }
             }
+            Phase::SetCal { attempt } => match ack {
+                Some(Ack::Ack { class: 0x06, id: 0x8A }) => return self.enter_cal(now, 0),
+                Some(Ack::Nak { class: 0x06, id: 0x8A }) => {
+                    self.naks += 1;
+                    if attempt >= RETRIES {
+                        return self.fail("NAK for CFG-TP-ANT_CABLEDELAY".into());
+                    }
+                    return self.enter_set_cal(now, attempt + 1);
+                }
+                _ => {}
+            },
             Phase::ReadCal { idx } => {
                 if let Ok(vals) = ubx::decode_valget_response(f) {
                     let key = m10::CALIBRATION_KEYS[idx].1;
                     if let Some(&(_, v)) = vals.iter().find(|(k, _)| *k == key) {
                         self.cal[idx].value = Some(v);
+                        if idx == 0 {
+                            if let Some(want) = self.target_ant_cable_delay_ns {
+                                if v as u16 as i16 != want {
+                                    self.mismatches += 1;
+                                    self.cal_attempts += 1;
+                                    if self.cal_attempts >= RETRIES {
+                                        return self.fail("CFG-TP-ANT_CABLEDELAY readback mismatch".into());
+                                    }
+                                    return self.enter_set_cal(now, 1);
+                                }
+                            }
+                        }
                     }
                     return self.enter_cal(now, idx + 1);
                 }
@@ -301,6 +370,13 @@ impl Configurator {
                     return self.fail("baud readback timeout".into());
                 }
                 self.enter_baud_readback(now, attempt + 1)
+            }
+            Phase::SetCal { attempt } => {
+                self.timeouts += 1;
+                if attempt >= RETRIES {
+                    return self.fail("CFG-TP-ANT_CABLEDELAY ACK timeout".into());
+                }
+                self.enter_set_cal(now, attempt + 1)
             }
             Phase::ReadCal { idx } => self.enter_cal(now, idx + 1),
             _ => Vec::new(),
@@ -394,5 +470,64 @@ mod tests {
         let t = run(&mut rx, &mut c, 60_000);
         assert!(c.failed());
         assert!(t >= PROBE_TIMEOUT_MS * 8);
+    }
+
+    #[test]
+    fn sets_and_live_updates_ant_cable_delay() {
+        let mut rx = Receiver::new(38_400);
+        let mut c = Configurator::new();
+        let mut host_baud = 0;
+        let mut parser = Parser::new();
+        let mut now = 0;
+        let mut acts = c.start_with_cable_delay(now, Some(35));
+        while now < 60_000 && c.active() {
+            for a in acts.drain(..) {
+                match a {
+                    Action::SetBaud(b) => host_baud = b,
+                    Action::Send(bytes) => rx.uart_in(&bytes, host_baud),
+                    Action::Flush => {}
+                }
+            }
+            let out = rx.uart_out(host_baud);
+            let mut pk = Vec::new();
+            parser.push_slice(&out, &mut pk);
+            for p in pk {
+                if let Packet::Ubx(f) = p {
+                    acts.extend(c.on_frame(now, &f));
+                }
+            }
+            now += 10;
+            acts.extend(c.tick(now));
+        }
+        assert!(c.done(), "{:?} {:?}", c.phase, c.failure);
+        assert_eq!(c.applied_ant_cable_delay_ns(), Some(35));
+        assert_eq!(c.applied_user_delay_ns(), Some(0));
+        assert_eq!(rx.get(0x3005_0001), Some(35));
+
+        // Live update to a negative I2 delay without re-probing
+        acts = c.apply_cable_delay(now, -42);
+        let limit = now + 5_000;
+        while now < limit && c.active() {
+            for a in acts.drain(..) {
+                match a {
+                    Action::SetBaud(b) => host_baud = b,
+                    Action::Send(bytes) => rx.uart_in(&bytes, host_baud),
+                    Action::Flush => {}
+                }
+            }
+            let out = rx.uart_out(host_baud);
+            let mut pk = Vec::new();
+            parser.push_slice(&out, &mut pk);
+            for p in pk {
+                if let Packet::Ubx(f) = p {
+                    acts.extend(c.on_frame(now, &f));
+                }
+            }
+            now += 10;
+            acts.extend(c.tick(now));
+        }
+        assert!(c.done(), "{:?} {:?}", c.phase, c.failure);
+        assert_eq!(c.applied_ant_cable_delay_ns(), Some(-42));
+        assert_eq!(rx.get(0x3005_0001).map(|v| v as u16 as i16), Some(-42));
     }
 }

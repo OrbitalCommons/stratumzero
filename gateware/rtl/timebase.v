@@ -31,6 +31,7 @@ module timebase #(
     input  wire [7:0]         cfg_control,
     input  wire [15:0]        cfg_pattern,
     input  wire [31:0]        cfg_phase_inc,
+    input  wire [31:0]        cfg_align_preset,
     input  wire [31:0]        cfg_width,
     input  wire [31:0]        cfg_period,
     input  wire               wd_expired_async,
@@ -113,27 +114,30 @@ module timebase #(
     reg [7:0]  ctl;
     reg [15:0] pattern;
     reg [31:0] phase_inc;
+    reg [31:0] align_preset;
     reg [31:0] width;
     reg [31:0] period;
     wire       load_cfg = cfg_init || (gen_s2 != gen_last);
 
     always @(posedge clk or posedge rst) begin
         if (rst) begin
-            cfg_init  <= 1'b1;
-            gen_last  <= 2'd0;
-            ctl       <= 8'd0;
-            pattern   <= 16'd0;
-            phase_inc <= 32'd0;
-            width     <= 32'd1;
-            period    <= 32'd0;
+            cfg_init     <= 1'b1;
+            gen_last     <= 2'd0;
+            ctl          <= 8'd0;
+            pattern      <= 16'd0;
+            phase_inc    <= 32'd0;
+            align_preset <= 32'd0;
+            width        <= 32'd1;
+            period       <= 32'd0;
         end else if (load_cfg) begin
-            cfg_init  <= 1'b0;
-            gen_last  <= gen_s2;
-            ctl       <= cfg_control;
-            pattern   <= cfg_pattern;
-            phase_inc <= cfg_phase_inc;
-            width     <= cfg_width;
-            period    <= cfg_period;
+            cfg_init     <= 1'b0;
+            gen_last     <= gen_s2;
+            ctl          <= cfg_control;
+            pattern      <= cfg_pattern;
+            phase_inc    <= cfg_phase_inc;
+            align_preset <= cfg_align_preset;
+            width        <= cfg_width;
+            period       <= cfg_period;
         end
     end
 
@@ -460,7 +464,11 @@ module timebase #(
 
     wire [31:0] inc_eff = adj_go ? inc_adj : phase_inc;
     wire [32:0] lo_sum  = {1'b0, acc_lo} + {1'b0, inc_eff};
-    wire        holding = pps_align && (acc_hi == 16'hFFFF) && acc_cy &&
+    // When align_preset != 0, the rollover 0xFFFF -> 0x0000 intentionally occurs
+    // slightly before the PPS pin edge so the optical transition lands on UTC;
+    // bypass the 0xFFFF early-wrap hold in that case.
+    wire        hold_en = pps_align && (align_preset == 32'd0);
+    wire        holding = hold_en && (acc_hi == 16'hFFFF) && acc_cy &&
                           (hold_cnt != HOLD_LSB[7:0]) && (adj_hi_d == 16'd0);
 
     always @(posedge clk or posedge rst) begin
@@ -489,7 +497,7 @@ module timebase #(
             {acc_cy, acc_lo} <= lo_sum;
             if (holding) begin
                 hold_cnt <= hold_cnt + 8'd1;          // acc_hi stays 0xFFFF
-            end else if (pps_align && acc_hi == 16'hFFFF && acc_cy && adj_hi_d == 16'd0) begin
+            end else if (hold_en && acc_hi == 16'hFFFF && acc_cy && adj_hi_d == 16'd0) begin
                 acc_hi   <= {8'd0, hold_cnt};           // hold expired: catch up
                 hold_cnt <= 8'd0;
             end else begin
@@ -498,7 +506,7 @@ module timebase #(
             if (acc_hi != 16'hFFFF) hold_cnt <= 8'd0;
 
             if (pps_ev && pps_align) begin
-                acc_lo   <= 32'd0;
+                acc_lo   <= align_preset;
                 acc_hi   <= 16'd0;
                 acc_cy   <= 1'b0;
                 hold_cnt <= 8'd0;

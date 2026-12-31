@@ -161,7 +161,13 @@ pub struct Civil {
 }
 
 pub fn civil(t: UtcTime) -> Civil {
-    let s = t.unix_ns.div_euclid(NS_PER_S);
+    civil_with_offset(t, 0)
+}
+
+/// Calendar fields of a UTC instant shifted by a fixed display offset in minutes
+/// east of UTC (e.g. `-480` for UTC-8, `+330` for UTC+5:30).
+pub fn civil_with_offset(t: UtcTime, offset_min: i16) -> Civil {
+    let s = t.unix_ns.div_euclid(NS_PER_S) + offset_min as i64 * 60;
     let nanos = t.unix_ns.rem_euclid(NS_PER_S) as u32;
     let days = s.div_euclid(86_400);
     let sod = s.rem_euclid(86_400) as u32;
@@ -316,5 +322,21 @@ mod tests {
     fn week_tow() {
         let ns = week_tow_to_ns(2400, 345_600_123, 456_789);
         assert_eq!(ns_to_week_tow(ns), (2400, 345_600_123, 456_789));
+    }
+
+    #[test]
+    fn civil_offset_and_leap_second() {
+        // 2027-01-01T02:15:30Z -> UTC-8 rolls back to 2026-12-31 18:15:30
+        let t = UtcTime { unix_ns: parse_rfc3339("2027-01-01T02:15:30.123000000Z").unwrap(), leap_second: false };
+        let pst = civil_with_offset(t, -480);
+        assert_eq!((pst.year, pst.month, pst.day, pst.hour, pst.min, pst.sec, pst.nanos), (2026, 12, 31, 18, 15, 30, 123_000_000));
+        // 2026-12-31T20:45:00Z -> UTC+5:30 rolls forward to 2027-01-01 02:15:00
+        let t2 = UtcTime { unix_ns: parse_rfc3339("2026-12-31T20:45:00Z").unwrap(), leap_second: false };
+        let ist = civil_with_offset(t2, 330);
+        assert_eq!((ist.year, ist.month, ist.day, ist.hour, ist.min, ist.sec), (2027, 1, 1, 2, 15, 0));
+        // Inserted leap second 23:59:60Z -> 15:59:60 at UTC-8
+        let leap = UtcTime { unix_ns: parse_rfc3339("2026-12-31T23:59:59Z").unwrap(), leap_second: true };
+        let l_pst = civil_with_offset(leap, -480);
+        assert_eq!((l_pst.year, l_pst.month, l_pst.day, l_pst.hour, l_pst.min, l_pst.sec), (2026, 12, 31, 15, 59, 60));
     }
 }

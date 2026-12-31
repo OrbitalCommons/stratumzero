@@ -15,6 +15,7 @@ pub struct FpgaModel {
     pub scratch: u32,
     pub pattern: u32,
     pub phase_inc: u32,
+    pub align_preset: u32,
     pub phase_adj_total: i64,
     tick_hi_latch: u32,
     pps_hi_latch: u32,
@@ -52,6 +53,7 @@ impl FpgaModel {
             scratch: 0,
             pattern: 0,
             phase_inc: 0,
+            align_preset: 0,
             phase_adj_total: 0,
             tick_hi_latch: 0,
             pps_hi_latch: 0,
@@ -214,7 +216,8 @@ impl FpgaModel {
             DisplayMode::Walk => 1 << ((self.now_tick / (self.tick_hz as u64 / 8).max(1)) % 16),
             DisplayMode::Time => {
                 let since = self.now_tick.saturating_sub(self.pps_tick) as u128;
-                let acc = since * self.phase_inc as u128 + (self.phase_adj_total.max(0) as u128) * 65536;
+                let preset = if c.pps_align { self.align_preset as u128 } else { 0 };
+                let acc = preset + since * self.phase_inc as u128 + (self.phase_adj_total.max(0) as u128) * 65536;
                 let w = ((acc >> 32) & 0xFFFF) as u16;
                 if c.display_gray {
                     w ^ (w >> 1)
@@ -249,6 +252,7 @@ impl FpgaModel {
             reg::PATTERN => self.pattern,
             reg::PHASE_INC => self.phase_inc,
             reg::DISPLAY_WORD => self.display_word() as u32,
+            reg::ALIGN_PRESET => self.align_preset,
             reg::TRIG_OUT_AT_LO => self.out_at as u32,
             reg::TRIG_OUT_AT_HI => (self.out_at >> 32) as u32,
             reg::TRIG_OUT_WIDTH => self.out_width,
@@ -272,6 +276,7 @@ impl FpgaModel {
             }
             reg::PATTERN => self.pattern = v & 0xFFFF,
             reg::PHASE_INC => self.phase_inc = v,
+            reg::ALIGN_PRESET => self.align_preset = v,
             reg::PHASE_ADJ => self.phase_adj_total += v as i32 as i64,
             reg::TRIG_OUT_AT_LO => self.out_at_lo = v,
             reg::TRIG_OUT_AT_HI => {

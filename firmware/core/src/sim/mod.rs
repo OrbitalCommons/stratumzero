@@ -36,6 +36,10 @@ pub struct SimConfig {
     pub trigger_width_ms: u64,
     /// J7 output looped back into J6 input.
     pub loopback: bool,
+    /// Simulated electrical J7 output delay after FPGA clock edge (ns).
+    pub trig_out_delay_ns: u32,
+    /// Simulated electrical J6 analog front-end input delay before FPGA/EXTINT (ns).
+    pub trig_in_delay_ns: u32,
     pub pd: PdRaw,
     pub hd_baud: u32,
 }
@@ -53,6 +57,8 @@ impl Default for SimConfig {
             trigger_period_ms: Some(2_300),
             trigger_width_ms: 10,
             loopback: true,
+            trig_out_delay_ns: crate::cal::DEFAULT_TRIG_OUT_DELAY_NS as u32,
+            trig_in_delay_ns: crate::cal::DEFAULT_TRIG_IN_DELAY_NS as u32,
             pd: PdRaw { status0: 0x1A, status1: 0x40 | 0x08 | 0x04, src_pdo_5v: 0x8A },
             hd_baud: 38_400,
         }
@@ -224,20 +230,21 @@ impl SimBoard {
                 }
             } else if t == trig_ns {
                 self.next_trig_us += self.cfg.trigger_period_ms.unwrap_or(1000) * 1000;
-                self.trigger_edge(true, t);
+                self.trigger_edge(true, t + self.cfg.trig_in_delay_ns as u64);
                 self.pending_falls.push((t + self.cfg.trigger_width_ms * 1_000_000, false));
             } else if t == fall {
                 let i = self.pending_falls.iter().position(|f| f.0 == fall).unwrap();
                 self.pending_falls.swap_remove(i);
-                self.trigger_edge(false, t);
+                self.trigger_edge(false, t + self.cfg.trig_in_delay_ns as u64);
             } else {
                 let tick = self.fpga.out_at;
                 self.fpga.now_tick = tick;
                 if self.fpga.take_output(tick).is_some() && self.cfg.loopback {
                     let width_ns = (self.fpga.out_width as f64 * 1e9 / self.hz_true()) as u64;
-                    // ~30 ns cable + input conditioning delay
-                    self.trigger_edge(true, t + 30);
-                    self.pending_falls.push((t + 30 + width_ns.max(1), true));
+                    // J7 output delay + 30 ns external loopback cable -> arrives at J6
+                    let j6_ns = t + self.cfg.trig_out_delay_ns as u64 + 30;
+                    self.trigger_edge(true, j6_ns + self.cfg.trig_in_delay_ns as u64);
+                    self.pending_falls.push((j6_ns + width_ns.max(1), true));
                 }
             }
         }

@@ -163,8 +163,14 @@ def main():
     time.sleep(0.5)
     st, s = req(base, "GET", "/api/status")
     check(s["fpga"]["display_word"] == "0x8001", "FPGA display word follows the pattern")
-    st, d = req(base, "POST", "/api/display", {"mode": "time"})
-    check(st == 200 and d["mode"] == "time", "display back to time mode")
+    st, d = req(base, "POST", "/api/display", {"tz_mode": "local", "utc_offset_min": -480})
+    check(st == 200 and d["tz_mode"] == "local" and d["active_utc_offset_min"] == -480 and d["tz_label"] == "UTC-8", "POST /api/display local UTC-8")
+    st, d = req(base, "POST", "/api/display", {"tz_mode": "utc"})
+    check(st == 200 and d["tz_mode"] == "utc" and d["utc_offset_min"] == -480 and d["active_utc_offset_min"] == 0 and d["tz_label"] == "UTC", "POST /api/display UTC toggle preserves offset")
+    st, _ = req(base, "POST", "/api/display", {"utc_offset_min": 900})
+    check(st == 400, "out-of-range utc_offset_min rejected with 400")
+    st, d = req(base, "POST", "/api/display", {"mode": "time", "tz_mode": "utc", "utc_offset_min": 0})
+    check(st == 200 and d["mode"] == "time" and d["active_utc_offset_min"] == 0, "display back to time mode (UTC)")
 
     # calibration session
     st, r = req(base, "POST", "/api/calibration/session", {"action": "start", "name": "smoke", "edges": "both"})

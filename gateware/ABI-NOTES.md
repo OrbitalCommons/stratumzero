@@ -1,4 +1,4 @@
-# Gateware notes on `docs/fpga-spi-abi.md` (v1.1)
+# Gateware notes on `docs/fpga-spi-abi.md` (v1.2)
 
 The gateware implements the register map, transaction format, event record
 layout and STATUS/CONTROL bit assignments of ABI 1.0 as written. This file
@@ -7,11 +7,20 @@ spec clarifications, and behaviour the spec leaves open, so the firmware and
 the spec can be aligned. None of these change a register address or bit
 position.
 
-`ABI_VERSION` is `0x00010001`: minor 1 added `CONTROL` bit 8, `display_gray`
-(the time word shown as `w ^ (w >> 1)`). Within a second exactly one LED
-changes per step. The re-zero at the PPS is a resynchronisation: it is a
-single-LED change from `0xFFFF` (Gray `0x8000`), and more than one if the
-word had not reached `0xFFFF` when the PPS arrived.
+`ABI_VERSION` is `0x00010002`:
+- minor 1 added `CONTROL` bit 8, `display_gray` (the time word shown as
+  `w ^ (w >> 1)`). Within a second exactly one LED changes per step. The
+  re-zero at the PPS is a resynchronisation: it is a single-LED change from
+  `0xFFFF` (Gray `0x8000`), and more than one if the word had not reached
+  `0xFFFF` when the PPS arrived.
+- minor 2 added `ALIGN_PRESET` (`0x14`, R/W, 32-bit unsigned, reset 0). On
+  each `pps_align` reload the accumulator loads `{16'd0, ALIGN_PRESET}`
+  instead of 0, advancing all optical edges by `ALIGN_PRESET / 2^48` s to
+  cancel digital pipeline lag plus electro-optical LED delay. When
+  `ALIGN_PRESET != 0`, early-wrap hold at `0xFFFF` is bypassed so the
+  `0xFFFF -> 0x0000` second boundary advances by the same amount; the next
+  PPS arrives while `acc_hi` is already `0x0000` and cleanly reloads
+  `acc_lo <= ALIGN_PRESET`.
 
 ## 1. Deviation: `TICK_HZ` is 10 000 000, not 80 000 000 (hardware limit)
 
