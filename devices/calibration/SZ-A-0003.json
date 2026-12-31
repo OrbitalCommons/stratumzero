@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "computed_default",
+  "unit_serial": "SZ-A-0003",
+  "measured_utc": "",
+  "notes": "Computed stackup nominal (set 2026-12-31)",
+  "ant_cable_delay_ns": 35,
+  "led_ton_ns": 87,
+  "led_toff_ns": 182,
+  "trig_out_delay_ns": 20,
+  "trig_in_delay_ns": 705
+}
