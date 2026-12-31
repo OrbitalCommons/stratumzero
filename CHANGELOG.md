@@ -7,6 +7,26 @@ cannot be tagged until it has a section here (see `tools/release/README.md`).
 Versions follow [Semantic Versioning](https://semver.org/): the firmware, the `sz-update`
 tool and the manual share one version number.
 
+## [0.3.1] - 2026-12-30
+
+### Added
+
+- **Persistent UTC / Local display offset:** configure a default GMT/UTC display offset
+  (`UTC-12:00` through `UTC+14:00`, including `:30`/`:45` zones) and toggle between **UTC**
+  and **Local** on the OLED (`clock` and `stack` modes) and Web UI header clock via
+  `POST /api/display` (`tz_mode`, `utc_offset_min`) or the new **UTC | Local** selector,
+  **GMT offset** dropdown, and **Use browser** button in the Web UI.
+- **Durable NVS storage (`sz_disp`):** display timezone preference is stored in a dedicated
+  ESP32-S2 NVS namespace so it survives reboots, OTA updates, Wi-Fi resets, and calibration
+  clears. The 16-bit optical LED bar, NTP server, trigger timestamps, and JSON event logs
+  remain strictly UTC/GPS.
+
+### Upgrade notes
+
+- No settings are lost. Saved Wi-Fi networks, per-unit timing calibration, and display
+  options carry over across OTA updates.
+- The embedded FPGA image is unchanged (ABI 1.2).
+
 ## [0.3.0] - 2026-12-25
 
 ### Added
@@ -95,6 +115,7 @@ First public release.
   and Windows.
 - User manual as a versioned PDF.
 
+[0.3.1]: https://github.com/OrbitalCommons/stratumzero/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/OrbitalCommons/stratumzero/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/OrbitalCommons/stratumzero/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/OrbitalCommons/stratumzero/releases/tag/v0.1.0
