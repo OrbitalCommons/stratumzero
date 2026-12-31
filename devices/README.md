@@ -28,3 +28,12 @@ namespace, survives OTA and USB firmware flashes). Use
 [`tools/calibrate_device.py`](../tools/calibrate_device.py) to read, write, or verify a
 unit's calibration over HTTP.
 
+## Per-unit OCXO frequency & aging logs
+
+Per-unit OCXO frequency history lives in [`ocxo/`](ocxo/README.md) as append-only
+`<serial>.csv` files so long-term aging (`ppb/day`, `ppb/year`) and retrace can be
+quantified per unit and per OCXO model. Use
+[`tools/record_ocxo.py`](../tools/record_ocxo.py) to capture snapshots from a live unit,
+import offline `/api/status` dumps, or compute aging summaries.
+
+
